@@ -48,7 +48,7 @@ export default function PremiumPlans() {
         </button>
       </div>
 
-      <div className="cmpr-plans">
+      <div className="cmpr-plans cr-stagger">
         {plans.map((plan) => (
           <PlanCard key={plan.id} plan={plan} cycle={cycle} viewer={viewer} />
         ))}

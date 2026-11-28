@@ -126,7 +126,7 @@ export default function CollaborationLibrary() {
           <NoResults onClear={clearFilters} noun="collaboration projects" />
         ) : (
           <>
-            <div className={`community-projects${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
+            <div className={`community-projects cr-stagger${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
               {data.collaborations.map((item) => (
                 <CollaborationCard key={item.id} item={item} canOpenPremium={Boolean(data.viewerHasPremium)} />
               ))}

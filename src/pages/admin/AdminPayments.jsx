@@ -35,11 +35,11 @@ export default function AdminPayments() {
   const summary = data?.summary || {};
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="FINANCE" title="Payments" description="Program fees and video course payments, from Paystack and recorded by admins." />
 
       {data && (
-        <div className="ui-grid ui-grid-stats">
+        <div className="ui-grid ui-grid-stats cr-stagger">
           <StatCard label="Collected" value={formatCurrency(summary.collected ?? 0)} icon={Wallet} tone="green" />
           <StatCard label="Paid program fees" value={summary.paidApplications ?? 0} icon={CircleDollarSign} to="/admin/payments?type=application&status=successful" />
           <StatCard label="Approved, awaiting payment" value={summary.awaitingPayment ?? 0} icon={Clock3} tone="amber" to="/admin/applications?status=Approved&paymentStatus=unpaid" />

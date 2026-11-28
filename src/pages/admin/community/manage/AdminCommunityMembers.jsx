@@ -117,7 +117,7 @@ export default function AdminCommunityMembers() {
 
       {data && (
         <>
-          <div className="community-admin-stats cam-stats-4">
+          <div className="community-admin-stats cam-stats-4 cr-stagger">
             <StatCard label="Total members" value={numberFormat.format(data.stats.total)} />
             <StatCard label="Premium members" value={numberFormat.format(data.stats.premium)} valueTone="purple" />
             <StatCard label="Active this week" value={numberFormat.format(data.stats.activeThisWeek)} />

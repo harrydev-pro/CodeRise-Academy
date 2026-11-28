@@ -19,7 +19,7 @@ export default function MyResults() {
       {attempts.length === 0 ? (
         <EmptyState icon={Trophy} title="No quiz attempts yet" description="Complete a topic quiz in Free Learning to see your results here." actionLabel="Start learning" actionHref="/free-learning" />
       ) : (
-        <div className="student-record-list">
+        <div className="student-record-list cr-stagger">
           {attempts.map((attempt) => (
             <article className="student-record-card" key={attempt.id}>
               <div className="student-record-icon"><Trophy size={22} aria-hidden="true" /></div>

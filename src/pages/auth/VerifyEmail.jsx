@@ -150,7 +150,7 @@ export default function VerifyEmail() {
         <>
           <form onSubmit={handleVerify} noValidate>
             <div
-              className="flex justify-center gap-2 sm:gap-3"
+              className="flex justify-center gap-1.5 sm:gap-3"
               role="group"
               aria-label="Six-digit verification code"
               onPaste={handlePaste}
@@ -168,7 +168,7 @@ export default function VerifyEmail() {
                   onChange={(event) => handleDigitChange(index, event.target.value)}
                   onKeyDown={(event) => handleKeyDown(index, event)}
                   disabled={loading}
-                  className="h-12 w-11 rounded-xl border border-gray-200 bg-white text-center text-xl font-semibold text-ink outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 sm:h-14 sm:w-14"
+                  className="h-12 w-11 min-w-0 max-w-12 flex-1 basis-0 rounded-[10px] border border-[var(--border-strong)] bg-surface text-center text-xl font-semibold text-ink outline-none transition-[border-color,box-shadow] duration-150 focus:border-brand-600 focus:ring-3 focus:ring-brand-600/20 sm:h-14 sm:w-14 sm:max-w-none sm:flex-none"
                 />
               ))}
             </div>

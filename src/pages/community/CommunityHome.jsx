@@ -106,7 +106,7 @@ export default function CommunityHome() {
           <Link to="/community/projects" className="text-link">View all projects</Link>
         </div>
         {home.featuredProjects?.length ? (
-          <div className="community-projects">
+          <div className="community-projects cr-stagger">
             {home.featuredProjects.map((project) => <ProjectCard key={project.slug} project={project} canOpenPremium={isPremium} lockedAction="upgrade" />)}
           </div>
         ) : <p className="muted-text">New projects are on their way.</p>}
@@ -145,7 +145,7 @@ function MembershipCard({ membership = {} }) {
   const plan = membership.plan || "free";
   const planName = { free: "Free plan", premium: "Premium", premium_plus: "Premium Plus" }[plan] || plan;
   return (
-    <Link to={plan === "free" ? "/premium" : "/account/subscription"} className="community-stat community-stat-membership">
+    <Link to={plan === "free" ? "/premium" : "/account/subscription"} className="community-stat community-stat-membership cr-lift">
       <span className="community-icon community-icon-solid-purple"><Crown size={20} aria-hidden="true" /></span>
       <div className="min-w-0">
         <p className="community-stat-label">Membership</p>

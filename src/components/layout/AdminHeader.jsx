@@ -19,7 +19,7 @@ export default function AdminHeader({
     .join("");
 
   return (
-    <header className="admin-header sticky top-0 z-30 flex h-[76px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="admin-header sticky top-0 z-30 flex h-[76px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
       <div className="admin-header-title flex items-center gap-3">
         <button
           ref={menuButtonRef}
@@ -28,9 +28,9 @@ export default function AdminHeader({
           aria-label="Open admin navigation"
           aria-controls="admin-navigation"
           aria-expanded={menuOpen}
-          className="rounded-xl p-2 text-gray-600 hover:bg-gray-100 lg:hidden"
+          className="admin-menu-button lg:hidden"
         >
-          <Menu size={22} />
+          <Menu size={20} aria-hidden="true" />
         </button>
 
         <div className="min-w-0">
@@ -38,7 +38,7 @@ export default function AdminHeader({
             CODERISE ACADEMY <span>/</span> ADMIN
             {section && <> <span>/</span> {section.toUpperCase()}</>}
           </p>
-          <p className="m-0 truncate text-lg font-bold text-ink sm:text-xl">{title}</p>
+          <p className="admin-header-heading m-0 truncate">{title}</p>
         </div>
       </div>
 
@@ -46,12 +46,12 @@ export default function AdminHeader({
         <ThemeToggle />
         <NotificationBell to="/admin/notifications" />
         <div className="admin-user-chip" title={user?.email || user?.name || "Administrator"}>
-          <span className="admin-user-avatar"><ShieldCheck size={17} /></span>
+          <span className="admin-user-avatar" aria-hidden="true"><ShieldCheck size={16} /></span>
           <span className="hidden max-w-36 truncate sm:block">{user?.name || "Instructor"}</span>
           <span className="admin-user-initials sm:hidden">{initials}</span>
         </div>
         <Link to="/" className="admin-site-link">
-          <ExternalLink size={16} />
+          <ExternalLink size={16} aria-hidden="true" />
           <span className="hidden sm:inline">View website</span>
         </Link>
       </div>

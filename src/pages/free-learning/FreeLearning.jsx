@@ -32,7 +32,7 @@ export default function FreeLearning() {
         {tracksResource.loading ? <Loader label="Loading learning tracks…" /> : tracksResource.error ? <ErrorMessage message={tracksResource.error} onRetry={tracksResource.reload} /> : tracks.length === 0 ? (
           <EmptyState title="No learning tracks yet" description="Learning tracks will appear here when they are published." />
         ) : (
-          <div className="ui-grid ui-grid-cards">
+          <div className="ui-grid ui-grid-cards cr-stagger">
             {tracks.map((track) => {
               const summary = summaries.get(track.id);
               const started = summary?.completedTopics > 0;

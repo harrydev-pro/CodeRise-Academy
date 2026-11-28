@@ -6,7 +6,7 @@ import Button from "../../components/common/Button";
 export default function NotFound() {
   return (
     <main className="not-found-page">
-      <div className="not-found-content">
+      <div className="not-found-content cr-fade-in">
         <div className="not-found-icon">
           <Compass size={42} />
         </div>

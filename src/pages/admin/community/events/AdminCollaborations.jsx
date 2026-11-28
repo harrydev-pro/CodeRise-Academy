@@ -81,7 +81,7 @@ export default function AdminCollaborations() {
       {error && <ErrorMessage message={error} onRetry={reload} />}
 
       {stats && (
-        <div className="community-admin-stats cae-stats">
+        <div className="community-admin-stats cae-stats cr-stagger">
           <StatCard label="Collaboration projects" value={numberFormat.format(stats.collaborations)} icon={FolderOpen} tone="blue" />
           <StatCard label="Active teams" value={numberFormat.format(stats.activeTeams)} icon={Users} tone="green" />
           <StatCard label="Teams forming" value={numberFormat.format(stats.formingTeams)} icon={Clock} tone="amber" />

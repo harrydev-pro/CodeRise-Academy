@@ -97,7 +97,7 @@ export default function HackathonListing() {
             <p className="muted-text">{current.empty}</p>
           </div>
         ) : (
-          <div className={`community-hackathon-list${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
+          <div className={`community-hackathon-list cr-stagger${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
             {data.hackathons.map((hackathon) => (
               <HackathonCard key={hackathon.id} hackathon={hackathon} canJoinPremium={Boolean(data.viewerHasPremium)} />
             ))}

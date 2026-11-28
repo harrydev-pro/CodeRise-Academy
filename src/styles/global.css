@@ -23,43 +23,150 @@
   --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
 }
 
+/* ------------------------------------------------------------------
+   Design foundations
+   Brand colours, surfaces, radius, spacing, elevation and motion.
+   Dark-mode values for these tokens live in theme.css.
+   ------------------------------------------------------------------ */
 :root {
   --brand-purple: #2563eb;
   --brand-purple-dark: #1d4ed8;
   --brand-purple-light: #eff6ff;
   --brand-teal: #0d9488;
   --text-primary: #172033;
-  --text-muted: #64748b;
+  --text-muted: #5b6577;
   --text-muted-contrast: #475569;
   --surface: #ffffff;
+  --surface-subtle: #f8fafc;
   --page: #f8fafc;
-  --border-color: #e5e7eb;
+  --border-color: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Radius scale: small controls, cards, large panels. */
+  --cr-radius-sm: 6px;
+  --cr-radius: 10px;
+  --cr-radius-lg: 14px;
+
+  /* Spacing scale (4px base). */
+  --cr-space-1: 4px;
+  --cr-space-2: 8px;
+  --cr-space-3: 12px;
+  --cr-space-4: 16px;
+  --cr-space-5: 24px;
+  --cr-space-6: 32px;
+  --cr-space-7: 48px;
+  --cr-space-8: 64px;
+  --cr-space-9: 96px;
+
+  /* Comfortable reading width for running text. */
+  --cr-measure: 68ch;
+
+  /* Elevation: one quiet shadow for resting cards, one for hover, one for
+     floating layers (dialogs, toasts, popovers). Neutral only, never coloured. */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.05);
+  --shadow-hover: 0 6px 16px rgb(15 23 42 / 0.08);
+  --shadow-pop: 0 16px 40px rgb(15 23 42 / 0.16);
+
+  /* Keyboard focus ring colour. */
+  --cr-focus: #2563eb;
+
+  /* Motion */
+  --cr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --cr-dur-fast: 150ms;
+  --cr-dur: 220ms;
+  --cr-rise: 6px;
+
+  /* Skeleton placeholder colours */
+  --cr-skeleton-base: #eef2f7;
+  --cr-skeleton-shine: #f8fafc;
 }
 
-* {
-  box-sizing: border-box;
-}
+/* Element defaults sit in the base layer so Tailwind utilities in JSX
+   (text colours, display, widths) can still override them. */
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
 
-html {
-  scroll-behavior: smooth;
-  /* Stop iOS from enlarging text after the phone is rotated. */
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+  html {
+    scroll-behavior: smooth;
+    /* Stop iOS from enlarging text after the phone is rotated. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 
-body {
-  margin: 0;
-  min-width: 320px;
-  background: var(--color-page);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-  /* Prevent accidental sideways scrolling without breaking sticky headers. */
-  overflow-x: clip;
-  /* With viewport-fit=cover, keep content clear of the notch in landscape. */
-  padding-left: env(safe-area-inset-left, 0px);
-  padding-right: env(safe-area-inset-right, 0px);
+  body {
+    margin: 0;
+    min-width: 320px;
+    background: var(--color-page);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    /* Prevent accidental sideways scrolling without breaking sticky headers. */
+    overflow-x: clip;
+    /* With viewport-fit=cover, keep content clear of the notch in landscape. */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.25;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  p,
+  li,
+  dd,
+  td {
+    overflow-wrap: break-word;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  img,
+  video {
+    display: block;
+    height: auto;
+  }
+
+  /* One visible focus ring for every interactive element. Components that
+     draw their own ring (inputs) remove the outline themselves. */
+  :focus-visible {
+    outline: 2px solid var(--cr-focus);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(37 99 235 / 0.18);
+  }
 }
 
 /* iOS Safari zooms the page when a focused field uses text smaller than 16px.
@@ -78,98 +185,224 @@ body {
   padding-left: env(safe-area-inset-left, 0px);
 }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
+/* ------------------------------------------------------------------
+   Motion foundation
+   Shared by every area of the app. Durations stay between 150ms and
+   250ms, nothing bounces, and only loaders loop.
+   ------------------------------------------------------------------ */
+@keyframes cr-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--cr-rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-button {
-  cursor: pointer;
+@keyframes cr-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@keyframes cr-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
+@keyframes cr-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cr-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes cr-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cr-fade-in {
+  animation: cr-fade-in var(--cr-dur) var(--cr-ease) backwards;
+}
+
+.cr-scale-in {
+  animation: cr-scale-in var(--cr-dur) var(--cr-ease) backwards;
+  transform-origin: center;
+}
+
+/* Children of .cr-stagger fade in one after another, 40ms apart,
+   capped at eight steps so long lists never feel slow. */
+.cr-stagger > * {
+  animation: cr-fade-in var(--cr-dur) var(--cr-ease) backwards;
+  animation-delay: calc(var(--cr-stagger-index, 0) * 40ms);
+}
+.cr-stagger > :nth-child(2) { --cr-stagger-index: 1; }
+.cr-stagger > :nth-child(3) { --cr-stagger-index: 2; }
+.cr-stagger > :nth-child(4) { --cr-stagger-index: 3; }
+.cr-stagger > :nth-child(5) { --cr-stagger-index: 4; }
+.cr-stagger > :nth-child(6) { --cr-stagger-index: 5; }
+.cr-stagger > :nth-child(7) { --cr-stagger-index: 6; }
+.cr-stagger > :nth-child(8) { --cr-stagger-index: 7; }
+.cr-stagger > :nth-child(n + 9) { --cr-stagger-index: 8; }
+
+.cr-transition {
+  transition:
+    color var(--cr-dur-fast) var(--cr-ease),
+    background-color var(--cr-dur-fast) var(--cr-ease),
+    border-color var(--cr-dur-fast) var(--cr-ease),
+    box-shadow var(--cr-dur-fast) var(--cr-ease),
+    transform var(--cr-dur-fast) var(--cr-ease),
+    opacity var(--cr-dur-fast) var(--cr-ease);
+}
+
+/* Hover lift: only for cards that are links or buttons. */
+.cr-lift {
+  transition:
+    transform var(--cr-dur) var(--cr-ease),
+    box-shadow var(--cr-dur) var(--cr-ease),
+    border-color var(--cr-dur) var(--cr-ease);
+}
+.cr-lift:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-hover);
+}
+
+.cr-skeleton {
+  display: block;
+  min-height: 1em;
+  border-radius: var(--cr-radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--cr-skeleton-base) 0%,
+    var(--cr-skeleton-shine) 50%,
+    var(--cr-skeleton-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: cr-shimmer 1.4s linear infinite;
+}
+
+/* ------------------------------------------------------------------
+   Public navigation
+   ------------------------------------------------------------------ */
 .public-nav-link {
   position: relative;
   display: inline-flex;
-  transition: color 180ms ease;
+  align-items: center;
+  min-height: 44px;
+  transition: color var(--cr-dur-fast) var(--cr-ease);
 }
 
 .public-nav-link::after {
   position: absolute;
   right: 0;
-  bottom: -6px;
+  bottom: 6px;
   left: 0;
   height: 2px;
+  border-radius: 2px;
   background-color: var(--color-brand-600);
   content: "";
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 180ms ease;
+  transition: transform var(--cr-dur) var(--cr-ease);
 }
 
 .public-nav-link:hover,
 .public-nav-link[aria-current="page"] {
-  color: var(--color-brand-700);
+  color: var(--brand-text-strong, var(--color-brand-700));
 }
 
-.public-nav-link:hover::after {
+.public-nav-link:hover::after,
+.public-nav-link[aria-current="page"]::after {
   transform: scaleX(1);
 }
 
 .public-nav-link:focus-visible {
-  border-radius: 2px;
-  outline: 2px solid var(--color-brand-600);
-  outline-offset: 4px;
+  border-radius: var(--cr-radius-sm);
+  outline: 2px solid var(--cr-focus);
+  outline-offset: 2px;
+}
+
+/* In the phone menu the links are full-width rows. */
+.public-mobile-nav .public-nav-link {
+  display: flex;
+  padding: 0 4px;
+}
+
+.public-mobile-nav .public-nav-link::after {
+  right: auto;
+  width: 24px;
 }
 
 .btn.public-navbar-auth-button {
-  font-size: 1rem;
+  font-size: 0.95rem;
 }
 
 .btn.public-navbar-login {
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  color: #475569;
+  border: 1px solid var(--border-strong);
+  color: var(--cr-fg-334155, #334155);
   background: transparent;
-  transition:
-    color 180ms ease,
-    background-color 180ms ease,
-    border-color 180ms ease,
-    box-shadow 180ms ease;
 }
 
 .btn.public-navbar-login:hover {
   border-color: var(--color-brand-600);
-  color: var(--color-brand-700);
+  color: var(--brand-text-strong, var(--color-brand-700));
   background-color: var(--color-surface);
-  box-shadow: 0 4px 12px rgb(37 99 235 / 20%);
 }
 
 .btn.public-navbar-login[aria-current="page"] {
-  border-color: var(--color-brand-700);
-  color: var(--color-brand-700);
+  border-color: var(--color-brand-600);
+  color: var(--brand-text-strong, var(--color-brand-700));
 }
 
-.btn.public-navbar-login:focus-visible {
-  outline: 2px solid var(--color-brand-600);
-  outline-offset: 3px;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
+/* ------------------------------------------------------------------
+   Reduced motion: switch every animation and transition off.
+   Animations end in their final state, so nothing stays hidden.
+   ------------------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
-  .public-nav-link,
-  .public-nav-link::after,
-  .btn.public-navbar-login {
-    transition: none;
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .cr-lift:hover,
+  .btn:hover,
+  .btn:active {
+    transform: none !important;
   }
 }

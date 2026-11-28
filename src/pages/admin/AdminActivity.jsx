@@ -13,7 +13,7 @@ export default function AdminActivity() {
   const [page, setPage] = useState(1);
   const { data, loading, error, reload } = useApiResource(`/admin/activity${queryString({ entityType, page })}`, null, null);
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="ACCOUNTABILITY" title="Activity log" description="Every change made by administrators." />
       <div className="ui-toolbar">
         <SelectField label="Area" value={entityType} onChange={(value) => { setEntityType(value); setPage(1); }} options={TYPES.map((value) => ({ value, label: value ? value.replace("_", " ") : "Everything" }))} />

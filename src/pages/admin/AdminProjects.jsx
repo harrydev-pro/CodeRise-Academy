@@ -13,7 +13,7 @@ export default function AdminProjects() {
   const tracks = useApiResource("/admin/tracks", "tracks");
   const projects = useApiResource(`/admin/projects${queryString({ trackId, includeArchived: "true" })}`, "projects");
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="FREE LEARNING" title="Practical projects" description="Project briefs students build and submit for review."
         actions={trackId && <Link to={`/admin/projects/new?trackId=${trackId}`} className="btn btn-primary"><Plus size={17} aria-hidden="true" /> New project</Link>} />
       <div className="ui-toolbar">

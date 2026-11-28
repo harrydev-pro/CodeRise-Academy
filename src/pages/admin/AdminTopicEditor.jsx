@@ -114,8 +114,8 @@ export default function AdminTopicEditor() {
   const [notice, setNotice] = useState(null);
   const [editingNote, setEditingNote] = useState(null);
 
-  if (topicResource.loading) return <section className="admin-page"><Loader label="Loading topic…" /></section>;
-  if (topicResource.error) return <section className="admin-page"><ErrorMessage message={topicResource.error} onRetry={topicResource.reload} /></section>;
+  if (topicResource.loading) return <section className="admin-page admin-core"><Loader label="Loading topic…" /></section>;
+  if (topicResource.error) return <section className="admin-page admin-core"><ErrorMessage message={topicResource.error} onRetry={topicResource.reload} /></section>;
   const notes = topic.notes;
   const levels = trackResource.data?.levels || [];
 
@@ -131,7 +131,7 @@ export default function AdminTopicEditor() {
   }
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <Link to={`/admin/learning/${topic.trackId}`} className="back-link"><ArrowLeft size={17} aria-hidden="true" /> {topic.track?.title || "Back to track"}</Link>
       <PageHeader eyebrow={topic.level?.title || "TOPIC"} title={topic.title} description={`${topic.completions} students have completed this topic.`}
         actions={<Button variant="ghost" className="btn-danger-text" onClick={async () => {

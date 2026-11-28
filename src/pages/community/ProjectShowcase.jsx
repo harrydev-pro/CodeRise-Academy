@@ -235,7 +235,7 @@ export default function ProjectShowcase() {
             </div>
           ) : (
             <>
-              <div className={`community-showcase-grid${list.refreshing ? " is-refreshing" : ""}`} aria-busy={list.refreshing}>
+              <div className={`community-showcase-grid cr-stagger${list.refreshing ? " is-refreshing" : ""}`} aria-busy={list.refreshing}>
                 {data.projects.map((project) => (
                   <ShowcaseCard
                     key={project.id}
@@ -330,7 +330,7 @@ function ShowcaseCard({ project, selected, isOwn, onOpen }) {
   const style = CATEGORY_STYLE[project.category] ?? { icon: Monitor, tone: "blue" };
   const Icon = style.icon;
   return (
-    <article className={`community-card community-project community-showcase-card${selected ? " is-selected" : ""}`}>
+    <article className={`community-card community-project community-showcase-card cr-lift${selected ? " is-selected" : ""}`}>
       <div className={`community-project-cover cover-${style.tone}`}>
         <span className={`community-access community-category-tag tag-${style.tone}`}>{project.category}</span>
         <Icon size={44} strokeWidth={1.6} aria-hidden="true" />

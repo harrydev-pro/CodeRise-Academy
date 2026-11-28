@@ -18,7 +18,7 @@ export default function MyVideoCourses() {
       {courses.length === 0 ? (
         <EmptyState icon={Video} title="No video courses yet" description="Enroll in a video course to see it here." actionLabel="Browse video courses" actionHref="/video-courses" />
       ) : (
-        <div className="ui-grid ui-grid-cards">
+        <div className="ui-grid ui-grid-cards cr-stagger">
           {courses.map(({ course, enrollment, progress, continueLessonId }) => (
             <article className="ui-card my-video-card" key={course.id}>
               <div className="my-video-cover">{course.thumbnail ? <img src={course.thumbnail} alt="" loading="lazy" /> : <PlayCircle size={40} aria-hidden="true" />}</div>

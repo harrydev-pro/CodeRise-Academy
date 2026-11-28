@@ -120,7 +120,7 @@ export default function AdminCompetitionParticipants() {
       {data.isSample && <SampleNotice />}
       {error && <ErrorMessage message={error} onRetry={reload} />}
 
-      <div className="community-admin-stats car-stats-4">
+      <div className="community-admin-stats car-stats-4 cr-stagger">
         <StatTile label="Registered" value={numberFormat.format(data.stats.registered)} suffix={competition.participantLimit ? `/ ${numberFormat.format(competition.participantLimit)}` : undefined} />
         <StatTile label={fee ? "Paid & confirmed" : "Confirmed"} value={numberFormat.format(data.stats.paid)} />
         <StatTile label="Payment pending" value={numberFormat.format(data.stats.pending)} valueTone={data.stats.pending ? "warn" : undefined} />

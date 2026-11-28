@@ -53,8 +53,8 @@ export default function AdminTrackEditor() {
   const [topic, setTopic] = useState({ title: "", levelId: "" });
   const [busy, setBusy] = useState(false);
 
-  if (loading) return <section className="admin-page"><Loader label="Loading track…" /></section>;
-  if (error) return <section className="admin-page"><ErrorMessage message={error} onRetry={reload} /></section>;
+  if (loading) return <section className="admin-page admin-core"><Loader label="Loading track…" /></section>;
+  if (error) return <section className="admin-page admin-core"><ErrorMessage message={error} onRetry={reload} /></section>;
 
   async function run(action, success) {
     setBusy(true);
@@ -97,7 +97,7 @@ export default function AdminTrackEditor() {
   }
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <Link to="/admin/learning" className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All tracks</Link>
       <PageHeader eyebrow="LEARNING TRACK" title={track.title}
         actions={<>

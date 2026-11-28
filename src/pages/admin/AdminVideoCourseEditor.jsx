@@ -162,8 +162,8 @@ export default function AdminVideoCourseEditor() {
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState(null);
 
-  if (loading) return <section className="admin-page"><Loader label="Loading course…" /></section>;
-  if (error) return <section className="admin-page"><ErrorMessage message={error} onRetry={reload} /></section>;
+  if (loading) return <section className="admin-page admin-core"><Loader label="Loading course…" /></section>;
+  if (error) return <section className="admin-page admin-core"><ErrorMessage message={error} onRetry={reload} /></section>;
   const lessons = course.lessons;
 
   async function run(action, message) {
@@ -184,7 +184,7 @@ export default function AdminVideoCourseEditor() {
   };
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <Link to="/admin/video-courses" className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All video courses</Link>
       <PageHeader eyebrow="VIDEO COURSE" title={course.title} actions={<Button variant="ghost" className="btn-danger-text" onClick={async () => {
         if (!window.confirm(`Remove "${course.title}"? Courses with enrollments are archived instead.`)) return;

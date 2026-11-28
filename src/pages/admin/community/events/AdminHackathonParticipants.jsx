@@ -145,7 +145,7 @@ export default function AdminHackathonParticipants() {
       {error && <ErrorMessage message={error} onRetry={reload} />}
 
       {data && (
-        <div className="community-admin-stats cae-stats">
+        <div className="community-admin-stats cae-stats cr-stagger">
           <StatCard label="Registered" value={numberFormat.format(data.stats.registered)} icon={Users} tone="blue" hint={hackathon.participantLimit ? `of ${numberFormat.format(hackathon.participantLimit)} places` : "No limit"} />
           {teams && <StatCard label="Teams formed" value={numberFormat.format(data.stats.teams)} icon={UsersRound} tone="green" />}
           {teams && <StatCard label="Without a team" value={numberFormat.format(data.stats.withoutTeam)} icon={UserRound} tone="amber" />}

@@ -26,7 +26,7 @@ export default function AdminVideoCourses() {
     }
   }
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="VIDEO LEARNING" title="Video courses" description="Courses, lessons, prices, and enrollments." />
       <Notice tone={notice?.tone}>{notice?.text}</Notice>
       <form className="ui-toolbar ui-card" onSubmit={create}>

@@ -166,6 +166,7 @@ export default function VideoLessonPlayer() {
             <span>{percentage}% complete</span>
           </div>
           <div className="ui-progress" aria-hidden="true"><span style={{ width: `${percentage}%` }} /></div>
+          <div className="video-playlist-items">
           {lessons.map((item, index) => {
             const active = item.id === lesson.id;
             return (
@@ -180,6 +181,7 @@ export default function VideoLessonPlayer() {
               </Link>
             );
           })}
+          </div>
         </aside>
       </div>
     </div>

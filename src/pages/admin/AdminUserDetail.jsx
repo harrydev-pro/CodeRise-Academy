@@ -20,8 +20,8 @@ export default function AdminUserDetail() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
 
-  if (loading) return <section className="admin-page"><Loader label="Loading profile…" /></section>;
-  if (error) return <section className="admin-page"><ErrorMessage message={error} onRetry={reload} /></section>;
+  if (loading) return <section className="admin-page admin-core"><Loader label="Loading profile…" /></section>;
+  if (error) return <section className="admin-page admin-core"><ErrorMessage message={error} onRetry={reload} /></section>;
   const isSelf = String(me?.id) === String(user.id);
 
   async function change(path, body, confirmText) {
@@ -41,7 +41,7 @@ export default function AdminUserDetail() {
 
   const q = user.quizPerformance;
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <Link to="/admin/users" className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All users</Link>
       <PageHeader
         eyebrow={isAdminRole(user.role) ? "ADMINISTRATOR" : "STUDENT"}
@@ -66,7 +66,7 @@ export default function AdminUserDetail() {
         {!user.emailVerified && <span className="ui-pill amber">Email not verified</span>}
       </div>
 
-      <div className="ui-grid ui-grid-stats">
+      <div className="ui-grid ui-grid-stats cr-stagger">
         <StatCard label="Tracks started" value={user.learning.length} />
         <StatCard label="Quiz attempts" value={q.attempts} hint={q.attempts ? `${q.passed} passed` : undefined} />
         <StatCard label="Average quiz score" value={q.averageScore === null ? "—" : `${q.averageScore}%`} />
@@ -75,7 +75,7 @@ export default function AdminUserDetail() {
         <StatCard label="Video courses" value={user.videoCourses.length} />
       </div>
 
-      <div className="ui-card" style={{ marginTop: 20 }}>
+      <div className="ui-card">
         <Tabs value={tab} onChange={setTab} tabs={[
           { value: "learning", label: "Learning" }, { value: "quizzes", label: "Quizzes", count: q.history.length },
           { value: "projects", label: "Projects", count: user.submissions.length }, { value: "applications", label: "Applications", count: user.applications.length },

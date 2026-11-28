@@ -44,7 +44,7 @@ export default function PaymentReturn() {
 
   return (
     <div className="page-container mx-auto max-w-2xl py-12">
-      <section className="rounded-2xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+      <section className="cr-fade-in rounded-[14px] border border-gray-200 bg-white px-5 py-8 text-center sm:p-10">
         {state.status === "successful" ? (
           <>
             <CheckCircle2 className="mx-auto text-green-600" size={48} aria-hidden="true" />

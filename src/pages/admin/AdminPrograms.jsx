@@ -12,7 +12,7 @@ import { getProgramPrice } from "../../utils/programPrice";
 export default function AdminPrograms() {
   const { data: programs, loading, error, reload } = useApiResource("/admin/programs?includeArchived=true", "programs");
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="CATALOG" title="Programs" description="Training programs, prices, and what students see on the Programs page."
         actions={<Link to="/admin/programs/new" className="btn btn-primary"><Plus size={17} aria-hidden="true" /> New program</Link>} />
       {loading ? <Loader label="Loading programs…" /> : error ? <ErrorMessage message={error} onRetry={reload} /> : (

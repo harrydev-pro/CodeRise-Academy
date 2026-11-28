@@ -51,7 +51,7 @@ export default function AdminLayout() {
         onClose={closeSidebar}
       />
 
-      <div className="admin-layout-main min-h-screen lg:pl-80">
+      <div className="admin-layout-main min-h-screen lg:pl-64">
         <AdminHeader
           title={title}
           section={section}
@@ -61,7 +61,7 @@ export default function AdminLayout() {
           onMenuClick={() => setSidebarOpen(true)}
         />
 
-        <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <main className="admin-main mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

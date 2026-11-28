@@ -96,7 +96,7 @@ export default function AdminCompetitionPayments() {
 
       {data && (
         <>
-          <div className="community-admin-stats car-stats-4">
+          <div className="community-admin-stats car-stats-4 cr-stagger">
             <StatTile label="Gross revenue" value={usdShort.format(data.stats.grossUsd)} icon={DollarSign} tone="green" />
             <StatTile label="Net after refunds" value={usdShort.format(data.stats.netUsd)} icon={Wallet} tone="blue" />
             <StatTile label="Pending verification" value={numberFormat.format(data.stats.pending)} icon={Clock3} tone="amber" />

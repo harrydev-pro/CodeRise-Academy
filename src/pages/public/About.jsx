@@ -42,7 +42,7 @@ export default function About() {
   return (
     <div>
       <section className="page-hero">
-        <div className="container page-hero-content">
+        <div className="container page-hero-content cr-fade-in">
           <span className="eyebrow">ABOUT CODERISE ACADEMY</span>
 
           <h1>
@@ -116,7 +116,7 @@ export default function About() {
             </p>
           </div>
 
-          <div className="values-grid">
+          <div className="values-grid cr-stagger">
             {values.map((value) => {
               const Icon = value.icon;
 

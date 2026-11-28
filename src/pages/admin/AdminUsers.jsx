@@ -19,7 +19,7 @@ export default function AdminUsers() {
   const update = (changes) => setParams(Object.fromEntries(Object.entries({ ...filters, page: "1", ...changes }).filter(([, value]) => value)), { replace: true });
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="PEOPLE" title="Users" description="Every registered account, with learning activity at a glance." />
       <form className="ui-toolbar" onSubmit={(event) => { event.preventDefault(); update({ q: search.trim() }); }}>
         <TextField label="Search" type="search" value={search} onChange={setSearch} placeholder="Name, email, or phone" />

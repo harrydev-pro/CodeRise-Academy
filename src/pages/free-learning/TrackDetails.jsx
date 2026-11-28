@@ -70,11 +70,11 @@ export default function TrackDetails() {
       {allTopics.length === 0 ? (
         <EmptyState title="No topics published yet" description="Topics will appear here when they are added to this track." />
       ) : (
-        <div className="track-levels">
+        <div className="track-levels cr-stagger">
           {track.levels.filter((level) => level.topics.length > 0).map((level) => {
             const levelDone = level.topics.filter((topic) => completed.has(topic.id)).length;
             return (
-              <section className="ui-card track-level" key={level.id}>
+              <section className="ui-card track-level-card" key={level.id}>
                 <div className="ui-card-header">
                   <h2>{level.title}</h2>
                   <span className={`ui-pill ${levelDone === level.topics.length ? "green" : ""}`}>{levelDone}/{level.topics.length} completed</span>
@@ -85,7 +85,7 @@ export default function TrackDetails() {
             );
           })}
           {track.ungroupedTopics.length > 0 && (
-            <section className="ui-card track-level">
+            <section className="ui-card track-level-card">
               <div className="ui-card-header"><h2>More topics</h2></div>
               <TopicList trackId={track.id} topics={track.ungroupedTopics} completed={completed} />
             </section>

@@ -33,9 +33,13 @@ export default function Dashboard() {
             <p>Overall progress: <strong>{stats.overallProgress}%</strong> of all published topics.</p>
           </div>
         </div>
+        <div className="dashboard-welcome-progress" aria-hidden="true">
+          <div><span>All topics</span><strong>{stats.overallProgress}%</strong></div>
+          <div className="ui-progress"><span style={{ width: `${stats.overallProgress}%` }} /></div>
+        </div>
       </section>
 
-      <section className="ui-grid ui-grid-stats student-section">
+      <section className="ui-grid ui-grid-stats student-section cr-stagger">
         <StatCard label="Learning tracks" value={stats.totalTracks} icon={Layers} />
         <StatCard label="Active tracks" value={stats.activeTracks} icon={BookOpen} tone="teal" />
         <StatCard label="Topics completed" value={`${stats.completedTopics}/${stats.totalTopics}`} icon={CheckCircle2} tone="green" />
@@ -50,7 +54,7 @@ export default function Dashboard() {
       <section className="student-section">
         <div className="ui-card-header"><h2>{activeTracks.length ? "Continue learning" : "Start learning"}</h2><Link to="/my-learning" className="text-link">My learning <ArrowRight size={16} aria-hidden="true" /></Link></div>
         {suggested.length === 0 ? <p className="muted-text">No learning tracks are available yet.</p> : (
-          <div className="ui-grid ui-grid-cards">
+          <div className="ui-grid ui-grid-cards cr-stagger">
             {suggested.map((track) => (
               <article className="ui-card dashboard-track" key={track.id}>
                 <div className="dashboard-track-head">
