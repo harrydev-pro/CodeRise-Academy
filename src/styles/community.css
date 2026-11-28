@@ -1511,3 +1511,44 @@ a.community-creator-name:hover strong { color: var(--cm-blue-strong); }
   .community-tab::after,
   .community-progress > span { transition: none; }
 }
+
+/* Profile photos inside any Community avatar circle (see features/community/AvatarFace.jsx). */
+.community-avatar,
+.community-podium-avatar,
+.cmh-profile-avatar { overflow: hidden; }
+.community-avatar-photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+/* People directory (/community/people) */
+.community-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.community-person { display: grid; gap: 12px; align-content: start; }
+.community-person-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  border-radius: var(--cm-radius-sm, 6px);
+  color: inherit;
+  text-decoration: none;
+}
+.community-person-link:hover strong { color: var(--cm-blue); }
+.community-person-link:focus-visible { outline: 2px solid var(--cm-blue); outline-offset: 3px; }
+.community-person-text { display: grid; gap: 2px; min-width: 0; }
+.community-person-text strong { overflow: hidden; color: var(--cm-ink); font-size: 1rem; text-overflow: ellipsis; white-space: nowrap; }
+.community-person-text span { overflow: hidden; color: var(--cm-muted); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+.community-person-stats { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; color: var(--cm-muted); font-size: 0.85rem; }
+.community-person-stats strong { color: var(--cm-ink); font-variant-numeric: tabular-nums; }
+.community-person .btn { justify-self: start; min-height: 44px; }
+.community-result-count { margin: 4px 0 0; color: var(--cm-muted); font-size: 0.85rem; }

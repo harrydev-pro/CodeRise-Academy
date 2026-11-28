@@ -1,13 +1,14 @@
 import { FileArchive, FileImage, FileText, FolderGit2, Link2, PenTool, PlayCircle } from "lucide-react";
 
+import AvatarFace from "../AvatarFace";
 import { avatarTone, initials, useNow } from "./teamHelpers";
 
 // Small pieces shared by the collaboration team screens.
 
-export function Avatar({ name, username, viewer = false, size = "" }) {
+export function Avatar({ name, username, url = null, viewer = false, size = "" }) {
   return (
     <span className={`community-avatar ${viewer ? "avatar-you" : avatarTone(username || name)}${size ? ` community-avatar-${size}` : ""}`} aria-hidden="true">
-      {initials(name)}
+      <AvatarFace url={url} fallback={initials(name)} />
     </span>
   );
 }

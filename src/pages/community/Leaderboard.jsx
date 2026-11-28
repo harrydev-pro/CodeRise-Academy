@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, Crown, Minus } from "lucide-react";
 
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
+import AvatarFace from "../../features/community/AvatarFace";
 import { getLeaderboard } from "../../features/community/communityService";
 import { FilterChip, Pager } from "../../features/community/listControls";
 import { readPage, useCommunityList, useUrlFilters } from "../../features/community/listHooks";
@@ -62,7 +63,7 @@ export default function Leaderboard() {
         </div>
         {viewer && (
           <div className="community-rank-card">
-            <span className="community-avatar avatar-you community-avatar-md" aria-hidden="true">{viewerInitial}</span>
+            <span className="community-avatar avatar-you community-avatar-md" aria-hidden="true"><AvatarFace url={user?.avatar_url} fallback={viewerInitial} /></span>
             <div>
               <span>Your rank · {data.periodLabel}</span>
               <strong>#{viewer.rank} · {numberFormat.format(viewer.points)} pts</strong>
@@ -117,12 +118,12 @@ export default function Leaderboard() {
                     </thead>
                     <tbody>
                       {rows.map((entry) => (
-                        <LeaderRow key={entry.username} entry={entry} isViewer={entry.username === viewer?.username} viewerInitial={viewerInitial} />
+                        <LeaderRow key={entry.username} entry={entry} isViewer={entry.username === viewer?.username} viewerInitial={viewerInitial} viewerPhoto={user?.avatar_url} />
                       ))}
                       {viewer && !viewerOnPage && (
                         <>
                           <tr className="community-table-gap" aria-hidden="true"><td colSpan={6}>· · ·</td></tr>
-                          <LeaderRow entry={viewer} isViewer viewerInitial={viewerInitial} />
+                          <LeaderRow entry={viewer} isViewer viewerInitial={viewerInitial} viewerPhoto={user?.avatar_url} />
                         </>
                       )}
                     </tbody>
@@ -173,7 +174,7 @@ function Podium({ podium }) {
       {order.map((entry) => (
         <li key={entry.username} className={`community-podium-place place-${entry.rank}`}>
           {entry.rank === 1 && <Crown className="community-podium-crown" size={26} aria-hidden="true" />}
-          <span className="community-podium-avatar" aria-hidden="true">{initials(entry.name)}</span>
+          <span className="community-podium-avatar" aria-hidden="true"><AvatarFace url={entry.avatarUrl} fallback={initials(entry.name)} /></span>
           <span className="community-podium-rank">{ordinal(entry.rank)}</span>
           <Link to={`/community/u/${encodeURIComponent(entry.username)}`} className="community-podium-name">{entry.name}</Link>
           <span className="community-podium-category">{entry.category}</span>
@@ -197,14 +198,14 @@ function Change({ value }) {
   );
 }
 
-function LeaderRow({ entry, isViewer, viewerInitial }) {
+function LeaderRow({ entry, isViewer, viewerInitial, viewerPhoto }) {
   return (
     <tr className={isViewer ? "is-viewer" : undefined} aria-current={isViewer ? "true" : undefined}>
       <td className="community-table-rank">{entry.rank}</td>
       <td>
         <span className="community-table-member">
           <span className={`community-avatar ${isViewer ? "community-avatar-viewer" : avatarTone(entry.username)}`} aria-hidden="true">
-            {isViewer ? viewerInitial : initials(entry.name)}
+            <AvatarFace url={isViewer ? (entry.avatarUrl || viewerPhoto) : entry.avatarUrl} fallback={isViewer ? viewerInitial : initials(entry.name)} />
           </span>
           {isViewer
             ? <strong>You · {entry.name}</strong>

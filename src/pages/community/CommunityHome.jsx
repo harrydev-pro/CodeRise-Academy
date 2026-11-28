@@ -19,6 +19,7 @@ import {
 
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
+import AvatarFace from "../../features/community/AvatarFace";
 import { getCommunityHome } from "../../features/community/communityService";
 import Countdown from "../../features/community/Countdown";
 import ProjectCard from "../../features/community/ProjectCard";
@@ -121,7 +122,7 @@ export default function CommunityHome() {
         </div>
         <div className="community-column">
           <AnnouncementsCard items={home.announcements ?? []} />
-          <TopMembersCard members={home.topMembers ?? []} viewer={viewer} viewerInitial={firstName.charAt(0).toUpperCase()} />
+          <TopMembersCard members={home.topMembers ?? []} viewer={viewer} viewerInitial={firstName.charAt(0).toUpperCase()} viewerPhoto={user?.avatar_url} />
           {home.challenges?.length > 0 && <ChallengesCard items={home.challenges} />}
         </div>
       </div>
@@ -303,7 +304,7 @@ function AnnouncementsCard({ items }) {
   );
 }
 
-function TopMembersCard({ members, viewer, viewerInitial }) {
+function TopMembersCard({ members, viewer, viewerInitial, viewerPhoto }) {
   const viewerInTop = members.some((member) => member.username && member.username === viewer.username);
   return (
     <section className="community-card" aria-labelledby="members-title">
@@ -316,7 +317,7 @@ function TopMembersCard({ members, viewer, viewerInitial }) {
           <li key={member.username || member.name}>
             <Link to={`/community/u/${encodeURIComponent(member.username)}`} className="community-leader">
               <span className={`community-leader-rank rank-${member.rank}`}>{member.rank}</span>
-              <span className={`community-avatar avatar-${index % 4}`} aria-hidden="true">{initials(member.name)}</span>
+              <span className={`community-avatar avatar-${index % 4}`} aria-hidden="true"><AvatarFace url={member.avatarUrl} fallback={initials(member.name)} /></span>
               <span className="community-leader-name"><strong>{member.name}</strong><span>{member.track}</span></span>
               <span className="community-leader-points">{numberFormat.format(member.points)}<span className="sr-only"> points</span></span>
             </Link>
@@ -325,7 +326,7 @@ function TopMembersCard({ members, viewer, viewerInitial }) {
         {!viewerInTop && viewer.rank && (
           <li className="community-leader community-leader-you">
             <span className="community-leader-rank">{viewer.rank}</span>
-            <span className="community-avatar avatar-you" aria-hidden="true">{viewerInitial || "Y"}</span>
+            <span className="community-avatar avatar-you" aria-hidden="true"><AvatarFace url={viewerPhoto} fallback={viewerInitial || "Y"} /></span>
             <span className="community-leader-name">
               <strong>You</strong>
               {viewer.pointsToTop10 > 0 && <span>{numberFormat.format(viewer.pointsToTop10)} pts to top 10</span>}

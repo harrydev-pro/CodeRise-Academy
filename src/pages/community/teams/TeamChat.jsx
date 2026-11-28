@@ -107,7 +107,7 @@ export default function TeamChat() {
                       </div>
                     ) : (
                       <div className={`cmt-message${own ? " is-own" : ""}`}>
-                        <Avatar name={message.author.name} username={message.author.username} viewer={own} />
+                        <Avatar name={message.author.name} username={message.author.username} url={message.author.avatarUrl} viewer={own} />
                         <div className="cmt-message-body">
                           <p className="cmt-message-meta">
                             <strong>{own ? "You" : message.author.name}</strong>
@@ -160,7 +160,7 @@ export default function TeamChat() {
           <ul className="community-list">
             {team.members.map((member) => (
               <li key={member.username} className="cmt-presence">
-                <Avatar name={member.name} username={member.username} viewer={member.username === team.viewerUsername} />
+                <Avatar name={member.name} username={member.username} url={member.avatarUrl} viewer={member.username === team.viewerUsername} />
                 <span className="cmt-file-name">
                   <strong>{member.name}</strong>
                   <small>{member.isLeader ? "Leader · " : ""}{member.role} · {member.online ? "online" : `last seen ${timeAgo(member.lastSeenAt)}`}</small>
@@ -288,7 +288,7 @@ function Composer({ team, channel, sample, onSent, notify }) {
           {suggestions.map((member) => (
             <li key={member.username}>
               <button type="button" onClick={() => insertMention(member)}>
-                <Avatar name={member.name} username={member.username} size="sm" /> {member.name}
+                <Avatar name={member.name} username={member.username} url={member.avatarUrl} size="sm" /> {member.name}
               </button>
             </li>
           ))}

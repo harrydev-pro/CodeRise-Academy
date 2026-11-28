@@ -76,8 +76,10 @@ export default function StudentSidebar({
 
         <div className="shrink-0 border-b border-gray-200 px-4 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700">
-              {user?.fullName?.charAt(0)?.toUpperCase() ?? "S"}
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand-100 font-bold text-brand-700">
+              {user?.avatar_url
+                ? <img src={user.avatar_url} alt="" className="h-full w-full object-cover" />
+                : user?.fullName?.charAt(0)?.toUpperCase() ?? "S"}
             </div>
 
             <div className="min-w-0">

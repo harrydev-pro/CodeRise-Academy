@@ -194,7 +194,7 @@ function SubmissionForm({ data, team, sample, notify, refresh }) {
           <ul className="community-list cmt-contrib-list">
             {contributions.map((member) => (
               <li key={member.username} className="cmt-member">
-                <Avatar name={member.name} username={member.username} viewer={member.username === team.viewerUsername} />
+                <Avatar name={member.name} username={member.username} url={member.avatarUrl} viewer={member.username === team.viewerUsername} />
                 <div className="cmt-member-body">
                   <p className="cmt-member-name"><strong>{member.name}</strong> · {member.role}</p>
                   <ProgressBar value={member.contribution} label={`${member.name}'s share of completed tasks`} className="is-gradient" />

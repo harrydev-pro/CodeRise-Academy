@@ -70,7 +70,7 @@ export default function TeamOverview() {
           <ul className="community-list">
             {team.members.map((member) => (
               <li key={member.username} className="cmt-member">
-                <Avatar name={member.name} username={member.username} viewer={member.username === team.viewerUsername} size="md" />
+                <Avatar name={member.name} username={member.username} url={member.avatarUrl} viewer={member.username === team.viewerUsername} size="md" />
                 <div className="cmt-member-body">
                   <p className="cmt-member-name">
                     <strong>{member.name}</strong>
@@ -200,7 +200,7 @@ export default function TeamOverview() {
                 const own = message.author?.username === team.viewerUsername;
                 return (
                   <li key={message.id} className={`cmt-bubble-row${own ? " is-own" : ""}`}>
-                    <Avatar name={message.author?.name ?? "CodeRise"} username={message.author?.username} viewer={own} size="sm" />
+                    <Avatar name={message.author?.name ?? "CodeRise"} username={message.author?.username} url={message.author?.avatarUrl} viewer={own} size="sm" />
                     <div className="min-w-0">
                       <p className="cmt-bubble-meta">{own ? "You" : firstName(message.author?.name)} · <time dateTime={message.createdAt}>{timeOfDay.format(new Date(message.createdAt))}</time></p>
                       <p className="cmt-bubble">{message.body}</p>
