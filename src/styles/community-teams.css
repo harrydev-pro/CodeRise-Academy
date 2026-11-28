@@ -68,7 +68,9 @@
 .cmt-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 24px; padding: 26px; }
 .cmt-hero > .min-w-0 { flex: 1 1 460px; }
 .cmt-hero .community-tags { margin-bottom: 8px; }
-.cmt-hero-text { max-width: 70ch; margin: 0 0 12px; color: var(--cm-muted); line-height: 1.6; }
+.cmt-hero-text { max-width: 70ch; margin: 0 0 12px; color: var(--cm-muted); font-size: 1rem; line-height: 1.6; }
+/* Fallback when there is no short summary: show only the start of the brief. */
+.cmt-hero-text.is-excerpt { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 .cmt-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0; padding: 0; color: var(--cm-muted); font-size: 0.88rem; list-style: none; }
 .cmt-meta li { display: inline-flex; align-items: center; gap: 6px; }
 .cmt-hero-action { flex: none; }
@@ -415,3 +417,8 @@ a.cmt-attachment:focus-visible { outline: 2px solid var(--cm-blue); outline-offs
   .cmt-tab::after,
   .cmt-progress > span { transition: none; }
 }
+
+/* "About this project" card on the collaboration details page. */
+.cmt-about .cmt-card-title { margin-bottom: 12px; }
+.cmt-about p { max-width: 72ch; margin: 0 0 14px; color: var(--cm-text); line-height: 1.7; }
+.cmt-about p:last-child { margin-bottom: 0; }
