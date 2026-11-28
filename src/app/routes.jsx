@@ -59,6 +59,7 @@ import HackathonDetails from "../pages/community/hackathons/HackathonDetails";
 import HackathonWorkspace from "../pages/community/hackathons/HackathonWorkspace";
 import HackathonSubmission from "../pages/community/hackathons/HackathonSubmission";
 import CommunityProfile from "../pages/community/profile/CommunityProfile";
+import People from "../pages/community/People";
 import CompetitionDetails from "../pages/community/competitions/CompetitionDetails";
 import CompetitionRegistration from "../pages/community/competitions/CompetitionRegistration";
 import CompetitionCheckout from "../pages/community/competitions/CompetitionCheckout";
@@ -211,6 +212,7 @@ export default function AppRoutes() {
           <Route path="showcase" element={<ProjectShowcase />} />
           <Route path="u/:username" element={<CommunityProfile />} />
           <Route path="leaderboard" element={<Leaderboard />} />
+          <Route path="people" element={<People />} />
           <Route path="announcements" element={<Announcements />} />
           <Route path="activities" element={<MyActivities />} />
           <Route path="*" element={<CommunityComingSoon title="Community" />} />

@@ -108,6 +108,7 @@ export const communityTabs = [
   { label: "Competitions", path: "/community/competitions" },
   { label: "Showcase", path: "/community/showcase" },
   { label: "Leaderboard", path: "/community/leaderboard" },
+  { label: "People", path: "/community/people" },
   { label: "Announcements", path: "/community/announcements" },
   { label: "My Activities", path: "/community/activities" },
 ];

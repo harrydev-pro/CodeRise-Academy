@@ -23,6 +23,7 @@ import {
 import Loader from "../../../components/common/Loader";
 import ErrorMessage from "../../../components/feedback/ErrorMessage";
 import Toast from "../../../components/feedback/Toast";
+import AvatarFace from "../../../features/community/AvatarFace";
 import { setFollowing } from "../../../features/community/communityService";
 import { useCommunityList } from "../../../features/community/listHooks";
 import { getCertificateDownload, getCommunityProfile } from "../../../features/community/profile/profileService";
@@ -141,7 +142,7 @@ export default function CommunityProfile() {
       <section className="community-card cmh-profile" aria-labelledby="cmh-profile-name">
         <div className="cmh-profile-cover" aria-hidden="true" />
         <div className="cmh-profile-head">
-          <span className={`cmh-profile-avatar${profile.isViewer ? " is-viewer" : ""}`} aria-hidden="true">{profile.name.trim().charAt(0).toUpperCase() || "?"}</span>
+          <span className={`cmh-profile-avatar${profile.isViewer ? " is-viewer" : ""}`} aria-hidden="true"><AvatarFace url={profile.avatarUrl} fallback={profile.name.trim().charAt(0).toUpperCase() || "?"} /></span>
           <div className="cmh-profile-id">
             <div className="cmh-profile-name">
               <h1 id="cmh-profile-name">{profile.name}</h1>
@@ -151,7 +152,7 @@ export default function CommunityProfile() {
               {profile.title && <span className="community-tag tag-blue">{profile.title}</span>}
             </div>
             <p className="cmh-profile-meta">
-              @{profile.handle}{profile.location ? ` · ${profile.location}` : ""} · Joined {joinedFormat.format(new Date(profile.joinedAt))}
+              @{profile.handle || profile.username}{profile.location ? ` · ${profile.location}` : ""} · Joined {joinedFormat.format(new Date(profile.joinedAt))}
             </p>
           </div>
           <div className="cmh-profile-actions">

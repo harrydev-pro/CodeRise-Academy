@@ -42,7 +42,12 @@ function ProfileDetails({ user, updateProfile }) {
       const uploaded = await uploadFile(file, "avatar");
       await save({ avatarUrl: uploaded.url });
     } catch (error) {
-      setNotice({ tone: "error", text: error.message || "The image could not be uploaded." });
+      // 503 = the server has no file storage set up yet; the server's own message talks about
+      // pasting a link, which doesn't apply to profile photos.
+      const text = error.status === 503
+        ? "Photo uploads aren't available yet. Please try again later."
+        : error.message || "The image could not be uploaded.";
+      setNotice({ tone: "error", text });
     } finally {
       setUploading(false);
     }

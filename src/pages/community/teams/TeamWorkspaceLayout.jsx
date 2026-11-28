@@ -90,7 +90,7 @@ export default function TeamWorkspaceLayout() {
             <h1 id="workspace-title" className="cmt-title">{team.collaboration.title}</h1>
             <div className="cmt-workspace-members">
               <span className="community-avatars" aria-hidden="true">
-                {team.members.map((member) => <Avatar key={member.username} name={member.name} username={member.username} viewer={member.username === team.viewerUsername} />)}
+                {team.members.map((member) => <Avatar key={member.username} name={member.name} username={member.username} url={member.avatarUrl} viewer={member.username === team.viewerUsername} />)}
               </span>
               <span>{memberNames}</span>
             </div>

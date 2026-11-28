@@ -415,3 +415,14 @@ function filterSampleProjects({ search = "", category = "", access = "", level =
     premiumFromPrice: PREMIUM_FROM_PRICE,
   };
 }
+
+// ---- People directory ----
+// GET /community/members?search=&filter=all|following|followers&page=&pageSize=
+// -> { members: [{ username, name, avatarUrl, track, points, followers, viewerFollowing }], pagination }
+export const MEMBERS_PAGE_SIZE = 24;
+
+export async function getCommunityMembers({ search = "", filter = "all", page = 1 }) {
+  const params = { search, filter: filter === "all" ? "" : filter, page, pageSize: MEMBERS_PAGE_SIZE };
+  const result = await requestData(`/community/members${queryString(params)}`);
+  return { members: result?.members ?? [], pagination: result?.pagination ?? { page: 1, totalPages: 1, total: 0 }, isSample: false };
+}

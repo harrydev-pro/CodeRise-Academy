@@ -16,6 +16,7 @@ import {
   setShowcaseLike,
   SHOWCASE_PAGE_SIZE,
 } from "../../features/community/communityService";
+import AvatarFace from "../../features/community/AvatarFace";
 import { FilterChip, Pager } from "../../features/community/listControls";
 import { readPage, useCommunityList, useUrlFilters } from "../../features/community/listHooks";
 import { useAuth } from "../../hooks/useAuth";
@@ -197,7 +198,7 @@ export default function ProjectShowcase() {
           </div>
           <div className="community-potm-side">
             <div className="community-potm-author">
-              <span className="community-avatar avatar-0 community-avatar-lg" aria-hidden="true">{initials(potm.author.name)}</span>
+              <span className="community-avatar avatar-0 community-avatar-lg" aria-hidden="true"><AvatarFace url={potm.author.avatarUrl} fallback={initials(potm.author.name)} /></span>
               <span>
                 <strong>{potm.author.name}</strong>
                 <small>{potm.author.track} · {numberFormat.format(potm.author.points)} pts</small>
@@ -290,7 +291,7 @@ export default function ProjectShowcase() {
                   const following = isFollowing(creator.username, creator.viewerFollowing);
                   return (
                     <li key={creator.username} className="community-creator">
-                      <span className={`community-avatar ${avatarTone(creator.username)}`} aria-hidden="true">{initials(creator.name)}</span>
+                      <span className={`community-avatar ${avatarTone(creator.username)}`} aria-hidden="true"><AvatarFace url={creator.avatarUrl} fallback={initials(creator.name)} /></span>
                       <Link to={`/community/u/${encodeURIComponent(creator.username)}`} className="community-creator-name">
                         <strong>{creator.name}</strong>
                         <span>{creator.projects} projects · {numberFormat.format(creator.likes)} likes</span>
@@ -342,7 +343,7 @@ function ShowcaseCard({ project, selected, isOwn, onOpen }) {
           </button>
         </h3>
         <p className="community-showcase-author">
-          <span className={`community-avatar community-avatar-sm ${avatarTone(project.author.username)}`} aria-hidden="true">{initials(project.author.name)}</span>
+          <span className={`community-avatar community-avatar-sm ${avatarTone(project.author.username)}`} aria-hidden="true"><AvatarFace url={project.author.avatarUrl} fallback={initials(project.author.name)} /></span>
           {project.author.name} · {dayMonth.format(new Date(project.completedAt))}
         </p>
         <ul className="community-skill-list" aria-label="Built with">
@@ -399,7 +400,7 @@ function OpenedProject({ project, isOwn, following, onFollow, onLike, onApprecia
       <h2 id="opened-title" className="community-opened-title">{project.title}</h2>
 
       <div className="community-opened-author">
-        <span className={`community-avatar ${avatarTone(project.author.username)}`} aria-hidden="true">{initials(project.author.name)}</span>
+        <span className={`community-avatar ${avatarTone(project.author.username)}`} aria-hidden="true"><AvatarFace url={project.author.avatarUrl} fallback={initials(project.author.name)} /></span>
         <Link to={`/community/u/${encodeURIComponent(project.author.username)}`} className="community-creator-name">
           <strong>{project.author.name}</strong>
           <span>{project.author.track}{typeof project.author.followers === "number" ? ` · ${compactFormat.format(project.author.followers)} followers` : ""}</span>
@@ -439,7 +440,7 @@ function OpenedProject({ project, isOwn, following, onFollow, onLike, onApprecia
           <ul className="community-list">
             {comments.map((item) => (
               <li key={item.id} className="community-comment">
-                <span className={`community-avatar community-avatar-sm ${avatarTone(item.author.username)}`} aria-hidden="true">{initials(item.author.name)}</span>
+                <span className={`community-avatar community-avatar-sm ${avatarTone(item.author.username)}`} aria-hidden="true"><AvatarFace url={item.author.avatarUrl} fallback={initials(item.author.name)} /></span>
                 <div className="min-w-0">
                   <p className="community-comment-head">
                     <strong>{item.author.name}</strong>
