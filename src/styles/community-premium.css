@@ -9,7 +9,6 @@
   --cmpr-red-border: #fecaca;
   --cmpr-amber-soft: #fffbeb;
   --cmpr-amber-border: #fde68a;
-  --cmpr-purple-glow: #7c3aed1f;
 }
 :root[data-theme="dark"] {
   --cmpr-red: #f87171;
@@ -19,7 +18,6 @@
   --cmpr-red-border: #7f1d1d;
   --cmpr-amber-soft: #2a2312;
   --cmpr-amber-border: #6b5417;
-  --cmpr-purple-glow: #8b5cf633;
 }
 
 .cmpr-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; min-width: 0; }
@@ -36,9 +34,9 @@
 .cmpr-checklist svg { flex-shrink: 0; margin-top: 2px; color: var(--cm-purple); }
 
 .cmpr-tag-red { color: var(--cmpr-red-ink); background: var(--cmpr-red-tint); }
-.cmpr-tag-solid { color: #ffffff; background: var(--cm-purple); }
+.cmpr-tag-solid { color: #ffffff; background: var(--cm-purple-fill); }
 
-.cmpr-btn-outline { border-color: var(--cm-purple-border); color: var(--cm-purple-strong); background: var(--cm-surface); }
+.cmpr-btn-outline { border-color: var(--cm-purple-border); color: var(--cm-purple-strong); background: var(--cm-surface); transition: border-color var(--cr-dur-fast, 150ms) var(--cr-ease, ease), background-color var(--cr-dur-fast, 150ms) var(--cr-ease, ease); }
 .cmpr-btn-outline:hover { border-color: var(--cm-purple); background: var(--cm-purple-soft); }
 
 /* ---------- S26 Plans ---------- */
@@ -61,7 +59,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 14px;
   border: 0;
   border-radius: 10px;
@@ -72,6 +70,8 @@
   font-weight: 600;
   cursor: pointer;
 }
+.cmpr-cycle-toggle button { transition: background-color var(--cr-dur-fast, 150ms) var(--cr-ease, ease), color var(--cr-dur-fast, 150ms) var(--cr-ease, ease), box-shadow var(--cr-dur-fast, 150ms) var(--cr-ease, ease); }
+.cmpr-cycle-toggle button:hover:not(.active) { color: var(--cm-ink); }
 .cmpr-cycle-toggle button.active { color: var(--cm-ink); background: var(--cm-surface); box-shadow: 0 1px 3px var(--cm-shadow); }
 .cmpr-cycle-toggle button:focus-visible { outline: 2px solid var(--cm-purple); outline-offset: 2px; }
 .cmpr-save { padding: 2px 8px; border-radius: 999px; color: var(--cm-green); background: var(--cm-green-tint); font-size: 0.72rem; font-weight: 700; }
@@ -81,7 +81,7 @@
   .cmpr-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .community-card.cmpr-plan { display: flex; flex-direction: column; gap: 6px; padding: 24px; }
-.cmpr-plan.is-featured { border: 2px solid var(--cm-purple); box-shadow: 0 10px 28px var(--cmpr-purple-glow); }
+.cmpr-plan.is-featured { border-color: var(--cm-purple); box-shadow: inset 0 0 0 1px var(--cm-purple); }
 .cmpr-plan-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .cmpr-plan-head h2 { margin: 0; color: var(--cm-ink); font-size: 1.25rem; font-weight: 700; }
 .cmpr-plan.is-featured .cmpr-plan-head h2 { color: var(--cm-purple-strong); }
@@ -129,7 +129,7 @@
 .cmpr-faq dl { display: grid; margin: 12px 0 0; }
 .cmpr-faq-item { padding: 14px 0; border-top: 1px solid var(--cm-border); }
 .cmpr-faq-item:last-child { padding-bottom: 0; }
-.cmpr-faq dt { color: var(--cm-ink); font-size: 1rem; font-weight: 700; }
+.cmpr-faq dt { color: var(--cm-ink); font-size: 0.98rem; font-weight: 700; }
 .cmpr-faq dd { margin: 4px 0 0; color: var(--cm-muted); font-size: 0.88rem; line-height: 1.55; }
 
 /* ---------- S27 Checkout ---------- */
@@ -152,7 +152,7 @@
   font-size: 0.76rem;
   font-weight: 700;
 }
-.cmpr-steps li.is-done .cmpr-step-number { color: #ffffff; background: var(--cm-purple); }
+.cmpr-steps li.is-done .cmpr-step-number { color: #ffffff; background: var(--cm-purple-fill); }
 .cmpr-steps li.is-current { color: var(--cm-ink); font-weight: 700; }
 .cmpr-steps li.is-current .cmpr-step-number { color: var(--cm-surface); background: var(--cm-ink); }
 .cmpr-step-arrow { margin-left: 4px; color: var(--cm-muted); }
@@ -172,6 +172,8 @@
 .cmpr-cycle-options legend { margin-bottom: 14px; padding: 0; }
 .cmpr-cycle-option {
   display: flex;
+  min-height: 56px;
+  transition: border-color var(--cr-dur-fast, 150ms) var(--cr-ease, ease), background-color var(--cr-dur-fast, 150ms) var(--cr-ease, ease);
   align-items: center;
   gap: 14px;
   padding: 14px 18px;
@@ -180,6 +182,7 @@
   background: var(--cm-surface);
   cursor: pointer;
 }
+.cmpr-cycle-option:hover:not(.is-selected) { border-color: var(--cm-purple-border); }
 .cmpr-cycle-option.is-selected { border-color: var(--cm-purple); background: var(--cm-purple-soft); }
 .cmpr-cycle-option:has(input:focus-visible) { outline: 2px solid var(--cm-purple); outline-offset: 2px; }
 .cmpr-cycle-option input { flex-shrink: 0; width: 18px; height: 18px; accent-color: var(--cm-purple); }
@@ -268,7 +271,7 @@
 .cmpr-change-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
 .cmpr-change-top h3 { margin: 0; color: var(--cm-ink); font-size: 1rem; font-weight: 700; }
 .cmpr-change-option p { margin: 4px 0 0; color: var(--cm-muted); font-size: 0.84rem; line-height: 1.5; }
-.cmpr-upgrade-link { padding: 0; border: 0; color: var(--cm-purple-strong); background: none; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
+.cmpr-upgrade-link { min-height: 44px; padding: 0; border: 0; color: var(--cm-purple-strong); background: none; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; }
 .cmpr-upgrade-link:hover:not(:disabled) { text-decoration: underline; }
 .cmpr-upgrade-link:disabled { opacity: 0.5; cursor: not-allowed; }
 .cmpr-upgrade-link:focus-visible { outline: 2px solid var(--cm-purple); outline-offset: 2px; border-radius: 4px; }
@@ -288,6 +291,12 @@
 .cmpr-dialog .cmpr-dialog-note { padding: 12px 14px; border-radius: 10px; background: var(--cm-surface-soft); font-size: 0.86rem; }
 .cmpr-field-label { color: var(--cm-ink); font-size: 0.88rem; font-weight: 700; }
 .cmpr-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cmpr-btn-outline,
+  .cmpr-cycle-toggle button,
+  .cmpr-cycle-option { transition: none; }
+}
 
 @media (max-width: 639px) {
   .community-card.cmpr-plan { padding: 20px; }

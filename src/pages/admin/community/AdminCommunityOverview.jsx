@@ -168,7 +168,7 @@ export default function AdminCommunityOverview() {
 function OverviewStats({ stats }) {
   const conversion = typeof stats.premiumConversion === "number" ? `${stats.premiumConversion.toFixed(1)}% conversion` : undefined;
   return (
-    <div className="community-admin-stats">
+    <div className="community-admin-stats cr-stagger">
       <AdminStat label="Community members" value={numberFormat.format(stats.members)} icon={Users} tone="blue" hint={stats.membersThisMonth ? `+${numberFormat.format(stats.membersThisMonth)} this month` : undefined} hintTone="good" to="/admin/community/members" />
       <AdminStat label="Active Premium members" value={numberFormat.format(stats.premiumMembers)} icon={Crown} tone="purple" hint={conversion} hintTone="good" to="/admin/community/subscriptions" />
       <AdminStat label="Total projects" value={numberFormat.format(stats.projects)} icon={FolderOpen} tone="green" hint={`${stats.freeProjects} free · ${stats.premiumProjects} Premium`} to="/admin/community/projects" />

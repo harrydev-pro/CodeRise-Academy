@@ -137,7 +137,7 @@ export default function ProjectLibrary() {
           <NoResults onClear={clearFilters} />
         ) : (
           <>
-            <div className={`community-projects${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
+            <div className={`community-projects cr-stagger${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
               {data.projects.map((project) => (
                 <ProjectCard
                   key={project.slug}

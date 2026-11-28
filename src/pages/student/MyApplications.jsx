@@ -42,7 +42,7 @@ export default function MyApplications() {
           actionHref="/programs"
         />
       ) : (
-        <div className="student-record-list">
+        <div className="student-record-list cr-stagger">
           {applications.map((application) => {
             const open = openId === application.id;
             const payment = getApplicationPayment(application);
@@ -70,7 +70,7 @@ export default function MyApplications() {
                     {open ? "Hide details" : "View details"} <ChevronDown size={16} aria-hidden="true" className={open ? "rotate-180" : ""} />
                   </button>
                   {open && (
-                    <div className="application-details">
+                    <div className="application-details cr-fade-in">
                       <dl>
                         <Detail label="Reference" value={application.id} />
                         <Detail label="Full name" value={application.fullName} />

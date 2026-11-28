@@ -15,16 +15,16 @@ export default function AdminOverview() {
   const overview = useApiResource("/admin/analytics/overview", "overview", null);
   const trends = useApiResource(`/admin/analytics/trends${queryString(range)}`, "trends", null);
 
-  if (overview.loading) return <section className="admin-page"><Loader label="Loading dashboard…" /></section>;
-  if (overview.error) return <section className="admin-page"><ErrorMessage message={overview.error} onRetry={overview.reload} /></section>;
+  if (overview.loading) return <section className="admin-page admin-core"><Loader label="Loading dashboard…" /></section>;
+  if (overview.error) return <section className="admin-page admin-core"><ErrorMessage message={overview.error} onRetry={overview.reload} /></section>;
   const o = overview.data;
   const t = trends.data;
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="ADMIN DASHBOARD" title="Academy overview" description="Live figures from the database. Active means signed in during the last 30 days." />
 
-      <div className="ui-grid ui-grid-stats">
+      <div className="ui-grid ui-grid-stats cr-stagger">
         <StatCard label="Registered users" value={o.totalUsers} icon={Users} to="/admin/users" />
         <StatCard label="Active users (30 days)" value={o.activeUsers} icon={UserCheck} tone="green" />
         <StatCard label="Students" value={o.totalStudents} icon={GraduationCap} tone="teal" to="/admin/users?role=student" />

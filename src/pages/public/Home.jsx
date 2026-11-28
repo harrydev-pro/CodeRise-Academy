@@ -52,7 +52,7 @@ export default function Home() {
     <>
       <section className="hero-section">
         <div className="container hero-grid">
-          <div className="hero-content">
+          <div className="hero-content cr-fade-in">
             <span className="eyebrow">
               <GraduationCap size={17} />
               YOUR JOURNEY INTO TECHNOLOGY STARTS HERE
@@ -93,7 +93,6 @@ export default function Home() {
           </div>
 
           <div className="hero-visual">
-            <div className="hero-visual-glow" />
             <img className="hero-illustration" src="/hero-learning.svg" alt="A learner practicing software development at a computer" />
 
             <div className="floating-card floating-card-top">
@@ -136,7 +135,7 @@ export default function Home() {
             </p>
           </div> */}
 
-          <div className="learning-grid">
+          <div className="learning-grid cr-stagger">
             {learningAreas.map((area) => {
               const Icon = area.icon;
 
@@ -226,7 +225,7 @@ export default function Home() {
               </p>
             </div>
           ) : (
-            <div className="program-preview-grid">
+            <div className="program-preview-grid cr-stagger">
               {programs.map((program) => (
                 <article className="program-preview-card" key={program.id}>
                   <span className="program-badge">Training program</span>
@@ -279,7 +278,7 @@ export default function Home() {
             </p>
           </div>
 
-          <Button as={Link} to="/register" variant="primary">
+          <Button as={Link} to="/register" variant="light">
             Get Started <ArrowRight size={18} />
           </Button>
         </div>

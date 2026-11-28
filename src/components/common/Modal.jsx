@@ -32,7 +32,7 @@ export default function Modal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-gray-950/50 p-4"
+      className="cr-backdrop fixed inset-0 z-100 flex items-center justify-center overflow-y-auto bg-gray-950/50 p-4"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose?.();
       }}
@@ -41,16 +41,16 @@ export default function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`my-auto w-full ${size} rounded-2xl bg-white p-6 shadow-2xl`}
+        className={`cr-scale-in my-auto w-full ${size} rounded-[14px] border border-border bg-surface p-5 shadow-[var(--shadow-pop)] sm:p-6`}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-lg font-bold text-ink">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold leading-snug text-ink">
               {title}
             </h2>
 
             {description && (
-              <p className="mt-1 text-sm text-muted">
+              <p className="mt-1 text-sm leading-6 text-muted">
                 {description}
               </p>
             )}
@@ -60,7 +60,7 @@ export default function Modal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+            className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-muted transition-colors duration-150 hover:bg-gray-100 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600"
           >
             <X size={20} />
           </button>

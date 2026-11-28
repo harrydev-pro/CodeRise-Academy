@@ -116,7 +116,7 @@ export default function AdminCommunityAnalytics() {
 
           <section className="cam-section" aria-labelledby="revenue-title">
             <h2 id="revenue-title" className="cam-section-title">Revenue & membership</h2>
-            <div className="community-admin-stats cam-stats-4">
+            <div className="community-admin-stats cam-stats-4 cr-stagger">
               <StatCard label="Competition revenue" value={usd.format(data.revenue.competitionRevenueUsd)} icon={DollarSign} tone="green" hint={signedUsd(data.revenue.competitionRevenueChangeUsd)} hintTone="good" />
               <StatCard label="Premium conversion" value={`${data.revenue.premiumConversion.toFixed(1)}%`} icon={Crown} tone="purple" hint={`${signed(data.revenue.premiumConversionChange)} pts`} hintTone={data.revenue.premiumConversionChange >= 0 ? "good" : "warn"} />
               <StatCard label="Monthly recurring revenue" value={usd.format(data.revenue.mrrUsd)} icon={BarChart3} tone="purple" hint={`${signedUsd(data.revenue.mrrChangeUsd)} vs ${data.revenue.mrrCompareLabel}`} hintTone={data.revenue.mrrChangeUsd >= 0 ? "good" : "warn"} />
@@ -192,7 +192,7 @@ export default function AdminCommunityAnalytics() {
 
 function Engagement({ e }) {
   return (
-    <div className="community-admin-stats cam-stats-4">
+    <div className="community-admin-stats cam-stats-4 cr-stagger">
       <StatCard label="Monthly active members" value={numberFormat.format(e.monthlyActiveMembers)} icon={Activity} tone="blue" hint={`${signed(e.monthlyActiveChange, "%")} vs prior period`} hintTone="good" />
       <StatCard label="Projects started" value={numberFormat.format(e.projectsStarted)} icon={PlayCircle} tone="sky" hint={signed(e.projectsStartedChange.toFixed(1), "%")} hintTone="good" />
       <StatCard label="Projects completed" value={numberFormat.format(e.projectsCompleted)} icon={CircleCheck} tone="green" hint={signed(e.projectsCompletedChange.toFixed(1), "%")} hintTone="good" />

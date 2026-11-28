@@ -34,7 +34,7 @@ export default function ProjectDetails() {
       {projectsResource.data.length === 0 ? (
         <EmptyState title="No projects yet" description="Practical projects will appear here when they are added to this track." />
       ) : (
-        <div className="ui-grid ui-grid-cards section-block">
+        <div className="ui-grid ui-grid-cards section-block cr-stagger">
           {projectsResource.data.map((project) => {
             const submission = latest.get(project.id);
             return (

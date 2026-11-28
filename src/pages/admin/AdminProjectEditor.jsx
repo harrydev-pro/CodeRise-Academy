@@ -110,7 +110,7 @@ export default function AdminProjectEditor() {
   const { data: project, loading, error, reload } = useApiResource(`/admin/projects/${encodeURIComponent(projectId)}`, "project", null, !isNew);
   const trackId = isNew ? params.get("trackId") : project?.trackId;
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <Link to={`/admin/projects${trackId ? `?trackId=${trackId}` : ""}`} className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
       <PageHeader eyebrow={project?.track?.title || "PRACTICAL PROJECT"} title={isNew ? "New project" : project?.title || "Edit project"} />
       {isNew && !trackId ? <p className="alert alert-error">Choose a track first from the projects list.</p>

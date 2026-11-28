@@ -18,7 +18,7 @@ export default function Programs() {
   return (
     <div>
       <section className="page-hero">
-        <div className="container page-hero-content">
+        <div className="container page-hero-content cr-fade-in">
           <span className="eyebrow">OUR TRAINING PROGRAMS</span>
           <h1>
             Choose your path. <span>Build your skills.</span>
@@ -49,7 +49,7 @@ export default function Programs() {
               <p>Please check back later for available programs.</p>
             </div>
           ) : (
-            <div className="programs-grid">
+            <div className="programs-grid cr-stagger">
               {programs.map((program) => {
                 const topics = curriculumTitles(program);
                 return (

@@ -25,23 +25,24 @@ export default function Toast({
     <div
       role="status"
       className={[
-        "fixed bottom-5 right-5 z-[120] flex max-w-sm items-start gap-3",
-        "rounded-xl border bg-white p-4 shadow-xl",
+        "cr-toast fixed bottom-5 left-4 right-4 z-[120] flex items-start gap-3 sm:left-auto sm:right-5 sm:max-w-sm",
+        "rounded-[14px] border bg-surface p-4 shadow-[var(--shadow-pop)]",
         success ? "border-green-200" : "border-red-200",
       ].join(" ")}
     >
       <Icon
         size={20}
-        className={success ? "text-green-600" : "text-red-600"}
+        aria-hidden="true"
+        className={success ? "mt-0.5 shrink-0 text-green-600" : "mt-0.5 shrink-0 text-red-600"}
       />
 
-      <p className="flex-1 text-sm text-ink">{message}</p>
+      <p className="min-w-0 flex-1 text-sm leading-6 text-ink [overflow-wrap:anywhere]">{message}</p>
 
       <button
         type="button"
         onClick={onClose}
         aria-label="Dismiss notification"
-        className="text-gray-400 hover:text-gray-700"
+        className="-my-2.5 -mr-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-gray-500 transition-colors duration-150 hover:bg-gray-100 hover:text-gray-700"
       >
         <X size={17} />
       </button>

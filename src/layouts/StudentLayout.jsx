@@ -31,14 +31,14 @@ export default function StudentLayout() {
         onClose={closeSidebar}
       />
 
-      <div className="min-h-screen lg:pl-80">
+      <div className="min-h-screen lg:pl-72">
         <StudentHeader
           menuButtonRef={menuButtonRef}
           menuOpen={sidebarOpen}
           onMenuClick={() => setSidebarOpen(true)}
         />
 
-        <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+        <main className="student-main mx-auto w-full max-w-[1440px] min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
           <Outlet />
         </main>
       </div>

@@ -213,7 +213,7 @@ export default function CommunityProfile() {
                 {profile.isViewer && <Link to="/community/projects" className="btn btn-primary btn-sm">Browse projects</Link>}
               </div>
             ) : (
-              <ul className="cmh-project-grid">
+              <ul className="cmh-project-grid cr-stagger">
                 {profile.projects.map((project) => <ProfileProject key={project.id} project={project} />)}
               </ul>
             )}
@@ -307,7 +307,7 @@ function ProfileProject({ project }) {
     ? project.detail
     : `${numberFormat.format(project.likes ?? 0)} likes · ${numberFormat.format(project.comments ?? 0)} comments`;
   return (
-    <li className="cmh-project">
+    <li className="cmh-project cr-lift">
       <div className={`cmh-project-cover cover-${style.tone}`} aria-hidden="true"><Icon size={34} strokeWidth={1.6} /></div>
       <div className="cmh-project-body">
         <h3>

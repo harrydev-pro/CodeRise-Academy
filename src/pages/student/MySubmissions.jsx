@@ -49,7 +49,7 @@ export default function MySubmissions() {
 
       {tab === "available" ? (
         groups.available.length === 0 ? <EmptyState icon={FolderKanban} title="No new projects" description="You have submitted every available project. Great work!" /> : (
-          <div className="ui-grid ui-grid-cards">
+          <div className="ui-grid ui-grid-cards cr-stagger">
             {groups.available.map((project) => (
               <article className="ui-card" key={project.id}>
                 <span className="ui-pill">{project.trackTitle}</span>
@@ -63,7 +63,7 @@ export default function MySubmissions() {
       ) : groups[tab].length === 0 ? (
         <EmptyState icon={FileCheck2} title="Nothing here yet" description="Submitted projects appear here with their status and feedback." actionLabel="Browse projects" actionHref="/free-learning" />
       ) : (
-        <div className="student-record-list">
+        <div className="student-record-list cr-stagger">
           {groups[tab].map((submission) => (
             <article className="student-record-card" key={submission.id}>
               <div className="student-record-icon"><FileCheck2 size={23} aria-hidden="true" /></div>

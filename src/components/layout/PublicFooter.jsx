@@ -3,17 +3,17 @@ import { ArrowUpRight, GraduationCap } from "lucide-react";
 
 export default function PublicFooter() {
   return (
-    <footer className="mt-20 bg-ink text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
+    <footer className="bg-ink text-white">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-16 lg:grid-cols-4 lg:px-8">
         <div className="lg:col-span-2">
           <Link to="/" className="inline-flex items-center gap-3">
-            <div className="rounded-xl bg-brand-600 p-3">
-              <GraduationCap size={25} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-brand-600">
+              <GraduationCap size={22} aria-hidden="true" />
             </div>
 
             <div>
               <p className="text-lg font-extrabold">CodeRise Academy</p>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-0.5 text-xs text-gray-400">
                 Learn. Build. Grow.
               </p>
             </div>
@@ -27,36 +27,36 @@ export default function PublicFooter() {
         </div>
 
         <div>
-          <h3 className="font-semibold">Explore</h3>
+          <h3 className="text-sm font-semibold tracking-wide text-white">Explore</h3>
 
-          <div className="mt-4 flex flex-col gap-3 text-sm text-gray-400">
-            <Link className="hover:text-white" to="/about">
+          <div className="mt-3 flex flex-col items-start text-sm text-gray-400">
+            <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/about">
               About us
             </Link>
 
-            <Link className="hover:text-white" to="/programs">
+            <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/programs">
               Academy programs
             </Link>
 
-            <Link className="hover:text-white" to="/register">
+            <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/register">
               Create an account
             </Link>
           </div>
         </div>
 
         <div>
-          <h3 className="font-semibold">Get in touch</h3>
+          <h3 className="text-sm font-semibold tracking-wide text-white">Get in touch</h3>
 
-          <div className="mt-4 flex flex-col gap-3 text-sm text-gray-400">
+          <div className="mt-3 flex flex-col items-start text-sm text-gray-400">
             <Link
-              className="inline-flex items-center gap-2 hover:text-white"
+              className="inline-flex min-h-11 items-center gap-2 transition-colors duration-150 hover:text-white md:min-h-9"
               to="/contact"
             >
               Contact us
-              <ArrowUpRight size={15} />
+              <ArrowUpRight size={15} aria-hidden="true" />
             </Link>
 
-            <Link className="hover:text-white" to="/programs">
+            <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/programs">
               Program enquiries
             </Link>
           </div>

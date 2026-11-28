@@ -56,7 +56,7 @@ export default function ReviewSubmissions() {
   const update = (changes) => setParams(Object.fromEntries(Object.entries({ ...filters, page: "1", ...changes }).filter(([, value]) => value)), { replace: true });
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="REVIEW" title="Project submissions" description="Review student work, give a score and feedback, approve or request corrections." />
       <form className="ui-toolbar" onSubmit={(event) => { event.preventDefault(); update({ q: search.trim() }); }}>
         <TextField label="Search" type="search" value={search} onChange={setSearch} placeholder="Student or project" />

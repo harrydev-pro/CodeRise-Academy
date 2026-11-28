@@ -62,7 +62,7 @@ export default function AdminCompetitions() {
 
       {data && (
         <>
-          <div className="community-admin-stats car-stats-4">
+          <div className="community-admin-stats car-stats-4 cr-stagger">
             <StatTile label="Open competitions" value={numberFormat.format(stats.open)} icon={Trophy} tone="blue" />
             <StatTile label="Total entrants" value={numberFormat.format(stats.entrants)} icon={Users} tone="green" />
             <StatTile label="Entry fee revenue" value={usdShort.format(stats.entryFeeRevenueUsd)} icon={DollarSign} tone="purple" />

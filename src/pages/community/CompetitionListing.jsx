@@ -98,7 +98,7 @@ export default function CompetitionListing() {
             </div>
           )
         ) : (
-          <div className={`community-competition-grid${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
+          <div className={`community-competition-grid cr-stagger${refreshing ? " is-refreshing" : ""}`} aria-busy={refreshing}>
             {data.competitions.map((competition) => <CompetitionCard key={competition.id} competition={competition} />)}
           </div>
         )

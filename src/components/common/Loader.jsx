@@ -24,7 +24,7 @@ export function Loader({ fullScreen = false, label = "Loading..." }) {
       <p className="text-sm text-gray-500">{label}</p>
 
       {slow && (
-        <p className="max-w-xs text-xs leading-5 text-gray-400">
+        <p className="max-w-xs text-xs leading-5 text-gray-500">
           This is taking longer than usual. The server may be waking up; please keep this page open.
         </p>
       )}

@@ -31,7 +31,7 @@ export default function AdminLearning() {
   }
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="FREE LEARNING" title="Learning tracks" description="Tracks contain levels, topics with notes, quizzes, and practical projects." />
       <Notice tone={notice?.tone}>{notice?.text}</Notice>
       <form className="ui-toolbar ui-card" onSubmit={create}>

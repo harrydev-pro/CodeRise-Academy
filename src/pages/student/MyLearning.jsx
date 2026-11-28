@@ -41,13 +41,13 @@ export default function MyLearning() {
       {started.length > 0 && (
         <section className="student-section">
           <h2 className="section-title">Tracks you have started</h2>
-          <div className="ui-grid ui-grid-cards">{started.map((track) => <TrackCard track={track} key={track.id} />)}</div>
+          <div className="ui-grid ui-grid-cards cr-stagger">{started.map((track) => <TrackCard track={track} key={track.id} />)}</div>
         </section>
       )}
       {notStarted.length > 0 && (
         <section className="student-section">
           <h2 className="section-title">{started.length ? "More tracks to explore" : "Choose a track to begin"}</h2>
-          <div className="ui-grid ui-grid-cards">{notStarted.map((track) => <TrackCard track={track} key={track.id} />)}</div>
+          <div className="ui-grid ui-grid-cards cr-stagger">{notStarted.map((track) => <TrackCard track={track} key={track.id} />)}</div>
         </section>
       )}
     </div>

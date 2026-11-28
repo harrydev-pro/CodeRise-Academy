@@ -28,7 +28,7 @@ export default function AdminSidebar({
         <button
           type="button"
           aria-label="Close admin navigation"
-          className="fixed inset-0 z-40 bg-gray-950/40 lg:hidden"
+          className="admin-sidebar-backdrop fixed inset-0 z-40 bg-gray-950/50 lg:hidden"
           onClick={onClose}
         />
       )}
@@ -36,8 +36,8 @@ export default function AdminSidebar({
       <aside
         id="admin-navigation"
         className={[
-          "admin-sidebar app-sidebar fixed inset-y-0 left-0 z-50 flex w-80 max-w-[calc(100vw-1rem)] flex-col text-white",
-          "transition-transform duration-200 lg:translate-x-0",
+          "admin-sidebar app-sidebar fixed inset-y-0 left-0 z-50 flex w-64 max-w-[calc(100vw-3rem)] flex-col text-white",
+          "lg:translate-x-0",
           open ? "translate-x-0 visible" : "-translate-x-full invisible lg:visible",
         ].join(" ")}
         onKeyDown={(event) => {
@@ -47,15 +47,15 @@ export default function AdminSidebar({
           }
         }}
       >
-        <div className="flex h-[76px] items-center justify-between border-b border-white/10 px-6">
-          <Link to="/admin" className="flex items-center gap-3">
-            <div className="rounded-xl bg-brand-600 p-2.5">
-              <Settings size={23} />
+        <div className="admin-sidebar-head flex h-[76px] items-center justify-between border-b border-white/10 px-4">
+          <Link to="/admin" className="admin-sidebar-brand flex items-center gap-3">
+            <div className="admin-sidebar-mark">
+              <Settings size={18} aria-hidden="true" />
             </div>
 
             <div>
-              <p className="font-extrabold">CodeRise</p>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-purple-300">
+              <p className="m-0 text-[0.95rem] font-bold leading-tight">CodeRise</p>
+              <p className="admin-sidebar-sub m-0 text-[11px] font-semibold uppercase tracking-[0.08em]">
                 Administration
               </p>
             </div>
@@ -65,13 +65,13 @@ export default function AdminSidebar({
             type="button"
             onClick={onClose}
             aria-label="Close admin sidebar"
-            className="rounded-lg p-2 hover:bg-white/10 lg:hidden"
+            className="admin-sidebar-close lg:hidden"
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
-        <nav aria-label="Admin navigation" className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+        <nav aria-label="Admin navigation" className="admin-sidebar-nav flex-1 overflow-y-auto overscroll-contain px-3 py-4">
           {adminNavigation.map((item) => {
             const Icon = item.icon;
 
@@ -84,14 +84,14 @@ export default function AdminSidebar({
                 onClick={onClose}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-3 whitespace-nowrap rounded-xl px-4 py-3 text-base font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                    "admin-nav-link flex items-center gap-3 whitespace-nowrap font-medium",
                     isActive
                       ? "admin-nav-link-active text-white"
                       : "text-gray-300 hover:bg-white/10 hover:text-white",
                   ].join(" ")
                 }
               >
-                <Icon size={22} className="shrink-0" />
+                <Icon size={18} className="shrink-0" aria-hidden="true" />
                 {item.label}
               </NavLink>
             );
@@ -109,7 +109,7 @@ export default function AdminSidebar({
                 onClick={onClose}
                 className={({ isActive }) =>
                   [
-                    "admin-nav-sublink flex items-center whitespace-nowrap rounded-xl px-4 text-base font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
+                    "admin-nav-link admin-nav-sublink flex items-center whitespace-nowrap font-medium",
                     isActive
                       ? "admin-nav-link-active text-white"
                       : "text-gray-300 hover:bg-white/10 hover:text-white",
@@ -122,13 +122,13 @@ export default function AdminSidebar({
           </div>
         </nav>
 
-        <div className="border-t border-white/10 p-4">
+        <div className="border-t border-white/10 p-3">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-base font-medium text-gray-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="admin-nav-link admin-signout flex w-full items-center gap-3 font-medium text-gray-300 hover:bg-white/10 hover:text-white"
           >
-            <LogOut size={22} />
+            <LogOut size={18} aria-hidden="true" />
             Sign out
           </button>
         </div>

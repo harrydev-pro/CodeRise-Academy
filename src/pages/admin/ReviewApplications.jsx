@@ -100,7 +100,7 @@ export default function ReviewApplications() {
   const counts = data?.statusCounts || {};
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="ADMISSIONS" title="Program applications" description="Review applications, update their status, track program payments, and keep internal notes." />
       <Tabs value={filters.status} onChange={(status) => update({ status })} label="Filter by status"
         tabs={[{ value: "", label: "All", count: Object.values(counts).reduce((a, b) => a + b, 0) }, ...APPLICATION_STATUSES.map((status) => ({ value: status, label: status, count: counts[status] || 0 }))]} />

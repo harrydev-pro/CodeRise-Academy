@@ -14,12 +14,12 @@ export default function EmptyState({
     : null);
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center">
-      <div className="mb-4 rounded-2xl bg-brand-50 p-4">
-        <Icon size={28} className="text-brand-600" />
+    <div className="cr-fade-in flex flex-col items-center justify-center rounded-[14px] border border-dashed border-gray-200 bg-surface px-6 py-12 text-center">
+      <div className="mb-4 rounded-[10px] border border-brand-100 bg-brand-50 p-3">
+        <Icon size={24} className="text-brand-600" aria-hidden="true" />
       </div>
 
-      <h3 className="font-semibold text-ink">{title}</h3>
+      <h3 className="text-base font-semibold text-ink">{title}</h3>
 
       <p className="mt-2 max-w-sm text-sm leading-6 text-muted">
         {description}

@@ -145,7 +145,7 @@ export default function AdminHackathonSubmissions() {
       )}
 
       {stats && (
-        <div className="community-admin-stats cae-stats">
+        <div className="community-admin-stats cae-stats cr-stagger">
           <StatCard label="Submissions" value={numberFormat.format(stats.submissions)} hint={`from ${numberFormat.format(stats.registeredTeams)} registered ${hackathon.participation === "teams" ? "teams" : "participants"}`} />
           <StatCard label="Fully judged" value={numberFormat.format(stats.judged)} hint={stats.submissions ? `${Math.round((stats.judged / stats.submissions) * 100)}% complete` : undefined} hintTone="good" />
           <StatCard label="Awaiting a judge" value={numberFormat.format(stats.awaiting)} hint={stats.awaiting ? `Assign before ${dayMonth.format(new Date(stats.assignBy))}` : "All assigned"} hintTone={stats.awaiting ? "warn" : "good"} />

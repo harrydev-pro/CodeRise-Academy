@@ -20,7 +20,7 @@ export default function AdminReports() {
   const csvHref = `${API_BASE_URL}/admin/reports/${type}${queryString({ ...range, format: "csv" })}`;
 
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <PageHeader eyebrow="INSIGHTS" title="Reports" description="Filter by date and download any report as CSV for Excel or Google Sheets." />
       <div className="ui-toolbar">
         <SelectField label="Report" value={type} onChange={setType} options={reports.data.map((item) => ({ value: item.id, label: item.title }))} />

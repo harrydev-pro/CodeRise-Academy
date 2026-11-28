@@ -164,7 +164,7 @@ export default function Notifications() {
       {shown.length === 0 ? (
         <EmptyState icon={Bell} title={tab === "all" ? "No notifications yet" : `No ${TABS.find((item) => item.value === tab).label.toLowerCase()} notifications`} description={EMPTY_TEXT[tab]} />
       ) : (
-        <div className="notification-list">
+        <div className="notification-list cr-stagger">
           {shown.map((notification) => (
             <article
               className={`notification-card ${isRead(notification) ? "" : "notification-unread"}`}

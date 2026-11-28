@@ -91,7 +91,7 @@ export default function Contact() {
   return (
     <div>
       <section className="page-hero">
-        <div className="container page-hero-content">
+        <div className="container page-hero-content cr-fade-in">
           <span className="eyebrow">CONTACT US</span>
 
           <h1>

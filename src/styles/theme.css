@@ -23,6 +23,16 @@
   --surface: #1a202e;
   --page: #0f1726;
   --border-color: #2a3346;
+  --border-strong: #3a4660;
+  --surface-subtle: #161d2b;
+
+  /* Elevation, focus and skeletons (global.css :root) */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-hover: 0 8px 20px rgb(0 0 0 / 0.35);
+  --shadow-pop: 0 18px 44px rgb(0 0 0 / 0.5);
+  --cr-focus: #7aa7ff;
+  --cr-skeleton-base: #232c3d;
+  --cr-skeleton-shine: #2c3649;
 
   /* Tailwind @theme tokens (global.css @theme) */
   --color-ink: #e8edf5;
@@ -60,6 +70,8 @@
 /* Translucent white headers become translucent dark surfaces. */
 :root[data-theme="dark"] .bg-white\/95 { background-color: rgb(26 32 46 / 0.95); }
 
+:root[data-theme="dark"] ::selection { background: rgb(122 167 255 / 0.3); }
+
 /* The public footer is dark in both themes; keep it darker than the page. */
 :root[data-theme="dark"] .bg-ink { background-color: #0a101c; }
 
@@ -77,16 +89,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--cr-radius, 10px);
   background: #ffffff;
   color: #475569;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color var(--cr-dur-fast, 150ms) var(--cr-ease, ease),
+    color var(--cr-dur-fast, 150ms) var(--cr-ease, ease),
+    border-color var(--cr-dur-fast, 150ms) var(--cr-ease, ease);
 }
-.theme-toggle:hover { background: #f1f5f9; color: #0f172a; }
+.theme-toggle:hover { border-color: #cbd5e1; background: #f1f5f9; color: #0f172a; }
 .theme-toggle:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
 :root[data-theme="dark"] .theme-toggle { border-color: #2f3a4f; background: #1c2433; color: #cbd3df; }
 :root[data-theme="dark"] .theme-toggle:hover { background: #26304a; color: #ffffff; }

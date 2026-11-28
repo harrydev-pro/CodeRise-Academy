@@ -87,7 +87,7 @@ export default function AdminCommunitySubscriptions() {
 
       {data && (
         <>
-          <div className="community-admin-stats cam-stats-4">
+          <div className="community-admin-stats cam-stats-4 cr-stagger">
             <StatCard label="Active subscriptions" value={numberFormat.format(data.stats.active)} icon={Crown} tone="purple" hint={`+${data.stats.activeThisMonth} this month`} hintTone="good" />
             <StatCard label="Expired" value={numberFormat.format(data.stats.expired)} icon={Clock3} tone="slate" hint={`${data.stats.expiringSoon} expire in the next 7 days`} />
             <StatCard label="Monthly recurring revenue" value={usd.format(data.stats.mrrUsd)} icon={DollarSign} tone="green" hint={`${data.stats.mrrChangeUsd >= 0 ? "+" : "−"}${usd.format(Math.abs(data.stats.mrrChangeUsd))} vs last month`} hintTone={data.stats.mrrChangeUsd >= 0 ? "good" : "warn"} />

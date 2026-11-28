@@ -124,7 +124,7 @@ export default function AdminProgramEditor() {
   const isNew = programId === "new";
   const { data: program, loading, error, reload } = useApiResource(`/admin/programs/${encodeURIComponent(programId)}`, "program", null, !isNew);
   return (
-    <section className="admin-page">
+    <section className="admin-page admin-core">
       <Link to="/admin/programs" className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All programs</Link>
       <PageHeader eyebrow="CATALOG" title={isNew ? "New program" : program?.title || "Edit program"} description={isNew ? "New programs start as drafts until you publish them." : program && `${program.applicationCount} applications`} />
       {!isNew && loading ? <Loader label="Loading program…" /> : !isNew && error ? <ErrorMessage message={error} onRetry={reload} /> : <Editor key={program?.id || "new"} program={isNew ? null : program} />}

@@ -1,65 +1,89 @@
+/* Section headings: left-aligned title block. When the heading holds a
+   title block plus a second item (a count badge, a filter), they sit side
+   by side on wide screens and stack on phones. */
 .section-heading {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-  width: 100%;
-  max-width: 750px;
-  margin: 0 auto 32px;
-  text-align: center;
-  padding: 0 16px;
-  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 8px;
+  max-width: none;
+  margin-top: 0;
+  margin-bottom: var(--cr-space-6);
+  padding: 0;
+  text-align: left;
+}
+
+.section-heading:has(> div + *) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: var(--cr-space-5);
 }
 
 .section-heading .eyebrow {
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 1.5px;
+  letter-spacing: 0.08em;
 }
 
 .section-heading h2 {
-  font-size: clamp(1.6rem, 5vw, 2.5rem);
-  line-height: 1.2;
+  max-width: 24ch;
   margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
   overflow-wrap: break-word;
 }
 
 .section-heading p {
-  font-size: clamp(0.9rem, 2.5vw, 1.05rem);
-  line-height: 1.7;
+  max-width: 60ch;
   margin: 0;
-  color: var(--cr-fg-666666);
+  color: var(--text-muted);
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+/* Long words, links and code never push the page sideways. */
+pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  max-width: 100%;
 }
 
 /* Mobile responsiveness */
 @media (max-width: 600px) {
-  .section-heading {
-    gap: 10px;
-    padding: 0 12px;
-    margin-bottom: 24px;
+  .section-heading,
+  .section-heading:has(> div + *) {
+    grid-template-columns: minmax(0, 1fr);
+    margin-bottom: var(--cr-space-5);
   }
 
   .section-heading .eyebrow {
-    font-size: 0.7rem;}
- 
+    font-size: 0.72rem;
+  }
 
   .section-heading h2 {
-    font-size: 1.65rem;
-    line-height: 1.3;
+    font-size: 1.6rem;
+    line-height: 1.25;
   }
 
   .section-heading p {
-    font-size: 0.9rem;
-    line-height: 1.6;
-    max-width: 100%;
+    font-size: 0.95rem;
+    line-height: 1.65;
   }
- .form-grid{
-  grid-template-columns: 1fr !important;
- }
- .course-details-hero {
-  grid-template-columns: 1fr !important;
-  gap: 20px !important;   
 
- }
+  .form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .course-details-hero {
+    grid-template-columns: 1fr !important;
+    gap: 20px !important;
+  }
 }
 
 /* VIDEO COURSES GRID - RESPONSIVE FIX */
