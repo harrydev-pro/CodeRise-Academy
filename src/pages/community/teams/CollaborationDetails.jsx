@@ -35,6 +35,9 @@ export default function CollaborationDetails() {
   const sample = Boolean(data.isSample);
   const locked = item.access === "premium" && !data.viewerHasPremium;
   const premium = item.access === "premium";
+  // Header: the short summary. The full brief gets its own "About this project" card.
+  const briefParagraphs = paragraphsOf(item.brief);
+  const heroSummary = item.summary?.trim() || briefParagraphs[0] || "";
   const openTeams = item.teams.filter((team) => team.openRoles.length > 0 && team.memberInitials.length < team.maxMembers);
   const openSlots = openTeams.reduce((sum, team) => sum + Math.min(team.openRoles.length, team.maxMembers - team.memberInitials.length), 0);
   const sizeText = item.minMembers === item.maxMembers ? `${item.maxMembers}` : `${item.minMembers}–${item.maxMembers}`;
@@ -85,12 +88,12 @@ export default function CollaborationDetails() {
           </div>
           <p className="cmt-eyebrow">{item.teamType}</p>
           <h1 id="collab-title" className="cmt-title">{item.title}</h1>
-          <p className="cmt-hero-text">{item.brief}</p>
+          {heroSummary && <p className={`cmt-hero-text${item.summary?.trim() ? "" : " is-excerpt"}`}>{heroSummary}</p>}
           <ul className="cmt-meta" aria-label="Project facts">
             <li><Clock size={15} aria-hidden="true" /> {item.duration}</li>
             <li><UserRound size={15} aria-hidden="true" /> Team size {sizeText}</li>
             <li><CalendarDays size={15} aria-hidden="true" /> Submit by {fullDate.format(new Date(item.deadline))}</li>
-            <li><Star size={15} aria-hidden="true" /> +{numberFormat.format(item.pointsPerMember)} points per member</li>
+            {item.pointsPerMember > 0 && <li><Star size={15} aria-hidden="true" /> +{numberFormat.format(item.pointsPerMember)} points per member</li>}
           </ul>
         </div>
         {heroAction && <div className="cmt-hero-action">{heroAction}</div>}
@@ -122,6 +125,12 @@ export default function CollaborationDetails() {
 
       <div className="cmt-layout">
         <div className="cmt-main">
+          {briefParagraphs.length > 0 && (
+            <section className="community-card cmt-about" aria-labelledby="about-title">
+              <h2 id="about-title" className="cmt-card-title">About this project</h2>
+              {briefParagraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </section>
+          )}
           <section className="community-card" aria-labelledby="teams-title">
             <h2 id="teams-title" className="cmt-card-title">Teams you can join</h2>
             <p className="cmt-card-sub">The team leader reviews each request. You can have one pending request per project.</p>
@@ -272,6 +281,13 @@ export default function CollaborationDetails() {
       <Toast message={toast?.message} type={toast?.type} onClose={closeToast} />
     </div>
   );
+}
+
+// Splits a brief on blank lines (or single line breaks) into paragraphs.
+function paragraphsOf(text) {
+  if (!text) return [];
+  const blocks = String(text).split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+  return blocks.length > 1 ? blocks : String(text).split(/\n/).map((part) => part.trim()).filter(Boolean);
 }
 
 function JoinDialog({ team, roleName, onClose, onSubmit }) {
