@@ -50,7 +50,7 @@ export function getApplicationPayment(application) {
     status,
     label: paymentLabel(status),
     amount,
-    currency: payment.currency || "NGN",
+    currency: payment.currency || "USD",
     reference: payment.reference || application?.paymentReference || "",
     method: payment.method || "",
     paidAt: payment.paidAt || application?.paidAt || "",
