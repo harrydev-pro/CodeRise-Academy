@@ -38,7 +38,7 @@ function Editor({ program }) {
     const next = {};
     if (form.title.trim().length < 2) next.title = "Enter a title.";
     const price = Number(form.originalPrice);
-    if (form.originalPrice === "" || !Number.isInteger(price) || price < 0) next.originalPrice = "Enter the price in naira, as a whole number.";
+    if (form.originalPrice === "" || !Number.isInteger(price) || price < 0) next.originalPrice = "Enter the price in US dollars, as a whole number.";
     const promo = form.promotionalPrice === "" ? null : Number(form.promotionalPrice);
     if (promo !== null && (!Number.isInteger(promo) || promo < 0 || promo >= price)) next.promotionalPrice = "Leave empty, or enter a whole number lower than the price.";
     setErrors(next);
@@ -91,8 +91,8 @@ function Editor({ program }) {
       <div className="ui-card ui-form">
         <h2>Price</h2>
         <div className="ui-form-grid">
-          <TextField label="Price (₦)" type="number" inputMode="numeric" min="0" step="1" value={form.originalPrice} onChange={set("originalPrice")} error={errors.originalPrice} required />
-          <TextField label="Discounted price (₦, optional)" type="number" inputMode="numeric" min="0" step="1" value={form.promotionalPrice} onChange={set("promotionalPrice")} error={errors.promotionalPrice} />
+          <TextField label="Price (US$)" type="number" inputMode="numeric" min="0" step="1" value={form.originalPrice} onChange={set("originalPrice")} error={errors.originalPrice} required />
+          <TextField label="Discounted price (US$, optional)" type="number" inputMode="numeric" min="0" step="1" value={form.promotionalPrice} onChange={set("promotionalPrice")} error={errors.promotionalPrice} />
         </div>
       </div>
       <div className="ui-card ui-form">

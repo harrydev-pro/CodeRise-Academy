@@ -9,7 +9,17 @@ import { CheckboxField, ImageField, Notice, PageHeader, SelectField, TextArea, T
 import { useApiResource } from "../../hooks/useApiResource";
 import { api } from "../../services/api/api";
 
-const ICONS = [{ value: "BookOpen", label: "Book" }, { value: "Code2", label: "Code" }, { value: "Server", label: "Server" }, { value: "Palette", label: "Design" }];
+const ICONS = [
+  { value: "BookOpen", label: "Book" },
+  { value: "Code2", label: "Code" },
+  { value: "Server", label: "Server" },
+  { value: "Palette", label: "Design" },
+  { value: "SquareTerminal", label: "Software development" },
+  { value: "FileSpreadsheet", label: "Microsoft Excel (spreadsheet)" },
+  { value: "FileText", label: "Microsoft Word (document)" },
+  { value: "Presentation", label: "Microsoft PowerPoint (presentation)" },
+  { value: "Headset", label: "Virtual assistant" },
+];
 
 function TrackForm({ track, onSaved, setNotice }) {
   const [form, setForm] = useState({ title: track.title, description: track.description, icon: track.icon || "BookOpen", imageUrl: track.imageUrl || "", published: track.published, archived: track.archived });

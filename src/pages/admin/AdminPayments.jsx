@@ -70,7 +70,7 @@ export default function AdminPayments() {
                         {payment.userId ? <Link className="text-link" to={`/admin/users/${payment.userId}`}>{payment.studentName || payment.email || "Student"}</Link> : (payment.studentName || payment.email || "—")}
                       </td>
                       <td>{item.to ? <Link className="text-link" to={item.to}>{item.label}</Link> : item.label}</td>
-                      <td>{formatCurrency(payment.amount, payment.currency || "NGN")}</td>
+                      <td>{formatCurrency(payment.amount, payment.currency || "USD")}</td>
                       <td><StatusBadge status={paymentLabel(payment.status)} /></td>
                       <td>{payment.reference || "—"}{payment.method === "manual" && <small className="ui-hint"> · recorded by {payment.recordedBy || "admin"}</small>}</td>
                     </tr>
