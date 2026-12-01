@@ -17,6 +17,25 @@ import {
   statusInfo,
 } from "../../../features/community/projects/projectsService";
 
+// Countdown text for a started project: time left, the 2-week lock, or open again.
+function timerText(timer, now = Date.now()) {
+  if (!timer?.dueAt) return "";
+  const due = new Date(timer.dueAt).getTime();
+  const until = timer.lockedUntil ? new Date(timer.lockedUntil).getTime() : due + 14 * 86400000;
+  if (timer.state === "can_restart" || (now >= until && !timer.corrections)) return "Time ran out · open again: start fresh from the brief";
+  if (timer.state === "locked" || (now > due && !timer.corrections)) return `Time ran out · locked until ${formatShortDate(new Date(until).toISOString())}`;
+  const left = due - now;
+  const days = Math.floor(left / 86400000);
+  const hours = Math.floor(left / 3600000) % 24;
+  return `${days > 0 ? `${days} ${days === 1 ? "day" : "days"} ${hours} h` : `${hours} h ${Math.floor(left / 60000) % 60} min`} left · due ${formatShortDate(timer.dueAt)}`;
+}
+
+const timedOut = (project) => {
+  const timer = project.timer;
+  if (!timer || project.status !== "in_progress") return false;
+  return timer.state === "locked" || timer.state === "can_restart" || (timer.dueAt && Date.now() > new Date(timer.dueAt).getTime());
+};
+
 // The date shown under each title depends on where the project is.
 function statusDate(project) {
   switch (project.status) {
@@ -25,7 +44,7 @@ function statusDate(project) {
     case "needs_corrections": return project.reviewedAt && `Reviewed ${formatFullDate(project.reviewedAt)}`;
     case "under_review": return project.submittedAt && `Submitted ${formatFullDate(project.submittedAt)}`;
     case "submitted": return project.submittedAt && `Submitted ${formatFullDate(project.submittedAt)} · waiting for a reviewer`;
-    case "in_progress": return [project.startedAt && `Started ${formatFullDate(project.startedAt)}`, project.dueAt && `due ${formatShortDate(project.dueAt)}`].filter(Boolean).join(" · ");
+    case "in_progress": return [project.startedAt && `Started ${formatFullDate(project.startedAt)}`, project.timer ? timerText(project.timer) : project.dueAt && `due ${formatShortDate(project.dueAt)}`].filter(Boolean).join(" · ");
     default: return project.savedAt && `Saved ${formatFullDate(project.savedAt)}`;
   }
 }
@@ -186,14 +205,18 @@ export default function MyCommunityProjects() {
                         </div>
                         <span>{progress.done} of {progress.total} steps</span>
                       </div>
-                      <Link to={submitPath} className="btn btn-outline btn-sm" aria-label={`Continue ${project.title}`}>Continue</Link>
+                      {timedOut(project)
+                        ? <Link to={projectPath} className="btn btn-outline btn-sm" aria-label={`View ${project.title}`}>View</Link>
+                        : <Link to={submitPath} className="btn btn-outline btn-sm" aria-label={`Continue ${project.title}`}>Continue</Link>}
                     </div>
                   ) : null}
 
                   {project.status === "in_progress" && !progress?.total && (
                     <div className="cmp-my-footer">
                       <span />
-                      <Link to={submitPath} className="btn btn-outline btn-sm" aria-label={`Continue ${project.title}`}>Continue</Link>
+                      {timedOut(project)
+                        ? <Link to={projectPath} className="btn btn-outline btn-sm" aria-label={`View ${project.title}`}>View</Link>
+                        : <Link to={submitPath} className="btn btn-outline btn-sm" aria-label={`Continue ${project.title}`}>Continue</Link>}
                     </div>
                   )}
 

@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ChevronLeft, CircleAlert, ClipboardCheck, FileText, FolderGit2, ImageIcon, Link2, Upload, X } from "lucide-react";
+import { ChevronLeft, CircleAlert, ClipboardCheck, Lock, FileText, FolderGit2, ImageIcon, Link2, Upload, X } from "lucide-react";
 
 import Loader from "../../../components/common/Loader";
 import Modal from "../../../components/common/Modal";
@@ -8,6 +8,8 @@ import ErrorMessage from "../../../components/feedback/ErrorMessage";
 import Toast from "../../../components/feedback/Toast";
 import { useCommunityList } from "../../../features/community/listHooks";
 import PremiumLock from "../../../features/community/projects/PremiumLock";
+import ProjectTimer from "../../../features/community/projects/ProjectTimer";
+import { useLiveTimer } from "../../../features/community/projects/useProjectTimer";
 import {
   acceptFor,
   fileKindsText,
@@ -43,7 +45,7 @@ export default function ProjectSubmission() {
       </div>
     );
   }
-  return <SubmissionForm key={slug} data={data} briefPath={briefPath} />;
+  return <SubmissionForm key={slug} data={data} briefPath={briefPath} reload={reload} />;
 }
 
 function confirmationsFor(rules) {
@@ -57,7 +59,10 @@ function confirmationsFor(rules) {
   return list;
 }
 
-function SubmissionForm({ data, briefPath }) {
+// 409s that mean the countdown ended while the page was open.
+const isTimeUp = (error) => error?.status === 409 && ["time_up", "project_locked"].includes(error?.data?.code);
+
+function SubmissionForm({ data, briefPath, reload }) {
   const navigate = useNavigate();
   const { project, viewerStatus, dueAt, draft, feedback, resubmissionsLeft, canSubmit } = data;
   const sample = Boolean(data.isSample);
@@ -81,12 +86,37 @@ function SubmissionForm({ data, briefPath }) {
   const summaryRef = useRef(null);
   const fileInput = useRef(null);
   const nextId = useRef(0);
+  const timer = useLiveTimer(data.timer, data.serverNow);
+  const timedOut = timer?.state === "locked" || timer?.state === "can_restart";
 
   if (project.locked) {
     return (
       <div className="cmp-page">
         <Link to={briefPath} className="cmp-back"><ChevronLeft size={16} aria-hidden="true" /> Back to the brief</Link>
         <PremiumLock title={project.title} premiumFromPrice={data.premiumFromPrice} headingLevel={1} />
+      </div>
+    );
+  }
+
+  if (timedOut) {
+    return (
+      <div className="cmp-page">
+        <Link to={briefPath} className="cmp-back"><ChevronLeft size={16} aria-hidden="true" /> Back to the brief</Link>
+        <header className="cmp-page-header">
+          <span className="eyebrow">PROJECT SUBMISSION</span>
+          <h1>{project.title}</h1>
+        </header>
+        <ProjectTimer timer={timer} />
+        <div className="community-card community-empty">
+          <span className="community-icon tone-red"><Lock size={22} aria-hidden="true" /></span>
+          <h2 className="cmp-empty-title">Submissions are closed for you on this project</h2>
+          <p className="muted-text">
+            {timer.state === "locked"
+              ? `The countdown ran out before the project was submitted. It opens for you again on ${formatDeadline(timer.lockedUntil)}.`
+              : "The 2-week lock is over. Go back to the brief and press Start again to begin with a fresh countdown."}
+          </p>
+          <Link to={briefPath} className="btn btn-primary btn-sm">Back to the brief</Link>
+        </div>
       </div>
     );
   }
@@ -172,6 +202,7 @@ function SubmissionForm({ data, briefPath }) {
       await saveSubmissionDraft(project.slug, payload(), { sample });
       setToast({ type: "success", message: sample ? "Draft saved (sample data: kept until the page reloads)." : "Draft saved." });
     } catch (saveError) {
+      if (isTimeUp(saveError)) reload();
       setToast({ type: "error", message: saveError.message || "Could not save your draft. Please try again." });
     } finally {
       setSending("");
@@ -194,12 +225,15 @@ function SubmissionForm({ data, briefPath }) {
   async function send() {
     setSending("submit");
     try {
-      await submitProject(project.slug, { ...payload(), confirmations }, { sample });
+      // The API expects a list of the statements the student ticked, not the checkbox map.
+      const confirmed = checks.filter((item) => confirmations[item.key]).map((item) => item.label);
+      await submitProject(project.slug, { ...payload(), confirmations: confirmed }, { sample });
       navigate("/community/my-projects", { state: { submitted: project.title, sample } });
     } catch (submitError) {
       setConfirmOpen(false);
       setSending("");
       setToast({ type: "error", message: submitError.message || "Your project was not submitted. Please try again." });
+      if (isTimeUp(submitError)) reload();
     }
   }
 
@@ -217,6 +251,8 @@ function SubmissionForm({ data, briefPath }) {
         <h1>{resubmitting ? "Resubmit your work" : "Submit your work"}</h1>
         <p>Project: {project.title} · {project.category}{dueAt ? ` · Due ${formatFullDate(dueAt)}` : ""}</p>
       </header>
+
+      {!resubmitting && <ProjectTimer timer={timer} />}
 
       {sample && (
         <p className="community-sample-notice" role="status">

@@ -32,6 +32,8 @@ export default function CollaborationDetails() {
   }
 
   const { collaboration: item, viewerTeam, viewerRequest } = data;
+  // Set while the viewer's team missed this collaboration's deadline: locked out for 2 weeks.
+  const viewerLock = data.viewerLock ?? null;
   const sample = Boolean(data.isSample);
   const locked = item.access === "premium" && !data.viewerHasPremium;
   const premium = item.access === "premium";
@@ -42,7 +44,7 @@ export default function CollaborationDetails() {
   const openSlots = openTeams.reduce((sum, team) => sum + Math.min(team.openRoles.length, team.maxMembers - team.memberInitials.length), 0);
   const sizeText = item.minMembers === item.maxMembers ? `${item.maxMembers}` : `${item.minMembers}–${item.maxMembers}`;
   const roleName = (roleId) => item.roles.find((role) => role.id === roleId)?.name ?? roleId;
-  const canJoin = !locked && !viewerTeam && !viewerRequest;
+  const canJoin = !locked && !viewerTeam && !viewerRequest && !viewerLock;
   const createPath = `/community/collaborate/${encodeURIComponent(item.id)}/team/new`;
 
   async function withdraw(teamId) {
@@ -59,7 +61,13 @@ export default function CollaborationDetails() {
   }
 
   let heroAction = null;
-  if (viewerTeam) {
+  if (viewerLock) {
+    heroAction = (
+      <button type="button" className="btn btn-primary" disabled>
+        <Lock size={16} aria-hidden="true" /> Locked until {fullDate.format(new Date(viewerLock.lockedUntil))}
+      </button>
+    );
+  } else if (viewerTeam) {
     heroAction = <Link to={`/community/teams/${encodeURIComponent(viewerTeam.id)}`} className="btn btn-primary">Open {viewerTeam.name} workspace</Link>;
   } else if (locked) {
     heroAction = <Link to="/premium" className="btn community-btn-premium"><Lock size={16} aria-hidden="true" /> Unlock with Premium</Link>;
@@ -104,7 +112,16 @@ export default function CollaborationDetails() {
         {heroAction && <div className="cmt-hero-action">{heroAction}</div>}
       </section>
 
-      {viewerTeam && (
+      {viewerLock && (
+        <p className="cmt-notice tone-red" role="status">
+          <Lock size={18} aria-hidden="true" />
+          <span>
+            <strong>{viewerLock.teamName}</strong> did not submit before the deadline ({fullDate.format(new Date(viewerLock.missedDeadline))}).
+            {" "}This collaboration is locked for you until <strong>{fullDate.format(new Date(viewerLock.lockedUntil))}</strong>. After that you can start fresh in a new team if the project is open.
+          </span>
+        </p>
+      )}
+      {viewerTeam && !viewerLock && (
         <p className="cmt-notice tone-blue" role="status">
           <UsersRound size={18} aria-hidden="true" />
           <span>You are already in <strong>{viewerTeam.name}</strong> for this project. Learners can be in one team per project.</span>

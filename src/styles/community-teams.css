@@ -61,6 +61,8 @@
 .cmt-notice.tone-amber { border-color: var(--cmt-amber-border); color: var(--cm-amber); background: var(--cm-amber-tint); }
 .cmt-notice.tone-green { border-color: var(--cmt-green-border); background: var(--cm-green-tint); }
 .cmt-notice.tone-green svg { color: var(--cm-green); }
+.cmt-notice.tone-red { border-color: var(--cm-red); color: var(--cm-ink); background: var(--cm-red-tint); }
+.cmt-notice.tone-red svg { color: var(--cm-red); }
 .cmt-inline-alert { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 14px; border: 1px solid var(--cmt-red-border); border-radius: var(--cm-radius); color: var(--cm-red); background: var(--cmt-red-soft); font-size: 0.88rem; animation: cr-fade-in var(--cr-dur, 220ms) var(--cr-ease, ease) backwards; }
 .cmt-inline-alert svg { flex: none; margin-top: 1px; }
 
