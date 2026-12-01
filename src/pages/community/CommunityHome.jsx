@@ -223,7 +223,8 @@ function HackathonCard({ hackathon }) {
   return (
     <section className="community-card" aria-labelledby="hackathon-title">
       <CardHeader id="hackathon-title" title="Upcoming hackathons" linkTo="/community/hackathons" linkLabel="All hackathons" />
-      <div className="community-hackathon">
+      <div className={`community-hackathon${hackathon.bannerUrl ? " has-image" : ""}`}>
+        {hackathon.bannerUrl && <img src={hackathon.bannerUrl} alt="" className="community-hackathon-thumb" loading="lazy" decoding="async" />}
         <div className="min-w-0">
           <div className="community-tags">
             {hackathon.tags?.map((tag, index) => <span key={tag} className={`community-tag tag-${tagTones[index % tagTones.length]}`}>{tag}</span>)}
@@ -274,6 +275,7 @@ function CompetitionsCard({ items }) {
 function ProjectOfMonth({ project }) {
   return (
     <section className="community-spotlight" aria-labelledby="potm-title">
+      {project.imageUrl && <img src={project.imageUrl} alt="" className="community-spotlight-image" loading="lazy" decoding="async" />}
       <span className="community-spotlight-eyebrow">PROJECT OF THE MONTH · {project.month?.toUpperCase()}</span>
       <h2 id="potm-title">“{project.title}” by {project.author}</h2>
       <p>{project.description}</p>
