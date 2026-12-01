@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CheckCircle2, Clock } from "lucide-react";
+import { CheckCircle2, CircleAlert, Clock } from "lucide-react";
 
 import Loader from "../../../components/common/Loader";
 import ErrorMessage from "../../../components/feedback/ErrorMessage";
@@ -127,12 +127,7 @@ function SubmissionForm({ data, team, sample, notify, refresh }) {
           <p className="cmt-card-sub">The team submits one final project. Every member confirms their part, then the leader submits before {formatDeadline(deadline)}.</p>
         </div>
 
-        {submitted && (
-          <p className="cmt-notice tone-green" role="status">
-            <CheckCircle2 size={18} aria-hidden="true" />
-            <span><strong>Submitted {fullDate.format(new Date(submission.submittedAt))}.</strong> Your project is under review and locked for editing. Each team submits once.</span>
-          </p>
-        )}
+        {submitted && <ReviewNotice submission={submission} />}
         {closed && (
           <p className="cmt-notice tone-amber" role="status">
             <Clock size={18} aria-hidden="true" />
@@ -275,5 +270,40 @@ function SubmissionForm({ data, team, sample, notify, refresh }) {
         </section>
       </aside>
     </div>
+  );
+}
+
+// The reviewer's decision on the team's submission (or that it is still waiting for review).
+function ReviewNotice({ submission }) {
+  const review = submission.review;
+  const sent = submission.submittedAt ? `Submitted ${fullDate.format(new Date(submission.submittedAt))}.` : "Submitted.";
+  const score = typeof review?.score === "number" ? ` Score: ${review.score} / 100.` : "";
+  if (review?.status === "approved") {
+    return (
+      <p className="cmt-notice tone-green" role="status">
+        <CheckCircle2 size={18} aria-hidden="true" />
+        <span>
+          <strong>Approved{review.decidedAt ? ` on ${fullDate.format(new Date(review.decidedAt))}` : ""}.</strong>{score}
+          {review.feedback ? <> Reviewer feedback: {review.feedback}</> : null}
+        </span>
+      </p>
+    );
+  }
+  if (review?.status === "rejected") {
+    return (
+      <p className="cmt-notice tone-red" role="status">
+        <CircleAlert size={18} aria-hidden="true" />
+        <span>
+          <strong>Not approved.</strong>{score}
+          {review.feedback ? <> Reviewer feedback: {review.feedback}</> : null}
+        </span>
+      </p>
+    );
+  }
+  return (
+    <p className="cmt-notice tone-blue" role="status">
+      <CheckCircle2 size={18} aria-hidden="true" />
+      <span><strong>{sent}</strong> {review?.status === "under_review" ? "A reviewer is scoring it now." : "It is waiting for a reviewer."} It is locked for editing.</span>
+    </p>
   );
 }

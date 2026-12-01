@@ -55,6 +55,7 @@ export const PROJECT_STATUSES = [
   { value: "under_review", label: "Under Review", tone: "blue" },
   { value: "approved", label: "Approved", tone: "green" },
   { value: "needs_corrections", label: "Needs Corrections", tone: "orange" },
+  { value: "rejected", label: "Not Approved", tone: "red" },
   { value: "completed", label: "Completed", tone: "teal" },
 ];
 export const statusInfo = (value) => PROJECT_STATUSES.find((item) => item.value === value) ?? PROJECT_STATUSES[0];
