@@ -40,6 +40,9 @@ const INVOICE_TAG = {
   refunded: { label: "Refunded", className: "tag-neutral" },
 };
 
+// A card that failed after the paid period ended (Paystack is still retrying it).
+const isLapsed = (sub) => sub.status === "past_due" && Boolean(sub.renewsAt) && new Date(sub.renewsAt).getTime() <= Date.now();
+
 const planName = (plans, id) => plans.find((plan) => plan.id === id)?.name ?? (id === "plus" ? "Premium Plus" : id === "premium" ? "Premium" : "Free");
 
 // S28 Subscription management (/account/subscription). Everything shown here comes from the
@@ -56,6 +59,9 @@ export default function Subscription() {
 
   const { subscription: sub, invoices, plans, cancellationImpact } = data;
   const paid = sub.plan !== "free";
+  // Premium given by CodeRise from the admin panel: no billing, so nothing to cancel or change.
+  const complimentary = Boolean(sub.complimentary);
+  const lapsed = isLapsed(sub);
   const currentName = planName(plans, sub.plan);
   const sample = { sample: data.isSample };
 
@@ -91,7 +97,9 @@ export default function Subscription() {
 
   function confirmChange(reason) {
     if (dialog.kind === "cancel") {
-      return run("dialog", () => cancelSubscription({ reason }, sample), `Your subscription is cancelled. You keep ${currentName} until ${formatDate(sub.renewsAt)}.`);
+      return run("dialog", () => cancelSubscription({ reason }, sample), lapsed
+        ? "Your subscription is cancelled. Your card will not be charged again."
+        : `Your subscription is cancelled. You keep ${currentName} until ${formatDate(sub.renewsAt)}.`);
     }
     const { plan, cycle } = dialog;
     const upgrade = planRank(plan) > planRank(sub.plan);
@@ -102,7 +110,7 @@ export default function Subscription() {
 
   const otherCycle = sub.cycle === "yearly" ? "monthly" : "yearly";
   const higherPlan = plans.find((plan) => planRank(plan.id) === planRank(sub.plan) + 1);
-  const tag = STATUS_TAG[sub.status] ?? STATUS_TAG.active;
+  const tag = complimentary ? { label: "Complimentary", className: "tag-purple" } : STATUS_TAG[sub.status] ?? STATUS_TAG.active;
 
   return (
     <div className="cmpr-page">
@@ -132,7 +140,26 @@ export default function Subscription() {
               <span className={`community-tag ${tag.className}`}>{tag.label}</span>
             </div>
 
-            {paid ? (
+            {paid && complimentary ? (
+              <>
+                <dl className="cmpr-current-facts">
+                  <div><dt>Price</dt><dd>Complimentary (no charge)</dd></div>
+                  <div><dt>Started</dt><dd>{formatDate(sub.startedAt)}</dd></div>
+                  <div><dt>Premium ends</dt><dd>{formatDate(sub.renewsAt)}</dd></div>
+                  <div><dt>Payment method</dt><dd>None needed</dd></div>
+                </dl>
+                <div className="cmpr-alert is-warning" role="status">
+                  <CalendarClock size={18} aria-hidden="true" />
+                  <div>
+                    <strong>CodeRise gave you {currentName} until {formatDate(sub.renewsAt)}</strong>
+                    <p>There is nothing to cancel and you will not be charged. When it ends your account moves to the Free plan. To keep Premium after that, subscribe from the Premium page.</p>
+                  </div>
+                </div>
+                <div className="cmpr-current-actions">
+                  <Link to="/premium" className="btn btn-outline">See Premium plans</Link>
+                </div>
+              </>
+            ) : paid ? (
               <>
                 <dl className="cmpr-current-facts">
                   <div><dt>Price</dt><dd>{formatUsd(sub.priceUsd)} / {cycleWord(sub.cycle)}</dd></div>
@@ -177,7 +204,7 @@ export default function Subscription() {
                     <button type="button" className="btn community-btn-premium" onClick={resume} disabled={Boolean(busy)}>
                       {busy === "resume" ? "Saving…" : sub.pendingChange.plan === "free" ? `Keep ${currentName}` : "Keep current plan"}
                     </button>
-                  ) : (
+                  ) : lapsed ? null : (
                     <>
                       {higherPlan && (
                         <button type="button" className="btn community-btn-premium" onClick={() => setDialog({ kind: "change", plan: higherPlan.id, cycle: sub.cycle })} disabled={Boolean(busy)}>
@@ -265,6 +292,7 @@ export default function Subscription() {
                   key={plan.id}
                   plan={plan}
                   sub={sub}
+                  locked={complimentary || lapsed}
                   disabled={Boolean(busy)}
                   onChange={() => setDialog(plan.id === "free" ? { kind: "cancel" } : { kind: "change", plan: plan.id, cycle: sub.cycle })}
                 />
@@ -307,7 +335,7 @@ export default function Subscription() {
   );
 }
 
-function ChangePlanOption({ plan, sub, disabled, onChange }) {
+function ChangePlanOption({ plan, sub, locked, disabled, onChange }) {
   const current = plan.id === sub.plan;
   const prices = plan.id === "free" ? "$0 forever" : `${formatPrice(plan.monthlyUsd)} / month or ${formatPrice(plan.yearlyUsd)} / year`;
   const scheduled = sub.pendingChange?.plan === plan.id && !current;
@@ -319,6 +347,10 @@ function ChangePlanOption({ plan, sub, disabled, onChange }) {
     action = <span className="community-tag tag-purple">Current</span>;
   } else if (scheduled) {
     action = <span className="community-tag tag-amber">From {formatDate(sub.pendingChange.effectiveAt)}</span>;
+  } else if (locked) {
+    // Complimentary or lapsed: plan changes are not available (cancel and the card update still are).
+    note = sub.complimentary ? `Available after ${formatDate(sub.renewsAt)}, when your complimentary Premium ends.` : "Update your payment method first.";
+    action = null;
   } else if (sub.plan === "free") {
     action = <Link to={`/premium/checkout?plan=${plan.id}&cycle=monthly`} className="cmpr-upgrade-link" aria-label={`Choose ${plan.name}`}>Choose</Link>;
   } else if (higher) {
