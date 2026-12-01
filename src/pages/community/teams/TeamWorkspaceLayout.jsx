@@ -61,6 +61,7 @@ export default function TeamWorkspaceLayout() {
   const premium = team.collaboration.access === "premium";
   const statusText = team.status === "submitted"
     ? "Submitted"
+    : team.status === "incomplete" ? "Missed deadline"
     : `${team.status === "active" ? "Active" : "Forming"} · ${team.members.length} of ${team.maxMembers} members`;
   const memberNames = team.members.map((member) => `${firstName(member.name)}${member.isLeader ? " (leader)" : ""}`).join(", ");
   const tabs = [
@@ -84,7 +85,7 @@ export default function TeamWorkspaceLayout() {
           <div className="min-w-0">
             <div className="community-tags">
               <span className={`community-tag ${premium ? "tag-purple" : "tag-green"}`}>{premium && <Crown size={12} aria-hidden="true" />}{premium ? "Premium" : "Free"}</span>
-              <span className={`community-tag ${team.status === "forming" ? "tag-amber" : "tag-blue"}`}>{statusText}</span>
+              <span className={`community-tag ${team.status === "incomplete" ? "tag-red" : team.status === "forming" ? "tag-amber" : "tag-blue"}`}>{statusText}</span>
             </div>
             <p className="cmt-eyebrow">{team.name} · {team.collaboration.teamType}</p>
             <h1 id="workspace-title" className="cmt-title">{team.collaboration.title}</h1>
@@ -100,6 +101,16 @@ export default function TeamWorkspaceLayout() {
             <DeadlineCountdown target={team.deadline} />
           </div>
         </div>
+
+        {team.deadlineMissedAt && (
+          <p className="cmt-notice tone-red" role="status">
+            <Lock size={18} aria-hidden="true" />
+            <span>
+              {team.name} did not submit before the deadline ({formatDeadline(team.deadlineMissedAt)}). Members are locked out of this collaboration
+              {" "}until <strong>{formatDeadline(team.lockedUntil)}</strong>. After that you can start fresh in a new team if the project is open again.
+            </span>
+          </p>
+        )}
 
         <div className="cmt-overall">
           <div className="cmt-overall-head">

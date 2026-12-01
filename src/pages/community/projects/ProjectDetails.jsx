@@ -12,6 +12,7 @@ import {
   ImageIcon,
   Link2,
   Lock,
+  RotateCcw,
   Star,
   User,
 } from "lucide-react";
@@ -23,6 +24,9 @@ import { useCommunityList } from "../../../features/community/listHooks";
 import PremiumLock from "../../../features/community/projects/PremiumLock";
 import { categoryStyle, formatFullDate, numberFormat } from "../../../features/community/projects/projectHelpers";
 import { getProjectDetail, startProject } from "../../../features/community/projects/projectsService";
+import ProjectTimer from "../../../features/community/projects/ProjectTimer";
+import { useLiveTimer } from "../../../features/community/projects/useProjectTimer";
+import { downloadUrl } from "../../../features/community/projects/downloads";
 
 const PROGRESS_STEPS = [
   { value: "not_started", label: "Not started" },
@@ -54,6 +58,7 @@ export default function ProjectDetails() {
   const [starting, setStarting] = useState(false);
   const [toast, setToast] = useState(null);
   const closeToast = useCallback(() => setToast(null), [setToast]);
+  const timer = useLiveTimer(data?.timer, data?.serverNow);
 
   if (loading) return <Loader label="Loading project…" />;
   if (error) {
@@ -75,7 +80,10 @@ export default function ProjectDetails() {
   const brief = project.resources?.find((item) => item.kind === "pdf");
   const briefUrl = project.briefUrl ?? brief?.url;
 
+  const timerState = timer?.state ?? (viewerStatus === "not_started" ? "not_started" : "running");
+
   async function start() {
+    if (timerState === "can_restart" && !window.confirm(`Start ${project.title} again? You get a fresh ${timer?.durationLabel || "countdown"}, and your earlier draft will be cleared.`)) return;
     setStarting(true);
     try {
       await startProject(project.slug, { sample });
@@ -83,6 +91,7 @@ export default function ProjectDetails() {
     } catch (startError) {
       setToast({ type: "error", message: startError.message || "Could not start this project. Please try again." });
       setStarting(false);
+      if (startError.status === 409) reload();
     }
   }
 
@@ -93,6 +102,18 @@ export default function ProjectDetails() {
   let primary;
   if (locked) {
     primary = <Link to="/premium" className="btn community-btn-premium"><Lock size={16} aria-hidden="true" /> Unlock with Premium</Link>;
+  } else if (timerState === "locked") {
+    primary = (
+      <button type="button" className="btn btn-primary" disabled aria-describedby="cmp-timer-note">
+        <Lock size={16} aria-hidden="true" /> Locked until {formatFullDate(timer.lockedUntil)}
+      </button>
+    );
+  } else if (timerState === "can_restart") {
+    primary = (
+      <button type="button" className="btn btn-primary" onClick={start} disabled={starting}>
+        {starting ? "Starting…" : <><RotateCcw size={16} aria-hidden="true" /> Start again</>}
+      </button>
+    );
   } else if (viewerStatus === "not_started") {
     primary = (
       <button type="button" className="btn btn-primary" onClick={start} disabled={starting}>
@@ -160,6 +181,8 @@ export default function ProjectDetails() {
         </div>
       </header>
 
+      {!locked && <div id="cmp-timer-note"><ProjectTimer timer={timer} /></div>}
+
       {locked ? (
         <div className="cmp-layout">
           <div className="cmp-main">
@@ -208,11 +231,18 @@ export default function ProjectDetails() {
                 <h2 id="cmp-images">Reference images</h2>
                 <ul className="cmp-ref-images">
                   {project.referenceImages.map((image) => (
-                    <li key={image.caption}>
+                    <li key={image.caption || image.url}>
                       {image.url ? (
                         <figure>
-                          <img src={image.url} alt={image.caption} loading="lazy" />
-                          <figcaption>{image.caption}</figcaption>
+                          <a href={image.url} target="_blank" rel="noreferrer" className="cmp-ref-open" aria-label={`Open ${image.caption || "reference image"} full size`}>
+                            <img src={image.url} alt={image.caption} loading="lazy" />
+                          </a>
+                          <figcaption>
+                            <span>{image.caption}</span>
+                            <a href={downloadUrl(image.url)} download className="cmp-ref-download" aria-label={`Download ${image.caption || "reference image"}`}>
+                              <Download size={15} aria-hidden="true" /> Download
+                            </a>
+                          </figcaption>
                         </figure>
                       ) : (
                         <div className="cmp-ref-placeholder">
