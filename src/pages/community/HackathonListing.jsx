@@ -146,13 +146,14 @@ function HackathonCard({ hackathon, canJoinPremium }) {
 
   return (
     <article className="community-hackathon-card">
-      <div className={`community-hackathon-banner banner-${style.tone}`}>
+      <div className={`community-hackathon-banner banner-${style.tone}${hackathon.bannerUrl ? " has-image" : ""}`}>
+        {hackathon.bannerUrl && <img src={hackathon.bannerUrl} alt="" className="community-banner-image" loading="lazy" decoding="async" />}
         <div className="community-banner-tags">
           <span>{hackathon.category}</span>
           <span>{hackathon.format}</span>
         </div>
         <div>
-          <Icon size={36} strokeWidth={1.7} aria-hidden="true" />
+          {!hackathon.bannerUrl && <Icon size={36} strokeWidth={1.7} aria-hidden="true" />}
           <p className="community-banner-length">{durationLabel(hackathon.startsAt, hackathon.endsAt)}</p>
           <p className="community-banner-dates">
             {dayTime.format(new Date(hackathon.startsAt))} → {dayTime.format(new Date(hackathon.endsAt))}

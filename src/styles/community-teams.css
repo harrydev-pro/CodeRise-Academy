@@ -422,3 +422,12 @@ a.cmt-attachment:focus-visible { outline: 2px solid var(--cm-blue); outline-offs
 .cmt-about .cmt-card-title { margin-bottom: 12px; }
 .cmt-about p { max-width: 72ch; margin: 0 0 14px; color: var(--cm-text); line-height: 1.7; }
 .cmt-about p:last-child { margin-bottom: 0; }
+
+/* Uploaded collaboration thumbnail beside the header text (full width on phones). */
+.cmt-hero.has-image { align-items: center; }
+.cmt-hero-thumb { flex: 0 0 240px; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--cm-border); border-radius: var(--cm-radius-lg, 12px); }
+.cmt-hero-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cmt-hero.has-image .cmt-hero-main { flex: 1 1 320px; }
+@media (max-width: 639px) {
+  .cmt-hero-thumb { flex-basis: 100%; }
+}

@@ -145,7 +145,8 @@ export default function CollaborationLibrary() {
 function CollaborationCard({ item, canOpenPremium }) {
   const premium = item.access === "premium";
   const locked = premium && !canOpenPremium;
-  const full = item.openSlots <= 0;
+  const noTeams = !item.teamsCount;
+  const full = !noTeams && item.openSlots <= 0;
   const detailsPath = `/community/collaborate/${encodeURIComponent(item.id)}`;
   const members = item.memberInitials ?? [];
 
@@ -159,13 +160,18 @@ function CollaborationCard({ item, canOpenPremium }) {
   }
 
   return (
-    <article className="community-card community-collab-card">
+    <article className={`community-card community-collab-card${item.thumbnailUrl ? " has-image" : ""}`}>
+      {item.thumbnailUrl && (
+        <div className="community-collab-thumb">
+          <img src={item.thumbnailUrl} alt="" loading="lazy" decoding="async" />
+        </div>
+      )}
       <div className="community-collab-card-top">
         <span className={`community-tag ${premium ? "tag-purple" : "tag-green"}`}>
           {premium && <Crown size={12} aria-hidden="true" />}{premium ? "Premium" : "Free"}
         </span>
         <span className={`community-tag ${full ? "tag-neutral" : "tag-blue"}`}>
-          {full ? "Teams full" : `${item.openSlots} ${item.openSlots === 1 ? "slot" : "slots"} open`}
+          {noTeams ? "No teams yet" : full ? "Teams full" : `${item.openSlots} ${item.openSlots === 1 ? "slot" : "slots"} open`}
         </span>
       </div>
       <p className="community-project-track">{item.teamType}</p>
@@ -182,7 +188,9 @@ function CollaborationCard({ item, canOpenPremium }) {
         <span className="community-duration"><UserRound size={14} aria-hidden="true" /> Teams of {item.teamSize}</span>
       </div>
       <div className="community-collab-card-footer">
-        {full ? (
+        {noTeams ? (
+          <p className="community-collab-teams">No teams yet. Start the first one.</p>
+        ) : full ? (
           <p className="community-collab-teams">All {item.teamsCount} teams are full</p>
         ) : (
           <div className="community-collab-team">

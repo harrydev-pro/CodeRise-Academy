@@ -186,7 +186,8 @@ export default function ProjectShowcase() {
       )}
 
       {potm && (
-        <section className="community-potm" aria-labelledby="potm-heading">
+        <section className={`community-potm${potm.imageUrl ? " has-image" : ""}`} aria-labelledby="potm-heading">
+          {potm.imageUrl && <img src={potm.imageUrl} alt="" className="community-potm-image" decoding="async" />}
           <div className="min-w-0">
             <span className="community-spotlight-eyebrow">PROJECT OF THE MONTH · {potm.month.toUpperCase()}</span>
             <h2 id="potm-heading">{potm.title}</h2>
@@ -332,9 +333,11 @@ function ShowcaseCard({ project, selected, isOwn, onOpen }) {
   const Icon = style.icon;
   return (
     <article className={`community-card community-project community-showcase-card cr-lift${selected ? " is-selected" : ""}`}>
-      <div className={`community-project-cover cover-${style.tone}`}>
+      <div className={`community-project-cover cover-${style.tone}${project.imageUrl ? " has-image" : ""}`}>
+        {project.imageUrl
+          ? <img src={project.imageUrl} alt="" className="community-project-thumb" loading="lazy" decoding="async" />
+          : <Icon size={44} strokeWidth={1.6} aria-hidden="true" />}
         <span className={`community-access community-category-tag tag-${style.tone}`}>{project.category}</span>
-        <Icon size={44} strokeWidth={1.6} aria-hidden="true" />
       </div>
       <div className="community-project-body">
         <h3>
@@ -397,6 +400,7 @@ function OpenedProject({ project, isOwn, following, onFollow, onLike, onApprecia
   return (
     <>
       <span className="eyebrow">OPENED PROJECT</span>
+      {project.imageUrl && <img src={project.imageUrl} alt={`Screenshot of ${project.title}`} className="community-opened-image" decoding="async" />}
       <h2 id="opened-title" className="community-opened-title">{project.title}</h2>
 
       <div className="community-opened-author">

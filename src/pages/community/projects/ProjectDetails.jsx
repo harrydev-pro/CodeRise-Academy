@@ -132,9 +132,11 @@ export default function ProjectDetails() {
         </p>
       )}
 
-      <header className="community-card cmp-hero">
+      <header className={`community-card cmp-hero${project.thumbnailUrl ? " has-image" : ""}`}>
         <div className={`cmp-hero-cover cover-${style.tone}`} aria-hidden="true">
-          <Icon size={48} strokeWidth={1.6} />
+          {project.thumbnailUrl
+            ? <img src={project.thumbnailUrl} alt="" className="cmp-hero-thumb" decoding="async" />
+            : <Icon size={48} strokeWidth={1.6} />}
         </div>
         <div className="cmp-hero-body">
           <div className="community-tags">
