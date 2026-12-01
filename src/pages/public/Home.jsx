@@ -228,6 +228,7 @@ export default function Home() {
             <div className="program-preview-grid cr-stagger">
               {programs.map((program) => (
                 <article className="program-preview-card" key={program.id}>
+                  {program.imageUrl && <img className="program-card-image" src={program.imageUrl} alt="" loading="lazy" decoding="async" />}
                   <span className="program-badge">Training program</span>
 
                   <h3>{program.title}</h3>

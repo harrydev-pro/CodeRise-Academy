@@ -77,13 +77,18 @@ export default function CollaborationDetails() {
         </p>
       )}
 
-      <section className="community-card cmt-hero" aria-labelledby="collab-title">
-        <div className="min-w-0">
+      <section className={`community-card cmt-hero${item.thumbnailUrl ? " has-image" : ""}`} aria-labelledby="collab-title">
+        {item.thumbnailUrl && (
+          <div className="cmt-hero-thumb" aria-hidden="true">
+            <img src={item.thumbnailUrl} alt="" decoding="async" />
+          </div>
+        )}
+        <div className="min-w-0 cmt-hero-main">
           <div className="community-tags">
             <span className={`community-tag ${premium ? "tag-purple" : "tag-green"}`}>{premium && <Crown size={12} aria-hidden="true" />}{premium ? "Premium" : "Free"}</span>
             <span className="community-chip">{item.level}</span>
             <span className={`community-tag ${openSlots ? "tag-blue" : "tag-neutral"}`}>
-              {openSlots ? `${openSlots} open ${openSlots === 1 ? "slot" : "slots"} in ${openTeams.length} ${openTeams.length === 1 ? "team" : "teams"}` : "All teams full"}
+              {openSlots ? `${openSlots} open ${openSlots === 1 ? "slot" : "slots"} in ${openTeams.length} ${openTeams.length === 1 ? "team" : "teams"}` : item.teams.length === 0 ? "No teams yet" : "All teams full"}
             </span>
           </div>
           <p className="cmt-eyebrow">{item.teamType}</p>

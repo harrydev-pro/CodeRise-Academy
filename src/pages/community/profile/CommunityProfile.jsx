@@ -309,7 +309,11 @@ function ProfileProject({ project }) {
     : `${numberFormat.format(project.likes ?? 0)} likes · ${numberFormat.format(project.comments ?? 0)} comments`;
   return (
     <li className="cmh-project cr-lift">
-      <div className={`cmh-project-cover cover-${style.tone}`} aria-hidden="true"><Icon size={34} strokeWidth={1.6} /></div>
+      <div className={`cmh-project-cover cover-${style.tone}${project.imageUrl ? " has-image" : ""}`} aria-hidden="true">
+        {project.imageUrl
+          ? <img src={project.imageUrl} alt="" className="cmh-project-thumb" loading="lazy" decoding="async" />
+          : <Icon size={34} strokeWidth={1.6} />}
+      </div>
       <div className="cmh-project-body">
         <h3>
           {project.showcaseId

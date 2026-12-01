@@ -61,12 +61,15 @@ export default function ProjectCard({ project, canOpenPremium = false, lockedAct
 
   const body = (
     <>
-      <div className={`community-project-cover cover-${style.tone}`}>
+      <div className={`community-project-cover cover-${style.tone}${project.thumbnailUrl ? " has-image" : ""}`}>
+        {/* The admin's uploaded thumbnail when there is one; otherwise the category icon. */}
+        {project.thumbnailUrl
+          ? <img src={project.thumbnailUrl} alt="" className="community-project-thumb" loading="lazy" decoding="async" />
+          : <Icon size={44} strokeWidth={1.6} aria-hidden="true" />}
         <span className={`community-access ${premium ? "is-premium" : "is-free"}`}>
           {premium && <Crown size={12} aria-hidden="true" />}{premium ? "Premium" : "Free"}
         </span>
         {project.isNew && <span className="community-new-flag">New</span>}
-        <Icon size={44} strokeWidth={1.6} aria-hidden="true" />
       </div>
       <div className="community-project-body">
         <p className="community-project-track">{category}</p>

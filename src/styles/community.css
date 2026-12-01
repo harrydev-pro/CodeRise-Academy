@@ -380,7 +380,7 @@
 .community-project-cover {
   position: relative;
   display: grid;
-  height: 112px;
+  aspect-ratio: 16 / 9;
   place-items: center;
   border-bottom: 1px solid var(--cm-border);
 }
@@ -1552,3 +1552,38 @@ a.community-creator-name:hover strong { color: var(--cm-blue-strong); }
 .community-person-stats strong { color: var(--cm-ink); font-variant-numeric: tabular-nums; }
 .community-person .btn { justify-self: start; min-height: 44px; }
 .community-result-count { margin: 4px 0 0; color: var(--cm-muted); font-size: 0.85rem; }
+
+/* Uploaded project/collaboration thumbnails fill the card cover at 16:9. */
+.community-project-cover.has-image { height: auto; aspect-ratio: 16 / 9; overflow: hidden; }
+.community-project-thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.community-project-cover.has-image .community-access,
+.community-project-cover.has-image .community-new-flag { z-index: 1; }
+
+/* Collaboration card thumbnail: full-bleed 16:9 image at the top of the card. */
+.community-collab-thumb { margin: -22px -22px 12px; aspect-ratio: 16 / 9; overflow: hidden; border-bottom: 1px solid var(--cm-border); border-radius: var(--cm-radius-lg) var(--cm-radius-lg) 0 0; }
+.community-collab-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 639px) {
+  .community-collab-thumb { margin: -18px -18px 12px; }
+}
+
+/* Hackathon card banner image: photo behind the text, with a dark layer so the text stays readable. */
+.community-hackathon-banner.has-image { position: relative; overflow: hidden; min-height: 168px; }
+.community-banner-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.community-hackathon-banner.has-image::before { position: absolute; inset: 0; background: rgb(15 23 42 / 0.6); content: ""; }
+.community-hackathon-banner.has-image > div { position: relative; z-index: 1; }
+.community-hackathon-banner.has-image .community-banner-length,
+.community-hackathon-banner.has-image .community-banner-dates { color: #ffffff; }
+
+/* Community Home: hackathon banner and Project of the Month image. */
+.community-hackathon.has-image { flex-wrap: wrap; }
+.community-hackathon-thumb { flex: 0 0 200px; width: 200px; aspect-ratio: 16 / 9; border: 1px solid var(--cm-border); border-radius: var(--cm-radius, 10px); object-fit: cover; }
+.community-spotlight-image { display: block; width: 100%; max-width: 420px; aspect-ratio: 16 / 9; margin-bottom: 14px; border-radius: var(--cm-radius, 10px); object-fit: cover; }
+
+/* Showcase: Project of the Month and the opened post. */
+.community-potm.has-image { flex-wrap: wrap; }
+.community-potm-image { flex: 0 0 280px; width: 280px; aspect-ratio: 16 / 9; border-radius: var(--cm-radius, 10px); object-fit: cover; }
+.community-opened-image { display: block; width: 100%; aspect-ratio: 16 / 9; margin: 8px 0 14px; border: 1px solid var(--cm-border); border-radius: var(--cm-radius, 10px); object-fit: cover; }
+@media (max-width: 639px) {
+  .community-hackathon-thumb,
+  .community-potm-image { flex-basis: 100%; width: 100%; }
+}

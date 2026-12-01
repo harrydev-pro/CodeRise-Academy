@@ -184,6 +184,7 @@ function Hero({ hackathon, onShare }) {
   const premium = hackathon.access === "premium";
   return (
     <section className="cmh-hero" aria-labelledby="cmh-title">
+      {hackathon.bannerUrl && <img src={hackathon.bannerUrl} alt="" className="cmh-hero-banner" decoding="async" />}
       <div className="cmh-hero-top">
         <ul className="cmh-hero-tags" aria-label="About this hackathon">
           <li>{hackathon.category}</li>
