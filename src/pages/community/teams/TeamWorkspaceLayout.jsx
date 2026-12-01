@@ -59,7 +59,10 @@ export default function TeamWorkspaceLayout() {
   const base = `/community/teams/${encodeURIComponent(team.id)}`;
   const percent = team.progress.total ? Math.round((team.progress.done / team.progress.total) * 100) : 0;
   const premium = team.collaboration.access === "premium";
-  const statusText = team.status === "submitted"
+  const reviewLabel = { under_review: "Under review", approved: "Approved", needs_corrections: "Needs corrections", rejected: "Not approved" }[team.review?.status];
+  const statusText = reviewLabel && team.status !== "forming"
+    ? `${reviewLabel}${typeof team.review?.score === "number" && team.review.status !== "under_review" ? ` · ${team.review.score} / 100` : ""}`
+    : team.status === "submitted"
     ? "Submitted"
     : team.status === "incomplete" ? "Missed deadline"
     : `${team.status === "active" ? "Active" : "Forming"} · ${team.members.length} of ${team.maxMembers} members`;
@@ -85,7 +88,7 @@ export default function TeamWorkspaceLayout() {
           <div className="min-w-0">
             <div className="community-tags">
               <span className={`community-tag ${premium ? "tag-purple" : "tag-green"}`}>{premium && <Crown size={12} aria-hidden="true" />}{premium ? "Premium" : "Free"}</span>
-              <span className={`community-tag ${team.status === "incomplete" ? "tag-red" : team.status === "forming" ? "tag-amber" : "tag-blue"}`}>{statusText}</span>
+              <span className={`community-tag ${team.status === "completed" ? "tag-green" : team.status === "incomplete" ? "tag-red" : team.status === "forming" ? "tag-amber" : "tag-blue"}`}>{statusText}</span>
             </div>
             <p className="cmt-eyebrow">{team.name} · {team.collaboration.teamType}</p>
             <h1 id="workspace-title" className="cmt-title">{team.collaboration.title}</h1>
