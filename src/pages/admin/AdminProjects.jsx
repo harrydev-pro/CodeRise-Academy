@@ -15,12 +15,11 @@ export default function AdminProjects() {
   return (
     <section className="admin-page admin-core">
       <PageHeader eyebrow="FREE LEARNING" title="Practical projects" description="Project briefs students build and submit for review."
-        actions={trackId && <Link to={`/admin/projects/new?trackId=${trackId}`} className="btn btn-primary"><Plus size={17} aria-hidden="true" /> New project</Link>} />
+        actions={<Link to={`/admin/projects/new${trackId ? `?trackId=${trackId}` : ""}`} className="btn btn-primary"><Plus size={17} aria-hidden="true" /> New project</Link>} />
       <div className="ui-toolbar">
         <SelectField label="Track" value={trackId} onChange={(value) => setParams(value ? { trackId: value } : {}, { replace: true })}
           options={[{ value: "", label: "All tracks" }, ...tracks.data.map((track) => ({ value: track.id, label: track.title }))]} />
       </div>
-      {!trackId && <p className="ui-hint">Choose a track to add a new project to it.</p>}
       {projects.loading ? <Loader label="Loading projects…" /> : projects.error ? <ErrorMessage message={projects.error} onRetry={projects.reload} /> : (
         <ul className="ui-list">
           {projects.data.map((project) => (

@@ -331,6 +331,24 @@ textarea.ui-input {
   object-fit: cover;
   background: var(--cr-bg-f1f5f9);
 }
+.ui-video-progress {
+  display: grid;
+  flex: 1 1 220px;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.ui-video-preview {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 16 / 9;
+  margin-top: 10px;
+  border: 0;
+  border-radius: var(--cr-radius);
+  background: #000;
+}
 .ui-image-empty {
   display: grid;
   place-items: center;

@@ -112,6 +112,7 @@ export default function AdminTrackEditor() {
       <PageHeader eyebrow="LEARNING TRACK" title={track.title}
         actions={<>
           <Link to={`/admin/projects?trackId=${track.id}`} className="btn btn-outline"><FolderKanban size={17} aria-hidden="true" /> Projects</Link>
+          <Link to={`/admin/projects/new?trackId=${track.id}`} className="btn btn-outline"><Plus size={17} aria-hidden="true" /> Add project</Link>
           <Button variant="ghost" className="btn-danger-text" disabled={busy} onClick={async () => {
             if (!window.confirm(`Remove "${track.title}"? If students have used it, it is archived (hidden) and their records are kept.`)) return;
             const result = await run(() => api.delete(`/admin/tracks/${track.id}`));
