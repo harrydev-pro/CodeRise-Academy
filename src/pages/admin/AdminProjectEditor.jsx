@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
-import { CheckboxField, ImageField, ListField, Notice, PageHeader, TextArea, TextField } from "../../components/ui";
+import { CheckboxField, ImageField, ListField, Notice, PageHeader, SelectField, TextArea, TextField } from "../../components/ui";
 import { useApiResource } from "../../hooks/useApiResource";
 import { api } from "../../services/api/api";
 
@@ -21,7 +21,7 @@ const textToRubric = (text) => text.split("\n").map((line) => line.trim()).filte
   return { criteria, points: Number.parseInt(points, 10) || 0 };
 });
 
-function Editor({ project, trackId }) {
+function Editor({ project, trackId, levels = [] }) {
   const navigate = useNavigate();
   const [form, setForm] = useState(() => ({
     title: project?.title || "", description: project?.description || "", level: project?.level || "", estimatedTime: project?.estimatedTime || "",
@@ -67,7 +67,12 @@ function Editor({ project, trackId }) {
         <TextField label="Title" value={form.title} onChange={set("title")} required />
         <TextArea label="Description" rows={3} value={form.description} onChange={set("description")} />
         <div className="ui-form-grid">
-          <TextField label="Difficulty level" value={form.level} onChange={set("level")} placeholder="Beginner, Junior, Intermediate" />
+          {levels.length ? (
+            <SelectField label="Level" value={form.level} onChange={set("level")} hint="The levels of this track. Add more levels in the track editor."
+              options={[{ value: "", label: "No level" }, ...levels, ...(form.level && !levels.includes(form.level) ? [form.level] : [])]} />
+          ) : (
+            <TextField label="Level" value={form.level} onChange={set("level")} placeholder="Beginner, Junior, Intermediate" hint="This track has no levels yet; type one, or add levels in the track editor." />
+          )}
           <TextField label="Estimated time" value={form.estimatedTime} onChange={set("estimatedTime")} placeholder="For example: 1 week" />
           <TextField label="Maximum score" type="number" inputMode="numeric" min="1" max="1000" value={form.maxScore} onChange={set("maxScore")} />
           <TextField label="Deadline (optional)" type="date" value={form.deadline} onChange={set("deadline")} />
@@ -105,17 +110,28 @@ function Editor({ project, trackId }) {
 
 export default function AdminProjectEditor() {
   const { projectId } = useParams();
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const isNew = projectId === "new";
   const { data: project, loading, error, reload } = useApiResource(`/admin/projects/${encodeURIComponent(projectId)}`, "project", null, !isNew);
-  const trackId = isNew ? params.get("trackId") : project?.trackId;
+  const tracks = useApiResource("/admin/tracks", "tracks", undefined, isNew);
+  const trackId = isNew ? params.get("trackId") || "" : project?.trackId;
+  const track = useApiResource(trackId ? `/admin/tracks/${encodeURIComponent(trackId)}` : null, "track", null);
+  const levels = (track.data?.levels || []).map((level) => level.title);
   return (
     <section className="admin-page admin-core">
       <Link to={`/admin/projects${trackId ? `?trackId=${trackId}` : ""}`} className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
-      <PageHeader eyebrow={project?.track?.title || "PRACTICAL PROJECT"} title={isNew ? "New project" : project?.title || "Edit project"} />
-      {isNew && !trackId ? <p className="alert alert-error">Choose a track first from the projects list.</p>
+      <PageHeader eyebrow={project?.track?.title || track.data?.title || "PRACTICAL PROJECT"} title={isNew ? "New project" : project?.title || "Edit project"} />
+      {isNew && (
+        <div className="ui-card ui-form">
+          <SelectField label="Track (course) this project belongs to" value={trackId} required
+            onChange={(value) => setParams(value ? { trackId: value } : {}, { replace: true })}
+            options={[{ value: "", label: tracks.loading ? "Loading tracks…" : "Choose a track" }, ...tracks.data.map((item) => ({ value: item.id, label: item.title }))]}
+            hint={!tracks.loading && tracks.data.length === 0 ? "No tracks yet. Create one under Learning first." : "Every track you create appears here, including new ones."} />
+        </div>
+      )}
+      {isNew && !trackId ? null
         : !isNew && loading ? <Loader label="Loading project…" /> : !isNew && error ? <ErrorMessage message={error} onRetry={reload} />
-          : <Editor key={project?.id || "new"} project={isNew ? null : project} trackId={trackId} />}
+          : <Editor key={project?.id || `new-${trackId}`} project={isNew ? null : project} trackId={trackId} levels={levels} />}
     </section>
   );
 }

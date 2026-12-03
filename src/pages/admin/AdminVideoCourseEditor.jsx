@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowDown, ArrowLeft, ArrowUp, Plus } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Plus, Upload, X } from "lucide-react";
 
 import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
@@ -10,6 +10,8 @@ import { useApiResource } from "../../hooks/useApiResource";
 import { api } from "../../services/api/api";
 import { formatDate } from "../../utils/formatDate";
 import { formatDuration } from "../../utils/formatDuration";
+import { videoSource } from "../../utils/videoSource";
+import { VIDEO_ACCEPT, uploadLessonVideo } from "../../features/video-courses/videoUpload";
 
 const parseDuration = (text) => {
   const value = String(text || "").trim();
@@ -70,6 +72,68 @@ function CourseForm({ course, onSaved, setNotice }) {
   );
 }
 
+// Where a lesson's video comes from: upload a file (stored on Cloudinary) or paste a link.
+function VideoField({ value, onChange, onDuration, onBusy }) {
+  const [progress, setProgress] = useState(null);
+  const [error, setError] = useState("");
+  const controller = useRef(null);
+  const source = videoSource(value);
+  const busy = progress !== null;
+
+  async function handleFile(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!file.size) return setError("That file is empty.");
+    setError("");
+    setProgress(0);
+    onBusy(true);
+    controller.current = new AbortController();
+    try {
+      const uploaded = await uploadLessonVideo(file, { onProgress: setProgress, signal: controller.current.signal });
+      onChange(uploaded.url);
+      if (uploaded.durationSeconds) onDuration(uploaded.durationSeconds);
+    } catch (uploadError) {
+      if (!uploadError.cancelled) setError(uploadError.message || "The video could not be uploaded.");
+    } finally {
+      controller.current = null;
+      setProgress(null);
+      onBusy(false);
+    }
+  }
+
+  return (
+    <div className="ui-video-field">
+      <TextField label="Lesson video" type="url" value={value} onChange={onChange} disabled={busy} error={error}
+        placeholder="https://www.youtube.com/watch?v=… or https://…/video.mp4"
+        hint="Upload a video file (MP4, MOV, WebM), or paste a YouTube (unlisted is fine), Vimeo or .mp4 link. Leave empty until the video is ready." />
+      <div className="ui-image-row">
+        {!busy && (
+          <label className="btn btn-outline btn-sm">
+            <Upload size={16} aria-hidden="true" /> {value ? "Replace with a file" : "Upload video"}
+            <input type="file" accept={VIDEO_ACCEPT} className="sr-only" onChange={handleFile} />
+          </label>
+        )}
+        {busy && (
+          <>
+            <div className="ui-video-progress" role="progressbar" aria-label="Video upload" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+              <div className="progress-track"><div className="progress-fill" style={{ width: `${progress}%` }} /></div>
+              <span>Uploading… {progress}% — keep this page open</span>
+            </div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => controller.current?.abort()}><X size={16} aria-hidden="true" /> Cancel</button>
+          </>
+        )}
+        {value && !busy && <button type="button" className="btn btn-ghost btn-sm" onClick={() => onChange("")}>Remove video</button>}
+      </div>
+      {value && !busy && (
+        source.kind === "file" ? <video className="ui-video-preview" src={source.src} controls preload="metadata" playsInline />
+          : source.kind === "embed" ? <iframe className="ui-video-preview" src={source.src} title="Lesson video preview" allow="encrypted-media; picture-in-picture" allowFullScreen />
+            : <p className="muted-text">This link cannot be previewed here; students will get a button that opens it.</p>
+      )}
+    </div>
+  );
+}
+
 function LessonForm({ lesson, onSave, onCancel }) {
   const [form, setForm] = useState({
     title: lesson?.title || "", description: lesson?.description || "", videoUrl: lesson?.videoUrl || "",
@@ -77,10 +141,12 @@ function LessonForm({ lesson, onSave, onCancel }) {
     isPreview: lesson?.isPreview ?? false, published: lesson?.published ?? true,
   });
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
   const set = (key) => (value) => setForm((current) => ({ ...current, [key]: value }));
   return (
     <form className="ui-form question-form" onSubmit={(event) => {
       event.preventDefault();
+      if (uploading) return setError("Wait for the video upload to finish, then save.");
       const durationSeconds = parseDuration(form.duration);
       if (form.title.trim().length < 2) return setError("Enter a lesson title.");
       if (durationSeconds === undefined) return setError("Write the length as minutes:seconds, for example 12:30.");
@@ -89,17 +155,17 @@ function LessonForm({ lesson, onSave, onCancel }) {
       onSave({ title: form.title.trim(), description: form.description.trim(), videoUrl: form.videoUrl.trim(), durationSeconds, notes: form.notes, isPreview: form.isPreview, published: form.published });
     }} noValidate>
       <TextField label="Lesson title" value={form.title} onChange={set("title")} />
-      <TextField label="Video link" type="url" value={form.videoUrl} onChange={set("videoUrl")} placeholder="https://www.youtube.com/watch?v=… or https://…/video.mp4"
-        hint="YouTube (unlisted is fine), Vimeo, or a direct .mp4 link. Leave empty until the video is ready." />
+      <VideoField value={form.videoUrl} onChange={set("videoUrl")} onBusy={setUploading}
+        onDuration={(seconds) => setForm((current) => ({ ...current, duration: formatDuration(seconds) }))} />
       <div className="ui-form-grid">
-        <TextField label="Length (mm:ss)" value={form.duration} onChange={set("duration")} placeholder="12:30" />
+        <TextField label="Length (mm:ss)" value={form.duration} onChange={set("duration")} placeholder="12:30" hint="Filled in automatically after an upload." />
       </div>
       <TextArea label="Description" rows={2} value={form.description} onChange={set("description")} />
       <TextArea label="Lesson notes" rows={3} value={form.notes} onChange={set("notes")} />
       <CheckboxField label="Free preview" hint="Anyone can watch this lesson before enrolling." checked={form.isPreview} onChange={set("isPreview")} />
       <CheckboxField label="Published" checked={form.published} onChange={set("published")} />
       {error && <p className="field-error">{error}</p>}
-      <div className="ui-form-actions"><Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button><Button type="submit">Save lesson</Button></div>
+      <div className="ui-form-actions"><Button type="button" variant="ghost" onClick={onCancel} disabled={uploading}>Cancel</Button><Button type="submit" disabled={uploading}>Save lesson</Button></div>
     </form>
   );
 }
@@ -211,6 +277,7 @@ export default function AdminVideoCourseEditor() {
                       {lesson.archived ? <span className="ui-pill">Archived</span> : !lesson.published && <span className="ui-pill amber">Hidden</span>}
                       <button type="button" className="btn btn-ghost btn-sm" aria-label="Move up" disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={16} aria-hidden="true" /></button>
                       <button type="button" className="btn btn-ghost btn-sm" aria-label="Move down" disabled={index === lessons.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} aria-hidden="true" /></button>
+                      {!lesson.videoUrl && <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing(lesson.id)}><Upload size={15} aria-hidden="true" /> Add video</button>}
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(lesson.id)}>Edit</button>
                       <button type="button" className="btn btn-ghost btn-sm btn-danger-text" onClick={() => window.confirm(`Remove "${lesson.title}"?`) && run(() => api.delete(`/admin/video-lessons/${lesson.id}`), (result) => result.message || "Lesson deleted.")}>Delete</button>
                     </div>
@@ -219,7 +286,7 @@ export default function AdminVideoCourseEditor() {
               </li>
             ))}
           </ol>
-          {lessons.length === 0 && editing !== "new" && <p className="muted-text">No lessons yet.</p>}
+          {lessons.length === 0 && editing !== "new" && <p className="muted-text">No lessons yet. Press “Add lesson”, then upload the lesson’s video or paste its link.</p>}
         </section>
       )}
       {tab === "enrollments" && <Enrollments course={course} />}
