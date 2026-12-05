@@ -86,10 +86,12 @@ export default function VideoCourseCatalog() {
 
         <div className="container course-filter-bar video-course-filters">
           <div className="course-search">
-            <Search
-              size={19}
-              aria-hidden="true"
-            />
+            {!search && (
+              <Search
+                size={19}
+                aria-hidden="true"
+              />
+            )}
 
             <input
               type="search"
