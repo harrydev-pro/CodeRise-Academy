@@ -16,6 +16,7 @@ import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { getProgramPrice, hasProgramDiscount } from "../../utils/programPrice";
+import { useAuth } from "../../hooks/useAuth";
 
 const learningAreas = [
   {
@@ -47,6 +48,7 @@ const benefits = [
 
 export default function Home() {
   const { data: programs, loading, error, reload } = useApiResource("/catalog/programs", "programs");
+  const { isAuthenticated } = useAuth();
 
   return (
     <>
@@ -74,9 +76,11 @@ export default function Home() {
                 Explore Programs <ArrowRight size={18} />
               </Button>
 
-              <Button as={Link} to="/register" variant="outline">
-                Create Account
-              </Button>
+              {!isAuthenticated && (
+                <Button as={Link} to="/register" variant="outline">
+                  Create Account
+                </Button>
+              )}
             </div>
 
             <div className="hero-trust">
@@ -266,24 +270,26 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="cta-section">
-        <div className="container cta-content">
-          <div>
-            <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+      {!isAuthenticated && (
+        <section className="cta-section">
+          <div className="container cta-content">
+            <div>
+              <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
 
-            <h2>Ready to begin your technology journey?</h2>
+              <h2>Ready to begin your technology journey?</h2>
 
-            <p>
-              Create your account to access our free text-based learning
-              resources and explore opportunities at CodeRise Academy.
-            </p>
+              <p>
+                Create your account to access our free text-based learning
+                resources and explore opportunities at CodeRise Academy.
+              </p>
+            </div>
+
+            <Button as={Link} to="/register" variant="light">
+              Get Started <ArrowRight size={18} />
+            </Button>
           </div>
-
-          <Button as={Link} to="/register" variant="light">
-            Get Started <ArrowRight size={18} />
-          </Button>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

@@ -9,11 +9,13 @@ import { formatCurrency } from "../../utils/formatCurrency";
 import { getProgramPrice, hasProgramDiscount } from "../../utils/programPrice";
 import { curriculumTitles } from "../../utils/programContent";
 import ProgramIcon from "../../components/common/ProgramIcon";
+import { useAuth } from "../../hooks/useAuth";
 
 const PREVIEW_ITEMS = 5;
 
 export default function Programs() {
   const { data: programs, loading, error, reload } = useApiResource("/catalog/programs", "programs");
+  const { isAuthenticated } = useAuth();
 
   return (
     <div>
@@ -108,14 +110,16 @@ export default function Programs() {
             </div>
           )}
 
-          <div className="programs-bottom-note">
-            <h3>Not sure where to begin?</h3>
-            <p>
-              Create a free account and explore our free learning tracks before deciding which training
-              program is right for you.
-            </p>
-            <Button as={Link} to="/register" variant="outline">Create a Free Account</Button>
-          </div>
+          {!isAuthenticated && (
+            <div className="programs-bottom-note">
+              <h3>Not sure where to begin?</h3>
+              <p>
+                Create a free account and explore our free learning tracks before deciding which training
+                program is right for you.
+              </p>
+              <Button as={Link} to="/register" variant="outline">Create a Free Account</Button>
+            </div>
+          )}
         </div>
       </section>
     </div>
