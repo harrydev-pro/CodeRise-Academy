@@ -10,6 +10,7 @@ import { useApiResource } from "../../hooks/useApiResource";
 import { api, queryString } from "../../services/api/api";
 import { formatDate } from "../../utils/formatDate";
 import { SUBMISSION_STATUSES } from "../../utils/statuses";
+import { safeHref } from "../../utils/safeHref.js";
 
 function ReviewForm({ submission, onSaved }) {
   const statuses = SUBMISSION_STATUSES.includes(submission.status) ? SUBMISSION_STATUSES : [submission.status, ...SUBMISSION_STATUSES];
@@ -81,9 +82,9 @@ export default function ReviewSubmissions() {
                 <p className="brief-text">{submission.description}</p>
                 <div className="ui-actions submission-links">
                   {[["Live", submission.liveUrl], ["GitHub", submission.githubUrl], ["Figma", submission.figmaUrl]].filter(([, url]) => url).map(([label, url]) => (
-                    <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="text-link"><ExternalLink size={14} aria-hidden="true" /> {label}</a>
+                    <a key={label} href={safeHref(url)} target="_blank" rel="noopener noreferrer" className="text-link"><ExternalLink size={14} aria-hidden="true" /> {label}</a>
                   ))}
-                  {submission.attachment && <a href={submission.attachment.url} target="_blank" rel="noopener noreferrer" className="text-link"><Paperclip size={14} aria-hidden="true" /> {submission.attachment.name}</a>}
+                  {submission.attachment && <a href={safeHref(submission.attachment.url)} target="_blank" rel="noopener noreferrer" className="text-link"><Paperclip size={14} aria-hidden="true" /> {submission.attachment.name}</a>}
                 </div>
                 {submission.reviewedAt && <p className="muted-text">Last reviewed {formatDate(submission.reviewedAt)}{submission.reviewedBy ? ` by ${submission.reviewedBy}` : ""}</p>}
                 <ReviewForm key={`${submission.id}-${submission.reviewedAt}`} submission={submission} onSaved={(message) => { setPageNotice(message); reload(); }} />

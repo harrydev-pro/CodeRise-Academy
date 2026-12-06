@@ -10,6 +10,7 @@ import { useCommunityList } from "../../../features/community/listHooks";
 import { Avatar, FileIcon } from "../../../features/community/teams/teamComponents";
 import { dayKeyOf, firstName, formatBytes, longDay, timeAgo, timeOfDay, useTeamWorkspace } from "../../../features/community/teams/teamHelpers";
 import { getTeamChat, sendTeamMessage, setMessagePinned, TEAM_FILE_LIMIT_BYTES, uploadTeamAttachment } from "../../../features/community/teams/teamsService";
+import { safeHref } from "../../../utils/safeHref.js";
 
 const MESSAGE_MAX = 2000;
 const REPORT_REASONS = ["Harassment or bullying", "Spam", "Inappropriate or offensive", "Cheating or plagiarism", "Something else"];
@@ -223,7 +224,7 @@ function Attachment({ attachment }) {
   );
   if (!attachment.url) return <div className="cmt-attachment">{content}</div>;
   return (
-    <a className="cmt-attachment" href={attachment.url} target="_blank" rel="noopener noreferrer">
+    <a className="cmt-attachment" href={safeHref(attachment.url)} target="_blank" rel="noopener noreferrer">
       {content}<span className="sr-only"> (opens in a new tab)</span>
     </a>
   );

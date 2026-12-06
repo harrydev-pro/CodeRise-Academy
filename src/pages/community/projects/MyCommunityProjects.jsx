@@ -9,6 +9,7 @@ import Toast from "../../../components/feedback/Toast";
 import { FilterChip } from "../../../features/community/listControls";
 import { useCommunityList, useUrlFilters } from "../../../features/community/listHooks";
 import { formatBytes, formatFullDate, formatShortDate } from "../../../features/community/projects/projectHelpers";
+import { safeHref } from "../../../utils/safeHref.js";
 import {
   getMyCommunityProjects,
   PROJECT_STATUSES,
@@ -159,7 +160,7 @@ export default function MyCommunityProjects() {
                 <ul className="cmp-my-links">
                   {project.links.map((link) => (
                     <li key={link.url}>
-                      <a href={link.url} target="_blank" rel="noreferrer">
+                      <a href={safeHref(link.url)} target="_blank" rel="noreferrer">
                         {project.status === "completed" && <Link2 size={14} aria-hidden="true" />} {link.label}
                       </a>
                     </li>

@@ -2,6 +2,21 @@ import { create } from 'zustand';
 import { apiClient } from '../services/api/client';
 import { AUTH_BYPASS_ENABLED, createBypassUser } from '../config/devAuthBypass';
 
+// Admin editors keep unsaved hackathon/collaboration forms in this browser (keys starting
+// "cae:"). Remove them on sign-out so the next person on a shared computer cannot read them.
+function clearLocalEditorDrafts() {
+  try {
+    const keys = [];
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (key && key.startsWith('cae:')) keys.push(key);
+    }
+    keys.forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    // Storage unavailable: nothing was saved.
+  }
+}
+
 function payloadData(result) {
   return result?.data?.data || result?.data || {};
 }
@@ -135,6 +150,7 @@ export const useAuthStore = create((set, get) => ({
     } catch {
       // Always clear the in-memory identity locally if the server cannot be reached.
     } finally {
+      clearLocalEditorDrafts();
       set({ user: null, isAuthenticated: false, loading: false, authError: null });
     }
     return true;

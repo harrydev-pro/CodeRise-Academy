@@ -2,6 +2,7 @@ import { FileArchive, FileImage, FileText, FolderGit2, Link2, PenTool, PlayCircl
 
 import AvatarFace from "../AvatarFace";
 import { avatarTone, initials, useNow } from "./teamHelpers";
+import { safeHref } from "../../../utils/safeHref.js";
 
 // Small pieces shared by the collaboration team screens.
 
@@ -91,7 +92,7 @@ export function FileAction({ file }) {
     return <span className="cmt-muted-small" title="This sample file has nothing to download">{label}</span>;
   }
   return (
-    <a href={file.url} className="text-link cmt-file-action" target="_blank" rel="noopener noreferrer" download={file.type === "file" ? file.name : undefined}>
+    <a href={safeHref(file.url)} className="text-link cmt-file-action" target="_blank" rel="noopener noreferrer" download={file.type === "file" ? file.name : undefined}>
       {label}<span className="sr-only"> {file.name} (opens in a new tab)</span>
     </a>
   );
