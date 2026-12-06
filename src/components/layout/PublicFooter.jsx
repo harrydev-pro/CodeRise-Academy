@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, GraduationCap } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 
 export default function PublicFooter() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <footer className="bg-ink text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-16 lg:grid-cols-4 lg:px-8">
@@ -38,9 +41,11 @@ export default function PublicFooter() {
               Academy programs
             </Link>
 
-            <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/register">
-              Create an account
-            </Link>
+            {!isAuthenticated && (
+              <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/register">
+                Create an account
+              </Link>
+            )}
           </div>
         </div>
 
