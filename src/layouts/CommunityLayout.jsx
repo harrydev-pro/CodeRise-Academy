@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 
 import { communityTabs } from "../config/navigation";
+import Loader from "../components/common/Loader";
 
 // Wraps every /community screen with the Community tab bar. It sits inside StudentLayout,
 // so the student sidebar, header and sign-in check still apply.
@@ -19,7 +21,7 @@ export default function CommunityLayout() {
           </NavLink>
         ))}
       </nav>
-      <Outlet />
+      <Suspense fallback={<Loader />}><Outlet /></Suspense>
     </div>
   );
 }
