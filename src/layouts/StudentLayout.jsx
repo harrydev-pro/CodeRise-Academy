@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { Navigate, useLocation } from "react-router-dom";
 
@@ -39,7 +39,7 @@ export default function StudentLayout() {
         />
 
         <main className="student-main mx-auto w-full max-w-[1440px] min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <Outlet />
+          <Suspense fallback={<Loader />}><Outlet /></Suspense>
         </main>
       </div>
     </div>

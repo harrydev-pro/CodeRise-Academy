@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { Navigate, useLocation } from "react-router-dom";
 
@@ -67,7 +67,7 @@ export default function AdminLayout() {
         />
 
         <main className="admin-main mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <Suspense fallback={<Loader />}><Outlet /></Suspense>
         </main>
       </div>
     </div>
