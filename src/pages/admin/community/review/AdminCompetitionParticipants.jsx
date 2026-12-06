@@ -191,7 +191,7 @@ export default function AdminCompetitionParticipants() {
                         <td>{typeof row.score === "number" ? row.score.toFixed(1) : "—"}</td>
                         <td className="is-number">
                           {row.payment === "pending" && row.paymentId ? (
-                            <Link to={`/admin/community/payments?q=${encodeURIComponent(row.paymentId)}`} className="btn btn-outline btn-sm" aria-label={`Check payment for ${row.name}`}>Check payment</Link>
+                            <Link to={`/admin/payments?tab=community&q=${encodeURIComponent(row.paymentId)}`} className="btn btn-outline btn-sm" aria-label={`Check payment for ${row.name}`}>Check payment</Link>
                           ) : row.submissionId ? (
                             <Link to={`/admin/community/submissions/${encodeURIComponent(row.submissionId)}`} className="btn btn-outline btn-sm" aria-label={`View submission by ${row.name}`}>View</Link>
                           ) : (

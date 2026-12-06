@@ -33,7 +33,7 @@ function CourseForm({ course, onSaved, setNotice }) {
   async function save(event) {
     event.preventDefault();
     const price = Number(form.price);
-    if (!Number.isInteger(price) || price < 0) return setNotice({ tone: "error", text: "Enter the price in US dollars as a whole number (0 for free)." });
+    if (!Number.isInteger(price) || price < 0) return setNotice({ tone: "error", text: "Enter the price in naira (₦) as a whole number (0 for free)." });
     setSaving(true);
     try {
       await api.patch(`/admin/video-courses/${course.id}`, { ...form, price });
@@ -55,7 +55,7 @@ function CourseForm({ course, onSaved, setNotice }) {
           <TextField label="Category" value={form.category} onChange={set("category")} placeholder="Frontend Development" />
           <TextField label="Level" value={form.level} onChange={set("level")} />
           <TextField label="Duration label" value={form.duration} onChange={set("duration")} hint="Optional; otherwise the lesson lengths are added up." />
-          <TextField label="Price (US$, 0 = free)" type="number" inputMode="numeric" min="0" value={form.price} onChange={set("price")} />
+          <TextField label="Price (₦, 0 = free)" type="number" inputMode="numeric" min="0" value={form.price} onChange={set("price")} />
         </div>
         <ListField label="Learning objectives" value={form.learningObjectives} onChange={set("learningObjectives")} />
         <div className="ui-form-grid">

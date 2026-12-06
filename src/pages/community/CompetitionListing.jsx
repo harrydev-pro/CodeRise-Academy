@@ -20,7 +20,7 @@ const longDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "shor
 const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: TIME_ZONE });
 const timeOnly = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
 const numberFormat = new Intl.NumberFormat("en-GB");
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0 });
+const usd = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 function closingText(iso, withTime) {
   const date = new Date(iso);
@@ -46,7 +46,7 @@ export default function CompetitionListing() {
         <div className="min-w-0">
           <span className="eyebrow">SKILL COMPETITIONS</span>
           <h1>Competitions</h1>
-          <p>Show your best work, get judged by industry reviewers and win prizes. All prices in USD.</p>
+          <p>Show your best work, get judged by industry reviewers and win prizes. All prices in naira (₦).</p>
         </div>
         <Link to="/community/activities?tab=competitions" className="btn btn-outline">
           My registrations{typeof data?.viewerRegistrations === "number" ? ` (${data.viewerRegistrations})` : ""}

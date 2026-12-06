@@ -10,7 +10,6 @@ import { formatPrice, yearlySavingPercent } from "../../features/premium/premium
 const COLUMNS = [
   { id: "free", label: "Free" },
   { id: "premium", label: "Premium" },
-  { id: "plus", label: "Premium Plus" },
 ];
 
 // S26 Premium plans (/premium). The Monthly / Yearly choice lives in the URL (?cycle=yearly).
@@ -55,7 +54,7 @@ export default function PremiumPlans() {
       </div>
 
       <p className="cmpr-fine-print">
-        Prices in USD. Paid competition entry fees are charged separately unless a competition says otherwise. Cancel anytime.
+        Prices in naira (₦). Paid competition entry fees are charged separately unless a competition says otherwise. Cancel anytime.
       </p>
 
       <section className="community-card cmpr-compare" aria-labelledby="cmpr-compare-title">

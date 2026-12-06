@@ -244,7 +244,8 @@ export const uploadAnnouncementImage = (file, { sample } = {}) => mutate(
 
 // ---------- A20 Members ----------
 
-export const PLAN_LABELS = { free: "Free", premium: "Premium", premium_plus: "Premium Plus" };
+// Premium Plus is retired; the API reports old Premium Plus members as "premium".
+export const PLAN_LABELS = { free: "Free", premium: "Premium" };
 
 function filterMembers({ search = "", category = "", plan = "", status = "" }) {
   const term = search.trim().toLowerCase();

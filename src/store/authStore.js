@@ -76,12 +76,13 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
-  register: async ({ fullName, email, phone, password }) => {
+  register: async ({ fullName, email, phone, password, referralCode }) => {
     set({ loading: true, authError: null });
     try {
       const result = await apiClient('/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ name: fullName, email, phone_number: phone, password }),
+        // ref = referral code from /register?ref=CODE (optional; unknown codes are ignored).
+        body: JSON.stringify({ name: fullName, email, phone_number: phone, password, ...(referralCode ? { ref: referralCode } : {}) }),
       });
       if (!result.ok) {
         set({ loading: false, authError: result.error });

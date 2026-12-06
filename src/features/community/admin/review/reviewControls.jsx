@@ -55,7 +55,7 @@ export function CompetitionTabs({ id, current, viewerRole = "admin" }) {
   const tabs = [
     { key: "details", label: "Details", to: `${base}/edit`, adminOnly: true },
     { key: "participants", label: "Participants", to: `${base}/participants`, adminOnly: true },
-    { key: "payments", label: "Payments", to: `/admin/community/payments?competition=${encodeURIComponent(id)}`, adminOnly: true },
+    { key: "payments", label: "Payments", to: `/admin/payments?tab=community&competition=${encodeURIComponent(id)}`, adminOnly: true },
     { key: "submissions", label: "Submissions", to: `/admin/community/submissions?type=competition&project=${encodeURIComponent(id)}` },
     { key: "results", label: "Results", to: `${base}/results` },
   ].filter((tab) => viewerRole !== "reviewer" || !tab.adminOnly);

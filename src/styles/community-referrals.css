@@ -1,0 +1,35 @@
+/* "Refer a friend" card (features/community/referrals/ReferFriendCard.jsx). */
+.community-referral h2 { display: inline-flex; align-items: center; gap: 8px; }
+.community-referral-icon { color: var(--cm-accent, #2563eb); }
+.community-referral-lead { margin: 0 0 14px; color: var(--cm-muted, #475569); font-size: 0.92rem; line-height: 1.5; }
+.community-referral-label { display: block; margin-bottom: 6px; font-size: 0.82rem; font-weight: 600; color: var(--cm-ink, #0f172a); }
+.community-referral-link { display: flex; gap: 8px; }
+.community-referral-link input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--cm-border, #e2e8f0);
+  border-radius: 8px;
+  background: var(--cm-surface-muted, #f8fafc);
+  color: var(--cm-ink, #0f172a);
+  font-size: 0.85rem;
+}
+.community-referral-link .btn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.community-referral-code { margin: 8px 0 12px; font-size: 0.85rem; color: var(--cm-muted, #475569); }
+.community-referral-code strong { letter-spacing: 0.08em; color: var(--cm-ink, #0f172a); }
+.community-referral-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: #25d366;
+  color: #fff;
+  text-decoration: none;
+}
+.community-referral-whatsapp:hover,
+.community-referral-whatsapp:focus-visible { background: #1da851; color: #fff; }
+.community-referral-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 0; }
+.community-referral-stats div { padding: 10px 12px; border: 1px solid var(--cm-border, #e2e8f0); border-radius: 10px; }
+.community-referral-stats dt { font-size: 0.78rem; color: var(--cm-muted, #475569); }
+.community-referral-stats dd { margin: 2px 0 0; font-size: 1.25rem; font-weight: 700; color: var(--cm-ink, #0f172a); }
+.community-referral-pending { margin: 10px 0 0; font-size: 0.82rem; }

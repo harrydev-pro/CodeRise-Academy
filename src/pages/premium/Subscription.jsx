@@ -43,7 +43,7 @@ const INVOICE_TAG = {
 // A card that failed after the paid period ended (Paystack is still retrying it).
 const isLapsed = (sub) => sub.status === "past_due" && Boolean(sub.renewsAt) && new Date(sub.renewsAt).getTime() <= Date.now();
 
-const planName = (plans, id) => plans.find((plan) => plan.id === id)?.name ?? (id === "plus" ? "Premium Plus" : id === "premium" ? "Premium" : "Free");
+const planName = (plans, id) => plans.find((plan) => plan.id === id)?.name ?? (id === "plus" || id === "premium" ? "Premium" : "Free");
 
 // S28 Subscription management (/account/subscription). Everything shown here comes from the
 // backend; plan changes and cancellations are confirmed in a dialog and carried out by the API.
@@ -237,7 +237,7 @@ export default function Subscription() {
           <section className="community-card cmpr-history" aria-labelledby="cmpr-history-title">
             <div className="cmpr-card-head">
               <h2 id="cmpr-history-title" className="cmpr-section-title">Payment history</h2>
-              <span className="cmpr-muted-small">Amounts in USD</span>
+              <span className="cmpr-muted-small">Amounts in naira (₦)</span>
             </div>
             {invoices.length === 0 ? (
               <p className="muted-text cmpr-history-empty">No payments yet. Receipts appear here after each charge.</p>
@@ -337,7 +337,7 @@ export default function Subscription() {
 
 function ChangePlanOption({ plan, sub, locked, disabled, onChange }) {
   const current = plan.id === sub.plan;
-  const prices = plan.id === "free" ? "$0 forever" : `${formatPrice(plan.monthlyUsd)} / month or ${formatPrice(plan.yearlyUsd)} / year`;
+  const prices = plan.id === "free" ? "₦0 forever" : `${formatPrice(plan.monthlyUsd)} / month or ${formatPrice(plan.yearlyUsd)} / year`;
   const scheduled = sub.pendingChange?.plan === plan.id && !current;
   const higher = planRank(plan.id) > planRank(sub.plan);
 

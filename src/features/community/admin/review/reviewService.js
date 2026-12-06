@@ -78,8 +78,9 @@ export const SUBMISSIONS_PAGE_SIZE = 8;
 export const RESULTS_PAGE_SIZE = 6;
 
 export const numberFormat = new Intl.NumberFormat("en-GB");
-export const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-export const usdShort = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+// Money is naira (₦). The names are historical; the API fields are still "...Usd".
+export const usd = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 0, maximumFractionDigits: 2 });
+export const usdShort = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 export const fullDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
 export const watDateTime = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Lagos" });
 export const shortDateTime = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Africa/Lagos" });
@@ -113,7 +114,6 @@ export const PAYMENT_STATUS = {
 export const PLANS = {
   free: { label: "Free", tone: "neutral" },
   premium: { label: "Premium", tone: "pink" },
-  premium_plus: { label: "Premium Plus", tone: "purple" },
 };
 export const PARTICIPANT_PAYMENT = {
   paid: { label: "Paid", tone: "green" },
@@ -398,15 +398,14 @@ export function validateCompetition(competition, { publishing, freeAllowed }) {
   // entryFeeUsd is 0 for free entry, otherwise the typed amount (string or number).
   const fee = competition.entryFeeUsd;
   const amount = Number(fee);
-  if (fee !== 0 && fee !== "" && fee !== null && !(amount >= 1 && amount <= 500)) errors.entryFeeUsd = "Set an entry fee between $1 and $500.";
+  if (fee !== 0 && fee !== "" && fee !== null && !(amount >= 100 && amount <= 500000)) errors.entryFeeUsd = "Set an entry fee between ₦100 and ₦500,000.";
   if (!publishing) return errors;
 
   if (!competition.category) errors.category = "Choose a category.";
   if (!(Number(competition.participantLimit) > 0)) errors.participantLimit = "Set a participant limit of at least 1.";
   if (!competition.description.trim()) errors.description = "Write a description students will read.";
   if (!competition.rules.trim()) errors.rules = "Add the competition rules.";
-  if (fee === "" || fee === null) errors.entryFeeUsd = "Set the entry fee in USD.";
-  else if (fee === 0 && competition.premiumPlusFree) errors.entryFeeUsd = "The Premium Plus benefit only applies to paid competitions.";
+  if (fee === "" || fee === null) errors.entryFeeUsd = "Set the entry fee in naira (₦).";
   else if (fee === 0 && !freeAllowed) errors.entryFeeUsd = "The three free competitions have been used. Set an entry fee.";
   const reg = Date.parse(competition.registrationClosesAt);
   const sub = Date.parse(competition.submissionDeadline);
@@ -470,7 +469,7 @@ export function getCompetitionParticipants({ id, ...filters }) {
   });
 }
 
-export const PARTICIPANT_CSV_HEADER = ["Name", "Email", "Plan", "Registered (WAT)", "Payment", "Amount (USD)", "Submission", "Score"];
+export const PARTICIPANT_CSV_HEADER = ["Name", "Email", "Plan", "Registered (WAT)", "Payment", "Amount (NGN)", "Submission", "Score"];
 export function participantCsvRow(item) {
   return [item.name, item.email, PLANS[item.plan]?.label ?? item.plan, watDateTime.format(new Date(item.registeredAt)), PARTICIPANT_PAYMENT[item.payment]?.label ?? item.payment, item.amountUsd ? item.amountUsd.toFixed(2) : "0.00", PARTICIPANT_SUBMISSION[item.submission]?.label ?? item.submission, item.score ?? ""];
 }
@@ -557,7 +556,7 @@ export function getAdminPayments(filters) {
   });
 }
 
-export const PAYMENT_CSV_HEADER = ["Reference", "Student", "Competition", "Amount (USD)", "Provider fee (USD)", "Method", "Status", "Date (WAT)", "Note"];
+export const PAYMENT_CSV_HEADER = ["Reference", "Student", "For", "Amount (NGN)", "Provider fee (NGN)", "Method", "Status", "Date (WAT)", "Note"];
 export function exportAdminPayments(filters, { sample } = {}) {
   return exportCsv(
     `/admin/community/payments/export${queryString(filters)}`,

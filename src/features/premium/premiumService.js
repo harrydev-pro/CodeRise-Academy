@@ -9,7 +9,7 @@ import {
 } from "./samplePremium";
 
 // CodeRise Premium: S26 Plans (/premium), S27 Checkout (/premium/checkout), S28 Subscription
-// (/account/subscription). All prices are in USD.
+// (/account/subscription). All prices are in naira (field names still say "Usd").
 //
 // Endpoints (student session required):
 //   GET  /premium/plans
@@ -48,10 +48,11 @@ import {
 // to an in-memory sample account so the flow can be tried. Sample checkout never contacts a payment
 // provider and takes no money; the pages say so. Production builds always show the real error.
 
-export const PLAN_IDS = ["free", "premium", "plus"];
-export const PAID_PLAN_IDS = ["premium", "plus"];
+// Premium Plus is retired: Premium is the only paid plan. Old "plus" subscriptions rank as Premium.
+export const PLAN_IDS = ["free", "premium"];
+export const PAID_PLAN_IDS = ["premium"];
 export const CYCLES = ["monthly", "yearly"];
-const PLAN_RANK = { free: 0, premium: 1, plus: 2 };
+const PLAN_RANK = { free: 0, premium: 1, plus: 1 };
 
 export const planRank = (plan) => PLAN_RANK[plan] ?? 0;
 

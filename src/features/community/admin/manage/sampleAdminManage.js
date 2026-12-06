@@ -118,18 +118,11 @@ export function samplePlans() {
       members: 905, subscribers: 0, monthly: 0, yearly: 0, revenueThisMonth: 0, updatedAt: ago(120), updatedBy: "Tunde Bello",
     },
     {
-      id: "premium", name: "Premium", displayName: "CodeRise Premium", priceMonthly: 9.99, priceYearly: 99, trialDays: 0,
+      id: "premium", name: "Premium", displayName: "CodeRise Premium", priceMonthly: 7500, priceYearly: 75000, trialDays: 0,
       description: "For students who want more practical learning opportunities.",
       benefits: ["unlimited_premium_projects", "premium_collaborations", "advanced_resources", "exclusive_materials", "premium_hackathons", "community_badge", "masterclasses"],
       billing: { monthly: true, yearly: true, quarterly: false }, includePaidCompetitionEntry: false, showOnPricing: true, enabled: true,
-      subscribers: 112, monthly: 71, yearly: 41, revenueThisMonth: 1268, updatedAt: ago(56), updatedBy: "Tunde Bello",
-    },
-    {
-      id: "premium-plus", name: "Premium Plus", displayName: "CodeRise Premium Plus", priceMonthly: 19.99, priceYearly: 199, trialDays: 0,
-      description: "Everything in Premium, plus reviews and feedback from mentors.",
-      benefits: ["unlimited_premium_projects", "premium_collaborations", "advanced_resources", "exclusive_materials", "premium_hackathons", "community_badge", "masterclasses", "priority_review", "portfolio_feedback"],
-      billing: { monthly: true, yearly: true, quarterly: false }, includePaidCompetitionEntry: true, showOnPricing: true, enabled: true,
-      subscribers: 25, monthly: 18, yearly: 7, revenueThisMonth: 500, updatedAt: ago(56), updatedBy: "Tunde Bello",
+      subscribers: 112, monthly: 71, yearly: 41, revenueThisMonth: 840000, updatedAt: ago(56), updatedBy: "Tunde Bello",
     },
   ];
   return plans;
@@ -239,6 +232,10 @@ export function sampleBadges() {
     { id: "competition-winner", name: "Competition Winner", icon: "trophy", colour: "orange", trigger: "competition_podium", count: 1, bonusPoints: 100, description: "Placed first, second or third in a competition.", awarded: 9, enabled: true, showOnProfile: true, premiumOnly: false },
     { id: "rising-developer", name: "Rising Developer", icon: "trending", colour: "purple", trigger: "points_first_30_days", count: 500, bonusPoints: 0, description: "Earned 500 points in your first 30 days.", awarded: 58, enabled: true, showOnProfile: true, premiumOnly: false },
     { id: "community-helper", name: "Community Helper", icon: "heart", colour: "pink", trigger: "helpful_answers", count: 10, bonusPoints: 30, description: "Ten answers marked helpful by other students.", awarded: 0, enabled: false, showOnProfile: true, premiumOnly: false },
+    { id: "first-submission", name: "First Submission", icon: "send", colour: "sky", trigger: "projects_submitted", count: 1, bonusPoints: 10, description: "Submitted your first Community project for review.", awarded: 0, enabled: true, showOnProfile: true, premiumOnly: false },
+    { id: "rising-star", name: "Rising Star", icon: "trending", colour: "green", trigger: "points_total", count: 500, bonusPoints: 0, description: "Reached 500 community points.", awarded: 0, enabled: true, showOnProfile: true, premiumOnly: false },
+    { id: "friend-bringer", name: "Friend Bringer", icon: "gift", colour: "pink", trigger: "referrals_verified", count: 1, bonusPoints: 0, description: "A friend you referred joined and verified their email.", awarded: 0, enabled: true, showOnProfile: true, premiumOnly: false },
+    { id: "week-streak", name: "7-Day Streak", icon: "flame", colour: "orange", trigger: "activity_streak_days", count: 7, bonusPoints: 25, description: "Active on CodeRise seven days in a row.", awarded: 0, enabled: true, showOnProfile: true, premiumOnly: false },
   ];
   return badges;
 }
@@ -261,6 +258,10 @@ let pointAudit = null;
 export function samplePointRules() {
   if (!pointRules) {
     pointRules = POINT_RULES.map((rule, index) => ({ ...RULE_DETAILS[index], activity: rule.label, points: rule.points, enabled: true }));
+    // Referral rule (backend migration 20261206000400_badges_referrals).
+    if (!pointRules.some((rule) => rule.id === "referral")) {
+      pointRules.push({ id: "referral", activity: "Refer a friend", triggeredBy: "Referred friend verifies their email", points: 500, maxPerDay: 10, awarded30d: 0, enabled: true });
+    }
   }
   return pointRules;
 }

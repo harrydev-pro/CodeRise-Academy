@@ -4,7 +4,7 @@ export const APP_CONFIG = {
   description:
     "Empowering the next generation through technology.",
 
-  currency: "USD",
+  currency: "NGN",
 
   locale: "en-NG",
 

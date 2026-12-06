@@ -15,6 +15,7 @@ import {
   Server,
   ShieldCheck,
   Smartphone,
+  Star,
 } from "lucide-react";
 
 // Cover icon and colour for each skill category.
@@ -80,6 +81,9 @@ export default function ProjectCard({ project, canOpenPremium = false, lockedAct
           <span className="community-duration"><Clock size={14} aria-hidden="true" /> {project.duration}</span>
           {showStarted && typeof project.started === "number" && (
             <span className="community-duration">· {numberFormat.format(project.started)} started</span>
+          )}
+          {project.points > 0 && (
+            <span className="community-duration" title="Community points for an approved submission at this level"><Star size={14} aria-hidden="true" /> +{numberFormat.format(project.points)} pts</span>
           )}
         </div>
         {!fullyLocked && action}

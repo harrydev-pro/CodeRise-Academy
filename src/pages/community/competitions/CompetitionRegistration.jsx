@@ -253,7 +253,7 @@ function RegistrationForm({ competition, sample }) {
                 </>
               ) : (
                 <>
-                  <li>You pay securely in USD.</li>
+                  <li>You pay securely in naira (₦).</li>
                   <li>We verify the payment on our side, usually in seconds.</li>
                   <li>Your place is confirmed and competition materials unlock.</li>
                 </>

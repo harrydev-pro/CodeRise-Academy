@@ -278,18 +278,14 @@ function EntryFeeCard({ form, set, errors, freeUsed, freeLimit, freeAllowed }) {
         <p className="car-field-help">Students register without paying. {freeAllowed && freeUsed < freeLimit ? `This uses free slot ${freeUsed + 1} of ${freeLimit} when you publish.` : ""}</p>
       ) : (
         <div className="community-field-grid">
-          <Field id="field-entryFeeUsd" label="Entry fee (USD)" hint="Students pay at registration. Payment is verified by the server before access." error={errors.entryFeeUsd}>
+          <Field id="field-entryFeeUsd" label="Entry fee (₦)" hint="Students pay at registration. Payment is verified by the server before access." error={errors.entryFeeUsd}>
             {(props) => (
               <span className="car-money-input">
-                <span aria-hidden="true">$</span>
-                <input {...props} className="ui-input" inputMode="decimal" placeholder="0.00" value={form.entryFeeUsd} onChange={(event) => set("entryFeeUsd")(event.target.value.replace(/[^0-9.]/g, ""))} />
+                <span aria-hidden="true">₦</span>
+                <input {...props} className="ui-input" inputMode="decimal" placeholder="e.g. 2000" value={form.entryFeeUsd} onChange={(event) => set("entryFeeUsd")(event.target.value.replace(/[^0-9.]/g, ""))} />
               </span>
             )}
           </Field>
-          <div className="community-field">
-            <span className="car-field-title">Premium benefit</span>
-            <Switch label="Premium Plus members enter free" checked={form.premiumPlusFree} onChange={set("premiumPlusFree")} />
-          </div>
         </div>
       )}
       {free && errors.entryFeeUsd && <p id="field-entryFeeUsd" tabIndex={-1} className="field-error">{errors.entryFeeUsd}</p>}
@@ -458,6 +454,9 @@ function JudgesCard({ judges, reviewers, onChange, error }) {
           </select>
         )}
       </Field>
+      <p className="car-field-help">
+        Judge not in the list? <Link to="/admin/community/judges" target="_blank" rel="noopener noreferrer">Add a new judge</Link> (opens in a new tab), then reload this page. Save your changes first.
+      </p>
     </Card>
   );
 }

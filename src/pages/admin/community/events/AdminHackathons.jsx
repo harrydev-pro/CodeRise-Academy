@@ -41,6 +41,8 @@ export default function AdminHackathons() {
   const { params, update } = useUrlFilters({ tab: "scheduled" });
   const filters = readFilters(params);
   const { data, error, loading, refreshing, reload } = useCommunityList(getAdminHackathons, filters);
+  // Judges (viewerRole "reviewer") only see the hackathons they judge and can open their submissions.
+  const isJudge = data?.viewerRole === "reviewer";
   const [searchText, setSearchText] = useDebouncedSearch(filters.search, (q) => update({ q }));
   const sample = Boolean(data?.isSample);
   const [toDelete, setToDelete] = useState(null);
@@ -72,7 +74,7 @@ export default function AdminHackathons() {
           <h1>Hackathons</h1>
           <p>24-hour build challenges. Create, schedule, judge and publish winners without code changes.</p>
         </div>
-        <Link to={`${base}/new`} className="btn btn-primary"><Plus size={17} aria-hidden="true" /> New hackathon</Link>
+        {!isJudge && <Link to={`${base}/new`} className="btn btn-primary"><Plus size={17} aria-hidden="true" /> New hackathon</Link>}
       </header>
 
       {sample && <SampleNotice />}
@@ -123,7 +125,7 @@ export default function AdminHackathons() {
                     return (
                       <tr key={row.id}>
                         <td>
-                          <Link to={`${base}/${id}/edit`} className="community-admin-link">{row.title}</Link>
+                          <Link to={isJudge ? `${base}/${id}/submissions` : `${base}/${id}/edit`} className="community-admin-link">{row.title}</Link>
                           <span className="cae-sub">{row.category} · Prize: {row.prize}</span>
                         </td>
                         <td>{formatDateTime(row.startsAt)}</td>
@@ -136,9 +138,9 @@ export default function AdminHackathons() {
                           <RowMenu
                             label={`Actions for ${row.title}`}
                             items={[
-                              { label: "Edit", icon: Pencil, to: `${base}/${id}/edit` },
+                              ...(isJudge ? [] : [{ label: "Edit", icon: Pencil, to: `${base}/${id}/edit` }]),
                               ...(row.status !== "draft" ? [
-                                { label: "Participants", icon: Users, to: `${base}/${id}/participants` },
+                                ...(isJudge ? [] : [{ label: "Participants", icon: Users, to: `${base}/${id}/participants` }]),
                                 { label: "Submissions", icon: ClipboardList, to: `${base}/${id}/submissions` },
                                 { label: "View public page", icon: Eye, href: `/community/hackathons/${id}` },
                               ] : []),

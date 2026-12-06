@@ -1,5 +1,5 @@
 import { useCallback, useId, useState } from "react";
-import { AlertCircle, Clock3, DollarSign, Download, RotateCcw, Search, Wallet } from "lucide-react";
+import { AlertCircle, Clock3, Banknote, Download, RotateCcw, Search, Wallet } from "lucide-react";
 
 import Loader from "../../../../components/common/Loader";
 import Modal from "../../../../components/common/Modal";
@@ -22,9 +22,18 @@ import {
 import { CompetitionTabs, FilterSelect, SampleNotice, SimplePager, StatTile, Tag } from "../../../../features/community/admin/review/reviewControls";
 import { readPage, useCommunityList, useDebouncedSearch, useUrlFilters } from "../../../../features/community/listHooks";
 
+// Which community payments to list: competition entries, Premium subscription payments, or both.
+const COMMUNITY_PAYMENT_TYPES = [
+  { value: "all", label: "Competitions & Premium" },
+  { value: "competition", label: "Competition entries" },
+  { value: "premium", label: "Premium subscriptions" },
+];
+
 function readFilters(params) {
   const status = params.get("status");
+  const type = params.get("type");
   return {
+    type: COMMUNITY_PAYMENT_TYPES.some((item) => item.value === type) ? type : "all",
     search: params.get("q") ?? "",
     competition: params.get("competition") ?? "",
     status: Object.keys(PAYMENT_STATUS).includes(status) ? status : "",
@@ -32,9 +41,11 @@ function readFilters(params) {
   };
 }
 
-// A15 Competition payments. Card details stay with the payment provider; this page only shows
-// the brand and last four digits the API returns. Refunds and verification are backend calls.
-export default function AdminCompetitionPayments() {
+// Community payments (competition entries and Premium subscriptions). Shown as the "Community"
+// tab of the single Payments screen (/admin/payments?tab=community), so `embedded` hides the page
+// title. Card details stay with the payment provider; this page only shows the brand and last
+// four digits the API returns. Refunds (competition entries only) and verification are backend calls.
+export default function AdminCompetitionPayments({ embedded = false }) {
   const { params, update } = useUrlFilters();
   const filters = readFilters(params);
   const { data, error, loading, refreshing, reload } = useCommunityList(getAdminPayments, filters);
@@ -54,7 +65,7 @@ export default function AdminCompetitionPayments() {
       const result = await verifyAdminPayment(payment.id, { sample });
       const status = result?.payment?.status;
       setToast(status === "verified" || !status
-        ? { type: "success", message: `${payment.reference} is verified. ${payment.student}'s registration is confirmed.` }
+        ? { type: "success", message: `${payment.reference} is verified with the payment provider.` }
         : { type: "error", message: `The provider still reports ${payment.reference} as ${PAYMENT_STATUS[status]?.label.toLowerCase() ?? status}.` });
       reload();
     } catch (verifyError) {
@@ -69,7 +80,7 @@ export default function AdminCompetitionPayments() {
     try {
       const rest = { ...filters };
       delete rest.page;
-      downloadCsv("competition-payments.csv", await exportAdminPayments(rest, { sample }));
+      downloadCsv("community-payments.csv", await exportAdminPayments(rest, { sample }));
       setToast({ type: "success", message: "Payment report exported." });
     } catch (exportError) {
       setToast({ type: "error", message: exportError.message || "The export failed. Please try again." });
@@ -79,12 +90,12 @@ export default function AdminCompetitionPayments() {
   }
 
   return (
-    <section className="admin-page community-admin">
+    <section className={embedded ? "community-admin" : "admin-page community-admin"}>
       <header className="community-page-header">
         <div className="min-w-0">
-          <span className="eyebrow">COMMUNITY MANAGEMENT</span>
-          <h1>Competition payments</h1>
-          <p>Entry fees in USD. Registrations are confirmed only after the payment provider verifies the charge.</p>
+          {!embedded && <span className="eyebrow">COMMUNITY MANAGEMENT</span>}
+          {!embedded && <h1>Community payments</h1>}
+          <p>Competition entry fees and Premium subscriptions, in naira (₦). Access is granted only after the payment provider verifies the charge.</p>
         </div>
         <button type="button" className="btn btn-outline" onClick={exportReport} disabled={exporting || !data}><Download size={17} aria-hidden="true" /> {exporting ? "Exporting…" : "Export report"}</button>
       </header>
@@ -97,7 +108,7 @@ export default function AdminCompetitionPayments() {
       {data && (
         <>
           <div className="community-admin-stats car-stats-4 cr-stagger">
-            <StatTile label="Gross revenue" value={usdShort.format(data.stats.grossUsd)} icon={DollarSign} tone="green" />
+            <StatTile label="Gross revenue" value={usdShort.format(data.stats.grossUsd)} icon={Banknote} tone="green" />
             <StatTile label="Net after refunds" value={usdShort.format(data.stats.netUsd)} icon={Wallet} tone="blue" />
             <StatTile label="Pending verification" value={numberFormat.format(data.stats.pending)} icon={Clock3} tone="amber" />
             <StatTile label="Refunded" value={usdShort.format(data.stats.refundedUsd)} icon={RotateCcw} tone="orange" hint={`${data.stats.refunds} ${data.stats.refunds === 1 ? "refund" : "refunds"}`} />
@@ -111,6 +122,7 @@ export default function AdminCompetitionPayments() {
                 <input type="search" className="ui-input" placeholder="Search reference or student" value={searchText} onChange={(event) => setSearchText(event.target.value)} />
               </label>
               <div className="car-toolbar-selects">
+                <FilterSelect label="Type" hideLabel value={filters.type} onChange={(type) => update({ type: type === "all" ? "" : type })} options={COMMUNITY_PAYMENT_TYPES} />
                 <FilterSelect label="Competition" hideLabel value={filters.competition} onChange={(competition) => update({ competition })} options={[{ value: "", label: "All competitions" }, ...(data.competitions ?? []).map((item) => ({ value: item.id, label: item.title }))]} />
                 <FilterSelect label="Status" hideLabel value={filters.status} onChange={(status) => update({ status })} options={[{ value: "", label: "All statuses" }, ...Object.entries(PAYMENT_STATUS).map(([value, item]) => ({ value, label: item.label }))]} />
               </div>
@@ -119,7 +131,7 @@ export default function AdminCompetitionPayments() {
             {rows.length === 0 ? (
               <div className="community-empty">
                 <h2>No payments found</h2>
-                <p className="muted-text">Try a different search or filter. Free competitions do not create payments.</p>
+                <p className="muted-text">Try a different search or filter. Free competitions and complimentary Premium do not create payments.</p>
               </div>
             ) : (
               <>
@@ -129,7 +141,7 @@ export default function AdminCompetitionPayments() {
                       <tr>
                         <th scope="col">Reference</th>
                         <th scope="col">Student</th>
-                        <th scope="col">Competition</th>
+                        <th scope="col">For</th>
                         <th scope="col">Amount</th>
                         <th scope="col">Method</th>
                         <th scope="col">Status</th>
@@ -148,7 +160,7 @@ export default function AdminCompetitionPayments() {
                           <td><Tag map={PAYMENT_STATUS} value={row.status} /></td>
                           <td>{fullDate.format(new Date(row.createdAt))}</td>
                           <td>
-                            {row.status === "verified" && data.viewerRole !== "reviewer" && (
+                            {row.status === "verified" && data.viewerRole !== "reviewer" && row.purpose !== "premium_subscription" && (
                               <button type="button" className="btn btn-outline btn-sm" onClick={() => setRefunding(row)} aria-label={`Refund ${row.reference}`}>Refund</button>
                             )}
                             {row.status === "pending" && (
@@ -219,7 +231,7 @@ function RefundDialog({ payment, onCancel, onConfirm }) {
         <dl className="car-dialog-facts">
           <div><dt>Reference</dt><dd><code className="car-reference">{payment.reference}</code></dd></div>
           <div><dt>Competition</dt><dd>{payment.competition}</dd></div>
-          <div><dt>Refund amount</dt><dd><strong>{usd.format(payment.amountUsd)} USD</strong></dd></div>
+          <div><dt>Refund amount</dt><dd><strong>{usd.format(payment.amountUsd)}</strong></dd></div>
           {typeof payment.providerFeeUsd === "number" && <div><dt>Provider fee (not returned)</dt><dd>{usd.format(payment.providerFeeUsd)}</dd></div>}
         </dl>
         <label htmlFor={reasonId} className="car-field-title">Reason for refund</label>

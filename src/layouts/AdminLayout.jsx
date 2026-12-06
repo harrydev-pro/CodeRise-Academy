@@ -7,7 +7,7 @@ import AdminHeader from "../components/layout/AdminHeader";
 import { useAuth } from "../hooks/useAuth";
 import Loader from "../components/common/Loader";
 import { adminCommunityNavigation, adminNavigation } from "../config/navigation";
-import { isAdminRole } from "../utils/roles";
+import { isAdminRole, isCommunityJudge, judgeCanOpen, JUDGE_HOME_PATH } from "../utils/roles";
 
 export default function AdminLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -43,12 +43,17 @@ export default function AdminLayout() {
   if (loading) return <Loader fullScreen />;
   if (!user) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
   if (!isAdminRole(user.role)) return <Navigate to="/dashboard" replace />;
+  // Judges only get the community hackathons, competitions and submissions they judge
+  // (the server enforces this too).
+  const judge = isCommunityJudge(user);
+  if (judge && !judgeCanOpen(location.pathname)) return <Navigate to={JUDGE_HOME_PATH} replace />;
 
   return (
     <div className="admin-layout min-h-screen">
       <AdminSidebar
         open={sidebarOpen}
         onClose={closeSidebar}
+        judge={judge}
       />
 
       <div className="admin-layout-main min-h-screen lg:pl-64">

@@ -1,5 +1,5 @@
 import {
-  Activity, BarChart3, CheckCircle2, CircleCheck, ClipboardCheck, Crown, DollarSign, Download, PlayCircle, Trophy, Users, XCircle, Zap,
+  Activity, BarChart3, CheckCircle2, CircleCheck, ClipboardCheck, Crown, Banknote, Download, PlayCircle, Trophy, Users, XCircle, Zap,
 } from "lucide-react";
 
 import Loader from "../../../../components/common/Loader";
@@ -56,9 +56,9 @@ export default function AdminCommunityAnalytics() {
       ["Collaboration completion (%)", e.collaborationCompletion],
       ["Hackathon registrations", e.hackathonRegistrations],
       ["Competition registrations", e.competitionRegistrations],
-      ["Competition revenue (USD)", r.competitionRevenueUsd],
+      ["Competition revenue (NGN)", r.competitionRevenueUsd],
       ["Premium conversion (%)", r.premiumConversion],
-      ["Monthly recurring revenue (USD)", r.mrrUsd],
+      ["Monthly recurring revenue (NGN)", r.mrrUsd],
       ["Subscription cancellations", r.cancellations],
       [],
       ["Premium funnel step", "People"],
@@ -67,7 +67,7 @@ export default function AdminCommunityAnalytics() {
       ["Category", "Started", "Completed", "Completion rate (%)"],
       ...data.topCategories.map((row) => [row.category, row.started, row.completed, row.started ? Math.round((row.completed / row.started) * 100) : 0]),
       [],
-      ["Month", "Subscriptions (USD)", "Competitions (USD)"],
+      ["Month", "Subscriptions (NGN)", "Competitions (NGN)"],
       ...data.revenueBySource.map((row) => [row.label, row.subscriptions, row.competitions]),
     ];
     downloadCsv(`community-analytics-${range.from}-to-${range.to}.csv`, rows);
@@ -80,7 +80,7 @@ export default function AdminCommunityAnalytics() {
         <div className="min-w-0">
           <span className="eyebrow">COMMUNITY MANAGEMENT</span>
           <h1>Community analytics</h1>
-          <p>Engagement, conversion and revenue for the selected period. Revenue in USD.</p>
+          <p>Engagement, conversion and revenue for the selected period. Revenue in naira (₦).</p>
         </div>
       </header>
 
@@ -117,7 +117,7 @@ export default function AdminCommunityAnalytics() {
           <section className="cam-section" aria-labelledby="revenue-title">
             <h2 id="revenue-title" className="cam-section-title">Revenue & membership</h2>
             <div className="community-admin-stats cam-stats-4 cr-stagger">
-              <StatCard label="Competition revenue" value={usd.format(data.revenue.competitionRevenueUsd)} icon={DollarSign} tone="green" hint={signedUsd(data.revenue.competitionRevenueChangeUsd)} hintTone="good" />
+              <StatCard label="Competition revenue" value={usd.format(data.revenue.competitionRevenueUsd)} icon={Banknote} tone="green" hint={signedUsd(data.revenue.competitionRevenueChangeUsd)} hintTone="good" />
               <StatCard label="Premium conversion" value={`${data.revenue.premiumConversion.toFixed(1)}%`} icon={Crown} tone="purple" hint={`${signed(data.revenue.premiumConversionChange)} pts`} hintTone={data.revenue.premiumConversionChange >= 0 ? "good" : "warn"} />
               <StatCard label="Monthly recurring revenue" value={usd.format(data.revenue.mrrUsd)} icon={BarChart3} tone="purple" hint={`${signedUsd(data.revenue.mrrChangeUsd)} vs ${data.revenue.mrrCompareLabel}`} hintTone={data.revenue.mrrChangeUsd >= 0 ? "good" : "warn"} />
               <StatCard label="Subscription cancellations" value={numberFormat.format(data.revenue.cancellations)} icon={XCircle} tone="red" hint={`${data.revenue.churnRate}% churn · ${signed(data.revenue.cancellationsChange)}`} hintTone="bad" />

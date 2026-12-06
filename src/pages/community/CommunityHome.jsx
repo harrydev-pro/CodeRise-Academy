@@ -23,6 +23,7 @@ import AvatarFace from "../../features/community/AvatarFace";
 import { getCommunityHome } from "../../features/community/communityService";
 import Countdown from "../../features/community/Countdown";
 import ProjectCard from "../../features/community/ProjectCard";
+import ReferFriendCard from "../../features/community/referrals/ReferFriendCard";
 import { useAuth } from "../../hooks/useAuth";
 
 const ICONS = { code: CodeXml, mobile: Smartphone, chart: ChartNoAxesColumn, palette: Palette, monitor: Monitor };
@@ -123,6 +124,7 @@ export default function CommunityHome() {
         <div className="community-column">
           <AnnouncementsCard items={home.announcements ?? []} />
           <TopMembersCard members={home.topMembers ?? []} viewer={viewer} viewerInitial={firstName.charAt(0).toUpperCase()} viewerPhoto={user?.avatar_url} />
+          {!isSample && user?.role === "student" && <ReferFriendCard />}
           {home.challenges?.length > 0 && <ChallengesCard items={home.challenges} />}
         </div>
       </div>
@@ -144,7 +146,7 @@ function CommunityStat({ label, value, icon: Icon, tone }) {
 
 function MembershipCard({ membership = {} }) {
   const plan = membership.plan || "free";
-  const planName = { free: "Free plan", premium: "Premium", premium_plus: "Premium Plus" }[plan] || plan;
+  const planName = { free: "Free plan", premium: "Premium", premium_plus: "Premium" }[plan] || plan;
   return (
     <Link to={plan === "free" ? "/premium" : "/account/subscription"} className="community-stat community-stat-membership cr-lift">
       <span className="community-icon community-icon-solid-purple"><Crown size={20} aria-hidden="true" /></span>

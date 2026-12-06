@@ -62,7 +62,6 @@ export default function GrantPremiumDialog({ open, member: fixedMember, sample, 
             <label htmlFor="grant-plan" className="cam-label">Plan</label>
             <select id="grant-plan" className="ui-input" value={plan} onChange={(event) => setPlan(event.target.value)}>
               <option value="premium">Premium</option>
-              <option value="premium_plus">Premium Plus</option>
             </select>
           </div>
           <div className="community-field">
