@@ -72,7 +72,7 @@ export default function CompetitionDetails() {
         <dl className="cmc-hero-facts">
           <div>
             <dt>Entry fee</dt>
-            <dd>{free ? "Free" : <>{formatUsd(competition.entryFeeUsd)} <small>USD</small></>}</dd>
+            <dd>{free ? "Free" : <>{formatUsd(competition.entryFeeUsd)}</>}</dd>
           </div>
           <div>
             <dt>Registration closes</dt>
@@ -255,7 +255,7 @@ function RegistrationCard({ competition }) {
       <p className="cmc-small-note">{competition.capacity == null ? "Unlimited places" : `${formatNumber(placesLeft(competition))} places left`}</p>
 
       <dl className="cmc-facts cmc-facts-bordered">
-        <div><dt>Entry fee</dt><dd>{free ? "Free" : `${formatUsd(competition.entryFeeUsd)} USD`}</dd></div>
+        <div><dt>Entry fee</dt><dd>{free ? "Free" : formatUsd(competition.entryFeeUsd)}</dd></div>
         <div><dt>Category</dt><dd>{competition.category}</dd></div>
         <div><dt>Format</dt><dd>{competition.format}</dd></div>
       </dl>

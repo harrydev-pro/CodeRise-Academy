@@ -218,7 +218,7 @@ function CollaborationForm({ initial, categories, range, sample }) {
               />
               <p id="collab-access-hint" className="cae-hint">
                 {item.access === "premium"
-                  ? "Premium collaborations are visible to everyone but only Premium and Premium Plus members can join."
+                  ? "Premium collaborations are visible to everyone but only Premium members can join."
                   : "Free collaborations are open to every registered student."}
               </p>
             </div>

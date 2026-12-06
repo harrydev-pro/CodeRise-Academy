@@ -4,10 +4,12 @@ import { Settings, X, LogOut } from "lucide-react";
 
 import { adminCommunityNavigation, adminNavigation } from "../../config/navigation";
 import { useAuth } from "../../hooks/useAuth";
+import { judgeCanOpen, JUDGE_HOME_PATH } from "../../utils/roles";
 
 export default function AdminSidebar({
   open = false,
   onClose,
+  judge = false,
 }) {
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -48,7 +50,7 @@ export default function AdminSidebar({
         }}
       >
         <div className="admin-sidebar-head flex h-[76px] items-center justify-between border-b border-white/10 px-4">
-          <Link to="/admin" className="admin-sidebar-brand flex items-center gap-3">
+          <Link to={judge ? JUDGE_HOME_PATH : "/admin"} className="admin-sidebar-brand flex items-center gap-3">
             <div className="admin-sidebar-mark">
               <Settings size={18} aria-hidden="true" />
             </div>
@@ -72,7 +74,7 @@ export default function AdminSidebar({
         </div>
 
         <nav aria-label="Admin navigation" className="admin-sidebar-nav flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-          {adminNavigation.map((item) => {
+          {!judge && adminNavigation.map((item) => {
             const Icon = item.icon;
 
             return (
@@ -99,11 +101,12 @@ export default function AdminSidebar({
 
           <div className="admin-nav-group" role="group" aria-labelledby="admin-community-heading">
             <p id="admin-community-heading" className="admin-nav-group-title">
-              Community <span className="admin-nav-new">New</span>
+              {judge ? "Judging" : <>Community <span className="admin-nav-new">New</span></>}
             </p>
-            {adminCommunityNavigation.map((item) => (
+            {(judge ? adminCommunityNavigation.filter((item) => judgeCanOpen(item.path)) : adminCommunityNavigation).map((item, index) => (
               <NavLink
                 key={item.path}
+                ref={judge && index === 0 ? firstNavigationLink : undefined}
                 to={item.path}
                 end={item.path === "/admin/community"}
                 onClick={onClose}

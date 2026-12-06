@@ -22,6 +22,8 @@ import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { getMyActivities } from "../../features/community/communityService";
 import { useCommunityList, useUrlFilters } from "../../features/community/listHooks";
+import { BADGE_ICONS, badgeTone } from "../../features/community/admin/manage/badgeOptions";
+import ReferFriendCard from "../../features/community/referrals/ReferFriendCard";
 
 const TABS = [
   { value: "", label: "All activity" },
@@ -182,7 +184,8 @@ export default function MyActivities() {
             </div>
             <ul className="community-badge-grid">
               {badges.earned.map((badge) => {
-                const style = BADGE_STYLE[badge.name] ?? { icon: Award, tone: "purple" };
+                const style = BADGE_STYLE[badge.name]
+                  ?? (badge.icon ? { icon: BADGE_ICONS[badge.icon] ?? Award, tone: badgeTone(badge.colour) } : { icon: Award, tone: "purple" });
                 const Icon = style.icon;
                 return (
                   <li key={badge.id} className="community-badge">
@@ -244,6 +247,7 @@ export default function MyActivities() {
               <Link to="/community/leaderboard">Leaderboard</Link>
             </p>
           </section>
+          {!data.isSample && <ReferFriendCard />}
         </aside>
       </div>
     </div>

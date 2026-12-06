@@ -40,7 +40,6 @@ export const HACKATHON_TABS = [
 export const MEMBERSHIP = {
   free: { label: "Free", tone: "neutral" },
   premium: { label: "Premium", tone: "purple" },
-  premium_plus: { label: "Premium Plus", tone: "purple" },
 };
 export const JUDGING_STATUS = {
   judged: { label: "Judged", tone: "green" },

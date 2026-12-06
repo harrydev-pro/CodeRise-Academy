@@ -32,7 +32,7 @@ const NO_FILTERS = {};
 
 function audienceText(audience, options, totalMembers) {
   switch (audience?.type) {
-    case "premium": return "Premium & Premium Plus students";
+    case "premium": return "Premium students";
     case "free": return "Free students";
     case "category": return `Category: ${audience.value ?? "—"}`;
     case "event": {

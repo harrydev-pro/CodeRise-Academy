@@ -1,9 +1,9 @@
-// Program fees and video course prices are in US dollars. Whole amounts show without
-// cents ($150); amounts with cents keep them ($9.99). Older payments recorded in another
-// currency (e.g. NGN) still show in that currency when it is passed in.
-export function formatCurrency(amount, currency = 'USD') {
+// Every price is in Nigerian naira (₦). Whole amounts show without kobo (₦7,500); amounts
+// with kobo keep them (₦7,500.50). Older payments recorded in another currency (e.g. USD)
+// still show in that currency when it is passed in.
+export function formatCurrency(amount, currency = 'NGN') {
   const numericAmount = Number(amount ?? 0);
-  const code = String(currency || 'USD').toUpperCase();
+  const code = String(currency || 'NGN').toUpperCase();
 
   if (!Number.isFinite(numericAmount)) {
     return `${code} 0`;

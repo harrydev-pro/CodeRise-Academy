@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Clock3, ClipboardList, Crown, DollarSign, FolderOpen, Trophy, Users, UsersRound, Zap } from "lucide-react";
+import { Clock3, ClipboardList, Crown, Banknote, FolderOpen, Trophy, Users, UsersRound, Zap } from "lucide-react";
 
 import Loader from "../../../components/common/Loader";
 import ErrorMessage from "../../../components/feedback/ErrorMessage";
@@ -14,7 +14,7 @@ const PROJECT_TYPES = {
   competition: { label: "Competition", tone: "amber" },
 };
 const numberFormat = new Intl.NumberFormat("en-GB");
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const usd = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const dayMonth = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
 const isoDay = (date) => date.toISOString().slice(0, 10);
 
@@ -41,7 +41,7 @@ export default function AdminCommunityOverview() {
         <div className="min-w-0">
           <span className="eyebrow">COMMUNITY MANAGEMENT</span>
           <h1>Community overview</h1>
-          <p>Live figures from the database. Revenue shown in USD for the selected period.</p>
+          <p>Live figures from the database. Revenue shown in naira (₦) for the selected period.</p>
         </div>
         <div className="community-admin-range" role="group" aria-label="Period">
           <label>
@@ -186,11 +186,11 @@ function OverviewStats({ stats }) {
         hintTone="warn"
         to="/admin/community/submissions?status=pending"
       />
-      <AdminStat label="Competition revenue" value={usd.format(stats.competitionRevenueUsd)} icon={DollarSign} tone="green" to="/admin/community/payments" />
+      <AdminStat label="Competition revenue" value={usd.format(stats.competitionRevenueUsd)} icon={Banknote} tone="green" to="/admin/payments?tab=community&type=competition" />
       <AdminStat
         label="Subscription revenue (MRR)"
         value={usd.format(stats.mrrUsd)}
-        icon={DollarSign}
+        icon={Banknote}
         tone="purple"
         hint={typeof stats.mrrChangeUsd === "number" ? `${stats.mrrChangeUsd >= 0 ? "+" : "−"}${usd.format(Math.abs(stats.mrrChangeUsd))} vs last month` : undefined}
         hintTone={stats.mrrChangeUsd >= 0 ? "good" : "warn"}

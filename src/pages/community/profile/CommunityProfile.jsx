@@ -27,6 +27,7 @@ import AvatarFace from "../../../features/community/AvatarFace";
 import { setFollowing } from "../../../features/community/communityService";
 import { useCommunityList } from "../../../features/community/listHooks";
 import { getCertificateDownload, getCommunityProfile } from "../../../features/community/profile/profileService";
+import { BADGE_ICONS, badgeTone } from "../../../features/community/admin/manage/badgeOptions";
 
 const numberFormat = new Intl.NumberFormat("en-GB");
 // "Sep 2026", as in the design (en-GB on some browsers writes "Sept").
@@ -254,7 +255,8 @@ export default function CommunityProfile() {
             </div>
             <ul className="community-badge-grid">
               {shownBadges.map((badge) => {
-                const style = BADGE_STYLE[badge.id] ?? { icon: Award, tone: "blue" };
+                const style = BADGE_STYLE[badge.id]
+                  ?? (badge.icon ? { icon: BADGE_ICONS[badge.icon] ?? Award, tone: badgeTone(badge.colour) } : { icon: Award, tone: "blue" });
                 const Icon = badge.earnedAt ? style.icon : Lock;
                 return (
                   <li key={badge.id} className={`community-badge${badge.earnedAt ? "" : " cmh-badge-locked"}`}>

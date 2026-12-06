@@ -156,9 +156,11 @@ function validatePlan(plan) {
   if (plan.isFree) return errors;
   const monthly = Number(plan.priceMonthly);
   const yearly = Number(plan.priceYearly);
-  if (plan.priceMonthly === "" || !(monthly > 0)) errors.priceMonthly = "Enter a monthly price above $0.";
-  else if (monthly > 500) errors.priceMonthly = "That price looks too high. Enter a monthly price under $500.";
-  if (plan.billing.yearly && (plan.priceYearly === "" || !(yearly > 0))) errors.priceYearly = "Enter a yearly price, or turn off yearly billing.";
+  // Naira: ₦500 to ₦1,000,000 (the server enforces the same range).
+  if (plan.priceMonthly === "" || !(monthly >= 500)) errors.priceMonthly = "Enter a monthly price of at least ₦500.";
+  else if (monthly > 1000000) errors.priceMonthly = "That price looks too high. Enter a monthly price up to ₦1,000,000.";
+  if (plan.billing.yearly && (plan.priceYearly === "" || !(yearly >= 500))) errors.priceYearly = "Enter a yearly price of at least ₦500, or turn off yearly billing.";
+  else if (plan.billing.yearly && yearly > 1000000) errors.priceYearly = "Enter a yearly price up to ₦1,000,000.";
   else if (plan.billing.yearly && monthly > 0 && yearly >= monthly * 12) errors.priceYearly = "The yearly price should cost less than 12 monthly payments.";
   if (!plan.billing.monthly && !plan.billing.yearly && !plan.billing.quarterly) errors.billing = "Choose at least one billing option.";
   if (plan.benefits.length === 0) errors.benefits = "Choose at least one benefit.";
@@ -167,7 +169,7 @@ function validatePlan(plan) {
 
 function PlanForm({ initial, benefitOptions, sample, onCancel, onSaved, onError }) {
   const isNew = !initial.id;
-  const toForm = (plan) => ({ ...plan, name: plan.displayName || plan.name, priceMonthly: String(plan.priceMonthly ?? ""), priceYearly: plan.priceYearly === "" ? "" : Number(plan.priceYearly).toFixed(2) });
+  const toForm = (plan) => ({ ...plan, name: plan.displayName || plan.name, priceMonthly: String(plan.priceMonthly ?? ""), priceYearly: plan.priceYearly === "" ? "" : String(Number(plan.priceYearly)) });
   const [form, setForm] = useState(() => toForm(initial));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
@@ -247,11 +249,11 @@ function PlanForm({ initial, benefitOptions, sample, onCancel, onSaved, onError 
         <Field id="plan-name" label="Plan name" error={errors.name}>
           {(props) => <input {...props} className="ui-input" value={form.name} maxLength={60} onChange={(event) => set("name", event.target.value)} />}
         </Field>
-        <Field id="plan-priceMonthly" label="Monthly price (USD)" error={errors.priceMonthly}>
-          {(props) => <input {...props} className="ui-input" type="number" inputMode="decimal" min="0" step="0.01" value={form.priceMonthly} disabled={form.isFree} onChange={(event) => set("priceMonthly", event.target.value)} />}
+        <Field id="plan-priceMonthly" label="Monthly price (₦)" error={errors.priceMonthly}>
+          {(props) => <input {...props} className="ui-input" type="number" inputMode="decimal" min="0" step="1" value={form.priceMonthly} disabled={form.isFree} onChange={(event) => set("priceMonthly", event.target.value)} />}
         </Field>
-        <Field id="plan-priceYearly" label="Yearly price (USD)" error={errors.priceYearly}>
-          {(props) => <input {...props} className="ui-input" type="number" inputMode="decimal" min="0" step="0.01" value={form.priceYearly} disabled={form.isFree || !form.billing.yearly} onChange={(event) => set("priceYearly", event.target.value)} />}
+        <Field id="plan-priceYearly" label="Yearly price (₦)" error={errors.priceYearly}>
+          {(props) => <input {...props} className="ui-input" type="number" inputMode="decimal" min="0" step="1" value={form.priceYearly} disabled={form.isFree || !form.billing.yearly} onChange={(event) => set("priceYearly", event.target.value)} />}
         </Field>
       </div>
       <div className="cam-grid-3">

@@ -4,6 +4,22 @@ export function isAdminRole(role) {
   return role === "admin" || role === "instructor";
 }
 
+// A community judge: an admin account the server limits to the community hackathons,
+// competitions and submissions it is assigned to (/auth/me sends communityRole: "reviewer").
+export function isCommunityJudge(user) {
+  return isAdminRole(user?.role) && user?.communityRole === "reviewer";
+}
+
+export const JUDGE_HOME_PATH = "/admin/community/submissions";
+
+// Admin pages a judge may open. Editors (/new, /edit) and participant lists stay full-admin only.
+const JUDGE_PATH_PREFIXES = ["/admin/community/hackathons", "/admin/community/competitions", "/admin/community/submissions"];
+export function judgeCanOpen(pathname) {
+  if (!JUDGE_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return false;
+  return !/\/(new|edit|participants)(\/|$)/.test(pathname);
+}
+
 export function homePathFor(user) {
+  if (isCommunityJudge(user)) return JUDGE_HOME_PATH;
   return isAdminRole(user?.role) ? "/admin" : "/dashboard";
 }

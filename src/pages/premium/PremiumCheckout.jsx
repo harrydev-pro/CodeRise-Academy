@@ -172,7 +172,7 @@ function CheckoutPayment({ plan, cycle }) {
               )}
               <p className="cmpr-info-note">
                 <Info size={17} aria-hidden="true" />
-                <span>You will be charged in US dollars. Your bank may add a currency conversion fee. Card details are handled by our payment partner and never stored by CodeRise.</span>
+                <span>You will be charged in naira (₦) by card. Card details are handled by our payment partner and never stored by CodeRise.</span>
               </p>
             </section>
           </div>
@@ -229,7 +229,7 @@ function CheckoutPayment({ plan, cycle }) {
 
 function CheckoutConfirmation({ plan, cycle, reference }) {
   const { result, error, gaveUp, recheck } = useCheckoutStatus(reference);
-  const planName = plan === "plus" ? "Premium Plus" : "Premium";
+  const planName = "Premium";
   const retryTo = `/premium/checkout?plan=${plan}&cycle=${cycle}`;
   const status = result?.status;
 
@@ -258,7 +258,7 @@ function CheckoutConfirmation({ plan, cycle, reference }) {
     );
   } else if (status === "active") {
     const subscription = result.subscription ?? {};
-    const name = subscription.plan === "plus" ? "Premium Plus" : subscription.plan === "premium" ? "Premium" : planName;
+    const name = subscription.plan === "premium" || subscription.plan === "plus" ? "Premium" : planName;
     body = (
       <section className="community-card cmpr-result is-success">
         <span className="community-icon tone-green cmpr-result-icon" aria-hidden="true"><CheckCircle2 size={28} /></span>

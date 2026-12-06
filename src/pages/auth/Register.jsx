@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeOff, UserPlus } from "lucide-react";
 
 import Button from "../../components/common/Button";
@@ -10,6 +10,9 @@ import { validateEmail, validatePhone } from "../../utils/validators";
 export default function Register() {
   const navigate = useNavigate();
   const { register } = useAuth();
+  // Referral link: /register?ref=CODE. Sent with the signup; the server ignores unknown codes.
+  const [searchParams] = useSearchParams();
+  const referralCode = (searchParams.get("ref") || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -89,6 +92,7 @@ export default function Register() {
         email: form.email.trim().toLowerCase(),
         phone: form.phone.trim(),
         password: form.password,
+        referralCode: referralCode || undefined,
       });
 
       if (result?.success === false) {
@@ -122,6 +126,12 @@ export default function Register() {
           Join CodeRise Academy and start building your technology skills.
         </p>
       </div>
+
+      {referralCode && (
+        <div className="alert alert-info" role="status">
+          You were invited by a friend (code <strong>{referralCode}</strong>). Create your account and verify your email to accept the invite.
+        </div>
+      )}
 
       {message && <div className="alert alert-error">{message}</div>}
 

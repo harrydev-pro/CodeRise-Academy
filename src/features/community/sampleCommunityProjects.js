@@ -23,7 +23,7 @@ export const PROJECT_CATEGORIES = [
   "AI & Machine Learning",
 ];
 
-export const PREMIUM_FROM_PRICE = "$9.99/mo";
+export const PREMIUM_FROM_PRICE = "₦7,500/mo";
 
 export const SAMPLE_COMMUNITY_PROJECTS = [
   { slug: "restaurant-landing-page", title: "Restaurant Landing Page", category: "Frontend Development", description: "A responsive one-page site with menu, opening hours and a reservation form.", level: "Beginner", duration: "5 days", access: "free", started: 412, addedAt: "2026-06-02" },

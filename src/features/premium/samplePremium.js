@@ -1,9 +1,9 @@
 // Sample CodeRise Premium data, used only by the local dev server while the Premium API is not
 // available (see premiumService.js). It mirrors the S26–S28 designs and documents the shapes
-// the backend is expected to return. All money is in USD.
+// the backend is expected to return. All money is in naira (₦).
 //
 // Plan fields:
-//   id ("free" | "premium" | "plus"), name, tagline, badge (optional), monthlyUsd, yearlyUsd,
+//   id ("free" | "premium"), name, tagline, badge (optional), monthlyUsd, yearlyUsd,
 //   features: [string], benefits: [string] (what unlocks straight after paying; paid plans only).
 //
 // Subscription fields (GET /account/subscription -> { subscription, invoices, cancellationImpact }):
@@ -20,8 +20,8 @@ import { PREMIUM_FROM_PRICE } from "../community/sampleCommunityProjects";
 const DAY = 24 * 60 * 60 * 1000;
 const daysAgo = (days) => new Date(Date.now() - days * DAY).toISOString();
 
-// Keep in step with PREMIUM_FROM_PRICE ("$9.99/mo") used across the Community screens.
-export const PREMIUM_MONTHLY_USD = 9.99;
+// Keep in step with PREMIUM_FROM_PRICE ("₦7,500/mo") used across the Community screens.
+export const PREMIUM_MONTHLY_USD = 7500;
 export { PREMIUM_FROM_PRICE };
 
 export const SAMPLE_PLANS = [
@@ -46,7 +46,7 @@ export const SAMPLE_PLANS = [
     badge: "Most popular",
     tagline: "For students who want more practical learning opportunities.",
     monthlyUsd: PREMIUM_MONTHLY_USD,
-    yearlyUsd: 99,
+    yearlyUsd: 75000,
     features: [
       "Unlimited Premium project access",
       "Premium collaboration projects",
@@ -57,25 +57,6 @@ export const SAMPLE_PLANS = [
       "Premium community badge",
     ],
     benefits: ["38 Premium projects", "Premium team projects", "Masterclasses and advanced resources", "Premium badge on your profile"],
-  },
-  {
-    id: "plus",
-    name: "Premium Plus",
-    badge: "For serious learners",
-    tagline: "Everything in Premium, plus extra support and recognition.",
-    monthlyUsd: 19.99,
-    yearlyUsd: 199,
-    features: [
-      "Everything in Premium",
-      "Priority project reviews",
-      "Advanced practical challenges",
-      "Expert-led workshops",
-      "Priority access to selected team projects",
-      "Portfolio feedback sessions",
-      "Monthly career development sessions",
-      "Priority mentorship access",
-    ],
-    benefits: ["Everything in Premium", "Priority project reviews", "Expert-led workshops", "Priority mentorship access"],
   },
 ];
 
@@ -103,7 +84,7 @@ export const PLAN_FAQS = [
   { question: "Can I cancel anytime?", answer: "Yes. You keep Premium until the end of the period you paid for, then move back to Free. Your projects and points stay on your profile." },
   { question: "Are competition entry fees included?", answer: "No. Paid competitions have their own entry fee unless the competition page says Premium members enter free." },
   { question: "I won a hackathon. How do I use my free month?", answer: "It is added to your account automatically when results are published. You will see it under Subscription with no payment needed." },
-  { question: "Which payment methods do you accept?", answer: "International debit and credit cards in USD through our secure payment partner. You enter your card on their page, never on CodeRise." },
+  { question: "Which payment methods do you accept?", answer: "Debit and credit cards in naira (₦) through our secure payment partner, Paystack. You enter your card on their page, never on CodeRise." },
 ];
 
 export const SAMPLE_CANCELLATION_IMPACT = {

@@ -19,7 +19,7 @@ import { readPage, useCommunityList, useDebouncedSearch, useUrlFilters } from ".
 import { Pager } from "../../../../features/community/listControls";
 import Modal from "../../../../components/common/Modal";
 
-const PLAN_TONE = { free: "neutral", premium: "purple", premium_plus: "purple" };
+const PLAN_TONE = { free: "neutral", premium: "purple" };
 const SUSPEND_REASONS = ["Spam or self-promotion", "Harassment or abuse", "Not their own work (plagiarism)", "Fake or copied submission", "Sharing solutions before a deadline", "Other"];
 const DURATIONS = [
   { value: "1", label: "1 day" },

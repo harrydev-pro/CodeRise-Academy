@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock3, Crown, DollarSign, Download, Gift, Search, XCircle } from "lucide-react";
+import { Clock3, Crown, Banknote, Download, Gift, Search, XCircle } from "lucide-react";
 
 import Loader from "../../../../components/common/Loader";
 import ErrorMessage from "../../../../components/feedback/ErrorMessage";
@@ -62,7 +62,7 @@ export default function AdminCommunitySubscriptions() {
   const sample = Boolean(data?.isSample);
 
   function exportPayments() {
-    const rows = [["Date", "Member", "Description", "Amount (USD)", "Status"], ...(pays.data?.payments ?? []).map((p) => [p.date.slice(0, 10), p.member, p.description, p.amount, PAY_STATUS[p.status]?.label ?? p.status])];
+    const rows = [["Date", "Member", "Description", "Amount (NGN)", "Status"], ...(pays.data?.payments ?? []).map((p) => [p.date.slice(0, 10), p.member, p.description, p.amount, PAY_STATUS[p.status]?.label ?? p.status])];
     downloadCsv(`community-payments-page-${pays.data?.pagination.page ?? 1}.csv`, rows);
     setToast({ type: "success", message: "Payments on this page exported as CSV." });
   }
@@ -76,7 +76,7 @@ export default function AdminCommunitySubscriptions() {
         <div className="min-w-0">
           <span className="eyebrow">PREMIUM MEMBERSHIP</span>
           <h1>Subscriptions</h1>
-          <p>Every Premium and Premium Plus subscription, its billing state and payment history. Access is checked by the backend on every request.</p>
+          <p>Every Premium subscription, its billing state and payment history. Access is checked by the backend on every request.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setGrantOpen(true)}><Gift size={17} aria-hidden="true" /> Grant complimentary Premium</button>
       </header>
@@ -90,7 +90,7 @@ export default function AdminCommunitySubscriptions() {
           <div className="community-admin-stats cam-stats-4 cr-stagger">
             <StatCard label="Active subscriptions" value={numberFormat.format(data.stats.active)} icon={Crown} tone="purple" hint={`+${data.stats.activeThisMonth} this month`} hintTone="good" />
             <StatCard label="Expired" value={numberFormat.format(data.stats.expired)} icon={Clock3} tone="slate" hint={`${data.stats.expiringSoon} expire in the next 7 days`} />
-            <StatCard label="Monthly recurring revenue" value={usd.format(data.stats.mrrUsd)} icon={DollarSign} tone="green" hint={`${data.stats.mrrChangeUsd >= 0 ? "+" : "−"}${usd.format(Math.abs(data.stats.mrrChangeUsd))} vs last month`} hintTone={data.stats.mrrChangeUsd >= 0 ? "good" : "warn"} />
+            <StatCard label="Monthly recurring revenue" value={usd.format(data.stats.mrrUsd)} icon={Banknote} tone="green" hint={`${data.stats.mrrChangeUsd >= 0 ? "+" : "−"}${usd.format(Math.abs(data.stats.mrrChangeUsd))} vs last month`} hintTone={data.stats.mrrChangeUsd >= 0 ? "good" : "warn"} />
             <StatCard label="Cancellations (30 days)" value={numberFormat.format(data.stats.cancellations30d)} icon={XCircle} tone="red" hint={`${data.stats.churnRate}% churn`} />
           </div>
 
@@ -115,7 +115,7 @@ export default function AdminCommunitySubscriptions() {
             </label>
             {!onPayments && (
               <>
-                <FilterSelect hideLabel label="Plan" value={filters.plan} onChange={(plan) => update({ plan })} options={[{ value: "", label: "All plans" }, { value: "premium", label: "Premium" }, { value: "premium_plus", label: "Premium Plus" }]} />
+                <FilterSelect hideLabel label="Plan" value={filters.plan} onChange={(plan) => update({ plan })} options={[{ value: "", label: "All plans" }, { value: "premium", label: "Premium" }]} />
                 {filters.tab === "subscriptions" && (
                   <FilterSelect hideLabel label="Status" value={filters.status} onChange={(status) => update({ status })} options={[{ value: "", label: "All statuses" }, ...Object.entries(SUB_STATUS).map(([value, item]) => ({ value, label: item.label }))]} />
                 )}

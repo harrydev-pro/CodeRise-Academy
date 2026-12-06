@@ -7,7 +7,8 @@ const dayMonthFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month:
 const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TIME_ZONE });
 const numberFormat = new Intl.NumberFormat("en-GB");
 const scoreFormat = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const usdFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+// Entry fees are in naira (the API keeps its old "entryFeeUsd" field names).
+const usdFormat = new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 export const formatDate = (iso) => (iso ? dateFormat.format(new Date(iso)) : "—");
 export const formatDayMonth = (iso) => (iso ? dayMonthFormat.format(new Date(iso)) : "—");

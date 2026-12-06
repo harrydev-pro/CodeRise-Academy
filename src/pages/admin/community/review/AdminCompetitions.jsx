@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { AlertCircle, BarChart3, CreditCard, DollarSign, Pencil, Plus, Search, Trophy, Users } from "lucide-react";
+import { AlertCircle, BarChart3, CreditCard, Banknote, Pencil, Plus, Search, Trophy, Users } from "lucide-react";
 
 import Loader from "../../../../components/common/Loader";
 import ErrorMessage from "../../../../components/feedback/ErrorMessage";
@@ -51,7 +51,7 @@ export default function AdminCompetitions() {
         <div className="min-w-0">
           <span className="eyebrow">COMMUNITY MANAGEMENT</span>
           <h1>Competitions</h1>
-          <p>Skill-based competitions with prizes. Entry fees are set per competition in USD.</p>
+          <p>Skill-based competitions with prizes. Entry fees are set per competition in naira (₦).</p>
         </div>
         <Link to="/admin/community/competitions/new" className="btn btn-primary"><Plus size={17} aria-hidden="true" /> New competition</Link>
       </header>
@@ -65,7 +65,7 @@ export default function AdminCompetitions() {
           <div className="community-admin-stats car-stats-4 cr-stagger">
             <StatTile label="Open competitions" value={numberFormat.format(stats.open)} icon={Trophy} tone="blue" />
             <StatTile label="Total entrants" value={numberFormat.format(stats.entrants)} icon={Users} tone="green" />
-            <StatTile label="Entry fee revenue" value={usdShort.format(stats.entryFeeRevenueUsd)} icon={DollarSign} tone="purple" />
+            <StatTile label="Entry fee revenue" value={usdShort.format(stats.entryFeeRevenueUsd)} icon={Banknote} tone="purple" />
             <StatTile
               label="Free competitions used"
               value={`${stats.freeUsed} of ${stats.freeLimit}`}
@@ -142,7 +142,7 @@ export default function AdminCompetitions() {
                                   { key: "edit", label: "Edit details", icon: Pencil, to: `${base}/edit` },
                                   ...(hasEntries ? [
                                     { key: "participants", label: "Participants", icon: Users, to: `${base}/participants` },
-                                    ...(row.entryFeeUsd > 0 ? [{ key: "payments", label: "Payments", icon: CreditCard, to: `/admin/community/payments?competition=${encodeURIComponent(row.id)}` }] : []),
+                                    ...(row.entryFeeUsd > 0 ? [{ key: "payments", label: "Payments", icon: CreditCard, to: `/admin/payments?tab=community&competition=${encodeURIComponent(row.id)}` }] : []),
                                     { key: "results", label: "Results", icon: BarChart3, to: `${base}/results` },
                                   ] : []),
                                 ]}

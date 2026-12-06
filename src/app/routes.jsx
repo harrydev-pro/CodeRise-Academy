@@ -37,6 +37,8 @@ import QuizResults from "../pages/free-learning/QuizResults";
 import ProjectDetails from "../pages/free-learning/ProjectDetails";
 import ProjectBrief from "../pages/free-learning/ProjectBrief";
 import ProjectSubmission from "../pages/free-learning/ProjectSubmissions";
+import TrackCertificate from "../pages/free-learning/TrackCertificate";
+import VerifyCertificate from "../pages/free-learning/VerifyCertificate";
 
 import VideoCourseCatalog from "../pages/video-courses/VideoCourseCatalog";
 import VideoCourseDetails from "../pages/video-courses/VideoCourseDetails";
@@ -106,6 +108,7 @@ const AdminCommunityProjectEditor = lazy(() => import("../pages/admin/community/
 const AdminCommunityAnalytics = lazy(() => import("../pages/admin/community/manage/AdminCommunityAnalytics"));
 const AdminCommunityAnnouncements = lazy(() => import("../pages/admin/community/manage/AdminCommunityAnnouncements"));
 const AdminCommunityMembers = lazy(() => import("../pages/admin/community/manage/AdminCommunityMembers"));
+const AdminCommunityJudges = lazy(() => import("../pages/admin/community/manage/AdminCommunityJudges"));
 const AdminCommunityPremiumPlans = lazy(() => import("../pages/admin/community/manage/AdminCommunityPremiumPlans"));
 const AdminCommunitySubscriptions = lazy(() => import("../pages/admin/community/manage/AdminCommunitySubscriptions"));
 const AdminCommunityBadges = lazy(() => import("../pages/admin/community/manage/AdminCommunityBadges"));
@@ -123,7 +126,8 @@ const AdminCompetitions = lazy(() => import("../pages/admin/community/review/Adm
 const AdminCompetitionEditor = lazy(() => import("../pages/admin/community/review/AdminCompetitionEditor"));
 const AdminCompetitionParticipants = lazy(() => import("../pages/admin/community/review/AdminCompetitionParticipants"));
 const AdminCompetitionResults = lazy(() => import("../pages/admin/community/review/AdminCompetitionResults"));
-const AdminCompetitionPayments = lazy(() => import("../pages/admin/community/review/AdminCompetitionPayments"));
+// /admin/community/payments is now the Community tab of /admin/payments.
+const CommunityPaymentsRedirect = lazy(() => import("../pages/admin/CommunityPaymentsRedirect"));
 const AdminSubmissions = lazy(() => import("../pages/admin/community/review/AdminSubmissions"));
 const AdminSubmissionReview = lazy(() => import("../pages/admin/community/review/AdminSubmissionReview"));
 
@@ -148,6 +152,7 @@ export default function AppRoutes() {
         <Route path="/application-confirmation/:applicationId" element={<ApplicationConfirmation />} />
         <Route path="/video-courses" element={<VideoCourseCatalog />} />
         <Route path="/video-courses/:courseId" element={<VideoCourseDetails />} />
+        <Route path="/verify-certificate/:number" element={<VerifyCertificate />} />
       </Route>
 
       <Route element={<AuthLayout />}>
@@ -175,6 +180,7 @@ export default function AppRoutes() {
         <Route path="/free-learning/:trackId/projects" element={<ProjectDetails />} />
         <Route path="/free-learning/:trackId/projects/:projectId" element={<ProjectBrief />} />
         <Route path="/free-learning/:trackId/projects/:projectId/submit" element={<ProjectSubmission />} />
+        <Route path="/free-learning/:trackId/certificate" element={<TrackCertificate />} />
         <Route path="/video-courses/:courseId/lessons/:lessonId" element={<VideoLessonPlayer />} />
 
         {/* Community: Home is built; the other screens show a placeholder until they are. */}
@@ -265,11 +271,12 @@ export default function AppRoutes() {
         <Route path="community/competitions/:competitionId/participants" element={<AdminCompetitionParticipants />} />
         <Route path="community/competitions/:competitionId/results" element={<AdminCompetitionResults />} />
         <Route path="community/competitions/*" element={adminCommunityPending("Competitions")} />
-        <Route path="community/payments" element={<AdminCompetitionPayments />} />
+        <Route path="community/payments" element={<CommunityPaymentsRedirect />} />
         <Route path="community/submissions" element={<AdminSubmissions />} />
         <Route path="community/submissions/:submissionId" element={<AdminSubmissionReview />} />
         <Route path="community/announcements" element={<AdminCommunityAnnouncements />} />
         <Route path="community/members" element={<AdminCommunityMembers />} />
+        <Route path="community/judges" element={<AdminCommunityJudges />} />
         <Route path="community/premium" element={<AdminCommunityPremiumPlans />} />
         <Route path="community/subscriptions" element={<AdminCommunitySubscriptions />} />
         <Route path="community/badges" element={<AdminCommunityBadges />} />

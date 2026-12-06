@@ -478,6 +478,9 @@ function JudgesCard({ judges, pool, onChange, error }) {
         </div>
         {error && <p id="judges-error" className="field-error">{error}</p>}
         <p id="judges-hint" className="cae-hint">Judges score submissions independently. Only admins can publish official results.</p>
+        <p className="cae-hint">
+          Judge not in the list? <Link to="/admin/community/judges" target="_blank" rel="noopener noreferrer">Add a new judge</Link> (opens in a new tab), then reload this page. Save your changes first.
+        </p>
       </div>
     </EditorCard>
   );

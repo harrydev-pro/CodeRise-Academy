@@ -5,6 +5,7 @@ import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { useApiResource } from "../../hooks/useApiResource";
+import CertificateProgressCard from "../../features/free-learning/CertificateProgressCard";
 
 function TopicList({ trackId, topics, completed }) {
   return (
@@ -66,6 +67,9 @@ export default function TrackDetails() {
           <Link to={`/free-learning/${track.id}/projects`} className="btn btn-outline"><FolderKanban size={17} aria-hidden="true" /> Practical projects</Link>
         </div>
       </section>
+
+      {/* Progress toward the course certificate, and "Get your certificate" when eligible. */}
+      <CertificateProgressCard trackId={track.id} />
 
       {allTopics.length === 0 ? (
         <EmptyState title="No topics published yet" description="Topics will appear here when they are added to this track." />

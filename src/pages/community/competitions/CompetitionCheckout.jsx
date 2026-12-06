@@ -292,7 +292,7 @@ function OrderSummary({ competition }) {
       <dl className="cmc-facts">
         <div><dt>Entry fee</dt><dd>{formatUsd(competition.entryFeeUsd)}</dd></div>
         <div><dt>Processing fee</dt><dd>{formatUsd(fee)}</dd></div>
-        <div className="cmc-total"><dt>Total</dt><dd>{formatUsd(competition.entryFeeUsd + fee)} USD</dd></div>
+        <div className="cmc-total"><dt>Total</dt><dd>{formatUsd(competition.entryFeeUsd + fee)}</dd></div>
       </dl>
     </>
   );
