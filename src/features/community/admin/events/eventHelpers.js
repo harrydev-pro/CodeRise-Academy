@@ -8,7 +8,7 @@ export const HOUR = 60 * 60 * 1000;
 export const DAY = 24 * HOUR;
 
 // Team sizes the platform allows (Community settings). The backend enforces the same range.
-export const TEAM_SIZE_RANGE = { min: 2, max: 3 };
+export const TEAM_SIZE_RANGE = { min: 2, max: 6 };
 export const LEVELS = ["Beginner", "Intermediate", "Advanced"];
 export const COLLAB_FORMATS = [
   { value: "github", label: "GitHub link" },
