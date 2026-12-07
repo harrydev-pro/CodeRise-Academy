@@ -32,9 +32,10 @@ import {
   useLocalDraft,
 } from "../../../../features/community/admin/events/eventHelpers";
 import { useCommunityList } from "../../../../features/community/listHooks";
+import { PROJECT_DURATIONS } from "../../../../features/community/admin/adminProjectsService";
 
 // A06 Create / edit collaboration project.
-const FIELD_ORDER = ["title", "category", "level", "description", "minMembers", "maxMembers", "roles", "submissionRequirements", "formats", "formUntil", "deadline", "pointsPerMember"];
+const FIELD_ORDER = ["title", "category", "level", "description", "minMembers", "maxMembers", "roles", "submissionRequirements", "formats", "duration", "formUntil", "deadline", "pointsPerMember"];
 const LIST_PATH = "/admin/community/collaborations";
 
 export default function AdminCollaborationEditor() {
@@ -272,10 +273,19 @@ function CollaborationForm({ initial, categories, range, sample }) {
 
         <aside className="community-editor-side">
           <EditorCard title="Schedule">
-            <Field id="field-formUntil" label="Teams can form until" error={errors.formUntil}>
+            <Field id="field-duration" label="Estimated duration" error={errors.duration} hint="Each team's countdown starts when the team is created, like an individual project. Teams that miss it are locked out for 14 days.">
+              {(props) => (
+                <select {...props} className="ui-input" value={item.duration || ""} onChange={(event) => set("duration")(event.target.value)}>
+                  <option value="">Choose a duration</option>
+                  {item.duration && !PROJECT_DURATIONS.includes(item.duration) && <option value={item.duration}>{item.duration}</option>}
+                  {PROJECT_DURATIONS.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              )}
+            </Field>
+            <Field id="field-formUntil" label="Teams can form until (optional)" error={errors.formUntil} hint="Leave empty to keep the project open for new teams.">
               {(props) => <input {...props} type="date" className="ui-input" value={item.formUntil} onChange={(event) => set("formUntil")(event.target.value)} />}
             </Field>
-            <Field id="field-deadline" label="Submission deadline" error={errors.deadline} hint="Ends at 23:59 West Africa Time.">
+            <Field id="field-deadline" label="Final deadline (optional)" error={errors.deadline} hint="No team can submit after this day (23:59 West Africa Time). Leave empty for no final date.">
               {(props) => <input {...props} type="date" className="ui-input" min={item.formUntil || undefined} value={item.deadline} onChange={(event) => set("deadline")(event.target.value)} />}
             </Field>
             <Field id="field-pointsPerMember" label="Points per member on approval" error={errors.pointsPerMember}>

@@ -188,7 +188,7 @@ function CollaborationCard({ items }) {
                   <h3>{item.title}</h3>
                   {mine ? (
                     <>
-                      <p>Your team · {item.teamName} · {item.members} of {item.maxMembers} members · Due {item.due}</p>
+                      <p>Your team · {item.teamName} · {item.members} of {item.maxMembers} members{item.due ? ` · Due ${item.due}` : ""}</p>
                       {typeof item.progress === "number" && (
                         <div className="community-progress" role="progressbar" aria-label={`${item.title} progress`} aria-valuenow={item.progress} aria-valuemin={0} aria-valuemax={100}>
                           <span style={{ width: `${item.progress}%` }} />

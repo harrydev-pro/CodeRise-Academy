@@ -99,10 +99,12 @@ export default function TeamWorkspaceLayout() {
               <span>{memberNames}</span>
             </div>
           </div>
-          <div className="cmt-deadline">
-            <p>Submission due {formatDeadline(team.deadline)}</p>
-            <DeadlineCountdown target={team.deadline} />
-          </div>
+          {team.deadline && (
+            <div className="cmt-deadline">
+              <p>Submission due {formatDeadline(team.deadline)}</p>
+              <DeadlineCountdown target={team.deadline} />
+            </div>
+          )}
         </div>
 
         {team.deadlineMissedAt && (

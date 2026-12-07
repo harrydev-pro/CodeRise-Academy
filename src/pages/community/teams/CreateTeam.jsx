@@ -366,7 +366,8 @@ function CreateTeamForm({ item, sample, backPath }) {
             <div><dt>Your role</dt><dd>{roleName(values.roleId) || "—"}</dd></div>
             <div><dt>Invited</dt><dd>{values.invites.length} {values.invites.length === 1 ? "member" : "members"}</dd></div>
             <div><dt>Open slots</dt><dd>{openSlots} {openSlots === 1 ? "slot" : "slots"}</dd></div>
-            <div><dt>Deadline</dt><dd>{fullDate.format(new Date(item.deadline))}</dd></div>
+            {item.duration && <div><dt>Time to finish</dt><dd>{item.duration} from today</dd></div>}
+            {item.deadline && <div><dt>Final deadline</dt><dd>{fullDate.format(new Date(item.deadline))}</dd></div>}
           </dl>
           <div className="cmt-stack-buttons">
             <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? "Creating team…" : "Create team"}</button>
