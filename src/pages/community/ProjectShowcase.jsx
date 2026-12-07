@@ -20,6 +20,7 @@ import AvatarFace from "../../features/community/AvatarFace";
 import { FilterChip, Pager } from "../../features/community/listControls";
 import { readPage, useCommunityList, useUrlFilters } from "../../features/community/listHooks";
 import { useAuth } from "../../hooks/useAuth";
+import { safeHref } from "../../utils/safeHref.js";
 
 const SORTS = [
   { value: "appreciated", label: "Most appreciated" },
@@ -359,7 +360,7 @@ function ShowcaseCard({ project, selected, isOwn, onOpen }) {
               {project.links.map((item, index) => (
                 <span key={item.label}>
                   {index > 0 && " · "}
-                  <a href={item.url} target="_blank" rel="noopener noreferrer">{item.label}<span className="sr-only"> (opens in a new tab)</span></a>
+                  <a href={safeHref(item.url)} target="_blank" rel="noopener noreferrer">{item.label}<span className="sr-only"> (opens in a new tab)</span></a>
                 </span>
               ))}
             </span>
@@ -431,9 +432,9 @@ function OpenedProject({ project, isOwn, following, onFollow, onLike, onApprecia
 
       {project.links.length > 0 && (
         <p className="community-opened-links">
-          {live && <a href={live.url} target="_blank" rel="noopener noreferrer">Live preview<span className="sr-only"> (opens in a new tab)</span></a>}
-          {code && <a href={code.url} target="_blank" rel="noopener noreferrer">GitHub repository<span className="sr-only"> (opens in a new tab)</span></a>}
-          {others.map((item) => <a key={item.label} href={item.url} target="_blank" rel="noopener noreferrer">{item.label}<span className="sr-only"> (opens in a new tab)</span></a>)}
+          {live && <a href={safeHref(live.url)} target="_blank" rel="noopener noreferrer">Live preview<span className="sr-only"> (opens in a new tab)</span></a>}
+          {code && <a href={safeHref(code.url)} target="_blank" rel="noopener noreferrer">GitHub repository<span className="sr-only"> (opens in a new tab)</span></a>}
+          {others.map((item) => <a key={item.label} href={safeHref(item.url)} target="_blank" rel="noopener noreferrer">{item.label}<span className="sr-only"> (opens in a new tab)</span></a>)}
         </p>
       )}
 

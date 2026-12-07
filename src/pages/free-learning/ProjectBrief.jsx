@@ -6,6 +6,7 @@ import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { useApiResource } from "../../hooks/useApiResource";
 import { formatDate } from "../../utils/formatDate";
+import { safeHref } from "../../utils/safeHref.js";
 
 function BriefList({ icon: Icon, title, items, ordered = false }) {
   if (!items?.length) return null;
@@ -69,7 +70,7 @@ export default function ProjectBrief() {
               <h2><BookOpen size={20} aria-hidden="true" /> Reference materials</h2>
               <ul>
                 {references.map((reference, index) => (typeof reference === "string" ? <li key={index}>{reference}</li> : (
-                  <li key={index}><a href={reference.url} target="_blank" rel="noopener noreferrer" className="text-link">{reference.title}</a></li>
+                  <li key={index}><a href={safeHref(reference.url)} target="_blank" rel="noopener noreferrer" className="text-link">{reference.title}</a></li>
                 )))}
               </ul>
             </section>

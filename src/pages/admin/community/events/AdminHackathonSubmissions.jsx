@@ -24,6 +24,7 @@ import {
 } from "../../../../features/community/admin/events/eventHelpers";
 import { Pager } from "../../../../features/community/listControls";
 import { readPage, useCommunityList, useDebouncedSearch, useUrlFilters } from "../../../../features/community/listHooks";
+import { safeHref } from "../../../../utils/safeHref.js";
 
 // A11 Hackathon submissions: assign judges, review scores and publish the official winners.
 const PLACES = ["1st", "2nd", "3rd"];
@@ -193,7 +194,7 @@ export default function AdminHackathonSubmissions() {
                         <tr key={row.id} className={row.rank && row.rank <= 3 ? `cae-place-${row.rank}` : undefined}>
                           <td>{row.rank ? (row.rank <= 3 ? <span className={`cae-rank cae-rank-${row.rank}`}>{PLACES[row.rank - 1]}</span> : row.rank) : <><span aria-hidden="true">—</span><span className="sr-only">Not ranked</span></>}</td>
                           <th scope="row" className="cae-person"><strong>{row.team}</strong><span className="cae-sub">{membersLabel(row)}</span></th>
-                          <td><a href={row.projectUrl} target="_blank" rel="noopener noreferrer" className="community-admin-link">{row.project}<span className="sr-only"> (opens in a new tab)</span></a></td>
+                          <td><a href={safeHref(row.projectUrl)} target="_blank" rel="noopener noreferrer" className="community-admin-link">{row.project}<span className="sr-only"> (opens in a new tab)</span></a></td>
                           <td>{submittedLabel(row.submittedAt)}</td>
                           {row.late ? (
                             <td colSpan={3} className="cae-muted">Submitted {Math.max(1, Math.round((new Date(row.submittedAt) - new Date(hackathon.endsAt)) / 60000))} minutes after the deadline</td>

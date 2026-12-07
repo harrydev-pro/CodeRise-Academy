@@ -7,7 +7,7 @@ import "../../../styles/community-referrals.css";
 const numberFormat = new Intl.NumberFormat();
 
 // "Refer a friend" card: the member's link, copy + WhatsApp share, successful referrals and
-// points earned. Friends count once they verify their email. Hidden if the API fails.
+// points earned. Friends count once they verify their email and start learning. Hidden if the API fails.
 export default function ReferFriendCard() {
   const [state, setState] = useState({ status: "loading", data: null });
   const [copied, setCopied] = useState(false);
@@ -46,7 +46,7 @@ export default function ReferFriendCard() {
         <h2 id="refer-title"><Gift size={18} aria-hidden="true" className="community-referral-icon" /> Refer a friend</h2>
       </div>
       <p className="community-referral-lead">
-        Invite friends to CodeRise. You earn <strong>{numberFormat.format(data?.pointsPerReferral ?? 500)} points</strong> when they sign up with your link and verify their email.
+        Invite friends to CodeRise. You earn <strong>{numberFormat.format(data?.pointsPerReferral ?? 500)} points</strong> when they sign up with your link, verify their email and start learning (finish a topic or submit a project). Up to 3 rewards a day.
       </p>
       {state.status === "loading" ? (
         <p className="muted-text" role="status">Loading your link…</p>
@@ -77,7 +77,7 @@ export default function ReferFriendCard() {
           </dl>
           {data.pending > 0 && (
             <p className="muted-text community-referral-pending">
-              {data.pending} {data.pending === 1 ? "friend has" : "friends have"} signed up but not verified their email yet.
+              {data.pending} {data.pending === 1 ? "friend has" : "friends have"} signed up but not verified their email or started learning yet.
             </p>
           )}
         </>

@@ -89,11 +89,21 @@ export default function LessonDetails() {
           <div className="lesson-completion-card">
             <div>
               <h3>{completed ? "Topic completed" : "Finished reading?"}</h3>
-              <p>{completed ? "Great work. Test yourself with the quiz or continue to the next topic." : "Mark this topic as complete when you understand the notes."}</p>
+              <p>{completed
+                ? "Great work. Continue to the next topic."
+                : lesson.quiz
+                  ? "Pass the quiz to complete this topic. Your progress is saved when you pass."
+                  : "Mark this topic as complete when you understand the notes."}</p>
             </div>
-            <Button onClick={handleComplete} disabled={completed || saving} loading={saving}>
-              {completed ? "Completed" : "Mark as complete"}
-            </Button>
+            {lesson.quiz && !completed ? (
+              <Link to={`/free-learning/${trackId}/quizzes/${lesson.quiz.id}`} className="btn btn-primary">
+                <ClipboardCheck size={18} aria-hidden="true" /> Take the quiz
+              </Link>
+            ) : (
+              <Button onClick={handleComplete} disabled={completed || saving} loading={saving}>
+                {completed ? "Completed" : "Mark as complete"}
+              </Button>
+            )}
           </div>
 
           <div className="lesson-actions">

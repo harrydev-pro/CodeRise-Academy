@@ -8,6 +8,7 @@ import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { PageHeader, StatusBadge, Tabs } from "../../components/ui";
 import { useApiResource } from "../../hooks/useApiResource";
 import { formatDate } from "../../utils/formatDate";
+import { safeHref } from "../../utils/safeHref.js";
 
 const IN_REVIEW = ["Submitted", "Under Review"];
 const APPROVED = ["Approved", "Reviewed"];
@@ -76,9 +77,9 @@ export default function MySubmissions() {
                 <p className="application-feedback">{submission.feedback ? <><strong>Feedback:</strong> {submission.feedback}</> : "Feedback has not been added yet."}</p>
                 <div className="ui-actions submission-links">
                   {[["Live", submission.liveUrl], ["GitHub", submission.githubUrl], ["Figma", submission.figmaUrl]].filter(([, url]) => url).map(([label, url]) => (
-                    <a key={label} href={url} target="_blank" rel="noopener noreferrer" className="text-link"><ExternalLink size={14} aria-hidden="true" /> {label}</a>
+                    <a key={label} href={safeHref(url)} target="_blank" rel="noopener noreferrer" className="text-link"><ExternalLink size={14} aria-hidden="true" /> {label}</a>
                   ))}
-                  {submission.attachment && <a href={submission.attachment.url} target="_blank" rel="noopener noreferrer" className="text-link"><Paperclip size={14} aria-hidden="true" /> {submission.attachment.name}</a>}
+                  {submission.attachment && <a href={safeHref(submission.attachment.url)} target="_blank" rel="noopener noreferrer" className="text-link"><Paperclip size={14} aria-hidden="true" /> {submission.attachment.name}</a>}
                   {submission.status === "Needs Corrections" && submission.trackId && (
                     <Link className="btn btn-primary btn-sm" to={`/free-learning/${submission.trackId}/projects/${submission.projectId}/submit`}>Submit corrections</Link>
                   )}

@@ -9,8 +9,12 @@ const RETRY_DELAYS_MS = [2000, 5000];
 let csrfToken = null;
 let csrfTokenRequest = null;
 
+// Every request goes to this site's /api, so session cookies and the CSRF token are never sent
+// to another host, even if a full URL slips into an endpoint by mistake.
 function makeUrl(endpoint) {
-  if (/^https?:\/\//i.test(endpoint)) return endpoint;
+  if (typeof endpoint !== 'string' || /^[a-z][a-z\d+.-]*:|^\/\//i.test(endpoint)) {
+    throw new Error('API requests must use a path on this site, for example /auth/me.');
+  }
   return `${API_BASE_URL}${endpoint.startsWith('/') ? endpoint : `/${endpoint}`}`;
 }
 

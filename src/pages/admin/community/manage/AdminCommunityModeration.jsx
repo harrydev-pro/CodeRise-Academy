@@ -9,6 +9,7 @@ import { ConfirmDialog, FilterSelect, MemberAvatar, SampleNotice, StatusTabs } f
 import { dayMonth, fullDate, monthYear, useToastState } from "../../../../features/community/admin/manage/manageUtils";
 import { Pager } from "../../../../features/community/listControls";
 import { readPage, useCommunityList, useUrlFilters } from "../../../../features/community/listHooks";
+import { safeHref } from "../../../../utils/safeHref.js";
 
 const STATUSES = ["open", "in_review", "resolved"];
 const TARGET_LINKS = {
@@ -187,7 +188,7 @@ function ReportDetail({ report, sample, onDone, onError }) {
         <span className="cam-muted-small">Report #{report.number} · {fullDate.format(new Date(report.createdAt))}</span>
       </div>
       <h2 id="report-title">{report.target}</h2>
-      {link && <a className="community-admin-link cam-small-link" href={link} target="_blank" rel="noopener noreferrer">Open the reported content<span className="sr-only"> (opens in a new tab)</span></a>}
+      {link && <a className="community-admin-link cam-small-link" href={safeHref(link)} target="_blank" rel="noopener noreferrer">Open the reported content<span className="sr-only"> (opens in a new tab)</span></a>}
 
       <div className="cam-report-content">
         <div className="cam-report-author">

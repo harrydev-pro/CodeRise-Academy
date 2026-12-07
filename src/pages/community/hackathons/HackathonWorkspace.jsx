@@ -16,6 +16,7 @@ import Loader from "../../../components/common/Loader";
 import Toast from "../../../components/feedback/Toast";
 import { useCommunityList } from "../../../features/community/listHooks";
 import { getHackathonWorkspace, setChecklistItem } from "../../../features/community/hackathons/hackathonService";
+import { safeHref } from "../../../utils/safeHref.js";
 import {
   avatarTone,
   clockText,
@@ -174,7 +175,7 @@ export default function HackathonWorkspace() {
                 const Icon = RESOURCE_ICONS[item.kind] ?? FileText;
                 return (
                   <li key={item.id}>
-                    <a href={item.url} target="_blank" rel="noopener noreferrer">
+                    <a href={safeHref(item.url)} target="_blank" rel="noopener noreferrer">
                       <Icon size={18} aria-hidden="true" />
                       {item.label}<span className="sr-only"> (opens in a new tab)</span>
                     </a>

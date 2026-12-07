@@ -20,6 +20,7 @@ import {
 } from "../../../../features/community/admin/review/reviewService";
 import { Avatar, SampleNotice } from "../../../../features/community/admin/review/reviewControls";
 import { useCommunityList } from "../../../../features/community/listHooks";
+import { safeHref } from "../../../../utils/safeHref.js";
 
 const DECIDED = ["approved", "needs_corrections", "rejected"];
 const WORK_ICONS = { live: Link2, github: Code2, file: FileText };
@@ -190,7 +191,7 @@ function ReviewForm({ data, reload }) {
                 const isFile = item.kind === "file";
                 return (
                   <li key={item.url}>
-                    <a href={item.url} target={isFile ? undefined : "_blank"} rel="noopener noreferrer" download={isFile ? item.label : undefined} className="car-work-item">
+                    <a href={safeHref(item.url)} target={isFile ? undefined : "_blank"} rel="noopener noreferrer" download={isFile ? item.label : undefined} className="car-work-item">
                       <span className="community-icon tone-blue"><Icon size={18} aria-hidden="true" /></span>
                       <span className="min-w-0"><strong>{item.label}</strong><small>{item.detail}</small></span>
                       {isFile ? <Download size={17} aria-hidden="true" /> : <ExternalLink size={17} aria-hidden="true" />}

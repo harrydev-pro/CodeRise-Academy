@@ -16,6 +16,7 @@ import {
 } from "../../../features/community/competitions/competitionFormat";
 import { Pager } from "../../../features/community/listControls";
 import { readPage, useCommunityList, useUrlFilters } from "../../../features/community/listHooks";
+import { safeHref } from "../../../utils/safeHref.js";
 
 const PLACE_LABEL = { 1: "1st place", 2: "2nd place", 3: "3rd place" };
 const profilePath = (username) => `/community/u/${encodeURIComponent(username)}`;
@@ -132,7 +133,7 @@ export default function CompetitionResults() {
                   </figure>
                 )}
                 {entry.projectUrl ? (
-                  <a href={entry.projectUrl} className="btn btn-outline btn-full" target="_blank" rel="noreferrer">
+                  <a href={safeHref(entry.projectUrl)} className="btn btn-outline btn-full" target="_blank" rel="noreferrer">
                     View project<span className="sr-only">: {entry.project} (opens in a new tab)</span>
                   </a>
                 ) : (
