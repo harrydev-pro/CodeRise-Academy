@@ -74,7 +74,7 @@ function SubmissionForm({ data, team, sample, notify, refresh }) {
 
   const submitted = submission.status === "submitted";
   const now = useNow(60000);
-  const closed = !submitted && now > new Date(deadline).getTime();
+  const closed = !submitted && Boolean(deadline) && now > new Date(deadline).getTime();
   const editable = team.viewerIsLeader && !submitted && !closed;
   const allConfirmed = confirmations.every((item) => item.confirmedAt);
   const waiting = confirmations.filter((item) => !item.confirmedAt).length;
@@ -124,7 +124,7 @@ function SubmissionForm({ data, team, sample, notify, refresh }) {
       <form className="community-card cmt-form-card" onSubmit={submit} noValidate aria-labelledby="submission-title">
         <div>
           <h2 id="submission-title" className="cmt-card-title">Final team submission</h2>
-          <p className="cmt-card-sub">The team submits one final project. Every member confirms their part, then the leader submits before {formatDeadline(deadline)}.</p>
+          <p className="cmt-card-sub">The team submits one final project. Every member confirms their part, then the leader submits{deadline ? ` before ${formatDeadline(deadline)}` : ""}.</p>
         </div>
 
         {submitted && <ReviewNotice submission={submission} />}

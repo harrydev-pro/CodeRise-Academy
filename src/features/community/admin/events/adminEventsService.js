@@ -90,6 +90,7 @@ export function emptyCollaboration() {
     level: "",
     access: "free",
     description: "",
+    duration: "",
     minMembers: TEAM_SIZE_RANGE.min,
     maxMembers: 3, // a sensible default; admins can raise it up to TEAM_SIZE_RANGE.max (6)
     anyoneCanStart: true,
@@ -244,9 +245,12 @@ export function validateCollaboration(item, { publishing, range = TEAM_SIZE_RANG
   else if (item.roles.some((role) => !role.name.trim() && role.responsibility.trim())) errors.roles = "Every role needs a name.";
   if (!item.submissionRequirements.trim()) errors.submissionRequirements = "Explain what each team must submit.";
   if (item.formats.length === 0) errors.formats = "Accept at least one format.";
-  if (!item.formUntil) errors.formUntil = "Choose the last day teams can form.";
-  else if (item.formUntil < new Date().toISOString().slice(0, 10) && item.status !== "published") errors.formUntil = "This date has passed. Choose a future date.";
-  if (!item.deadline) errors.deadline = "Choose a submission deadline.";
+  // Like individual projects: each team gets its own countdown (the duration) from the day it
+  // forms. The dates are optional limits on top of that.
+  if (!/^\s*\d+\s*(day|week|month)/i.test(item.duration || "")) errors.duration = "Choose an estimated duration.";
+  const today = new Date().toISOString().slice(0, 10);
+  if (item.formUntil && item.formUntil < today && item.status !== "published") errors.formUntil = "This date has passed. Choose a future date.";
+  if (item.deadline && item.deadline < today && item.status !== "published") errors.deadline = "This date has passed. Choose a future date.";
   if (item.pointsPerMember === "") errors.pointsPerMember = "Enter the points each member gets (0 for none).";
   return errors;
 }

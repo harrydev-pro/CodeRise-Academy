@@ -105,7 +105,9 @@ export default function CollaborationDetails() {
           <ul className="cmt-meta" aria-label="Project facts">
             <li><Clock size={15} aria-hidden="true" /> {item.duration}</li>
             <li><UserRound size={15} aria-hidden="true" /> Team size {sizeText}</li>
-            <li><CalendarDays size={15} aria-hidden="true" /> Submit by {fullDate.format(new Date(item.deadline))}</li>
+            {item.deadline
+              ? <li><CalendarDays size={15} aria-hidden="true" /> Final deadline {fullDate.format(new Date(item.deadline))}</li>
+              : <li><CalendarDays size={15} aria-hidden="true" /> Countdown starts when your team forms</li>}
             {item.pointsPerMember > 0 && <li><Star size={15} aria-hidden="true" /> +{numberFormat.format(item.pointsPerMember)} points per member</li>}
           </ul>
         </div>
@@ -267,8 +269,8 @@ export default function CollaborationDetails() {
               <div><dt>Difficulty</dt><dd>{item.level}</dd></div>
               <div><dt>Team size</dt><dd>{sizeText} members</dd></div>
               <div><dt>Available slots</dt><dd>{openSlots} across {openTeams.length} {openTeams.length === 1 ? "team" : "teams"}</dd></div>
-              <div><dt>Duration</dt><dd>{item.duration}</dd></div>
-              <div><dt>Deadline</dt><dd>{fullDate.format(new Date(item.deadline))}</dd></div>
+              <div><dt>Duration</dt><dd>{item.duration}{item.duration ? " from when the team forms" : ""}</dd></div>
+              {item.deadline && <div><dt>Final deadline</dt><dd>{fullDate.format(new Date(item.deadline))}</dd></div>}
               <div><dt>Reviewer</dt><dd>{item.reviewer}</dd></div>
             </dl>
           </section>
