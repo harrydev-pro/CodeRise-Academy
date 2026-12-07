@@ -10,6 +10,7 @@ import {
   PLAN_LABELS,
   SUBSCRIPTIONS_PAGE_SIZE,
 } from "../../../../features/community/admin/manage/adminManageService";
+import CancelSubscriptionDialog from "../../../../features/community/admin/manage/CancelSubscriptionDialog";
 import GrantPremiumDialog from "../../../../features/community/admin/manage/GrantPremiumDialog";
 import { FilterSelect, SampleNotice, StatCard, StatusTabs } from "../../../../features/community/admin/manage/manageControls";
 import { DAY, downloadCsv, fullDate, numberFormat, usd, usdCents, useToastState } from "../../../../features/community/admin/manage/manageUtils";
@@ -58,6 +59,7 @@ export default function AdminCommunitySubscriptions() {
   const [searchText, setSearchText] = useDebouncedSearch(filters.search, (q) => update({ q }));
   const [toast, setToast, closeToast] = useToastState();
   const [grantOpen, setGrantOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(null); // the subscription row being cancelled
   const data = subs.data;
   const sample = Boolean(data?.isSample);
 
@@ -129,7 +131,7 @@ export default function AdminCommunitySubscriptions() {
 
           {list.data && (
             <section className={`ui-card community-admin-table-card${list.refreshing ? " is-refreshing" : ""}`} aria-busy={list.refreshing} aria-label={onPayments ? "Payment history" : "Subscriptions"}>
-              {onPayments ? <PaymentsTable rows={pays.data.payments} /> : <SubscriptionsTable rows={data.subscriptions} />}
+              {onPayments ? <PaymentsTable rows={pays.data.payments} /> : <SubscriptionsTable rows={data.subscriptions} onCancel={setCancelling} />}
               <div className="community-list-footer community-leaderboard-footer">
                 <p>{list.data.pagination.total === 0 ? "Nothing to show" : `Showing ${(list.data.pagination.page - 1) * SUBSCRIPTIONS_PAGE_SIZE + 1}–${Math.min(list.data.pagination.page * SUBSCRIPTIONS_PAGE_SIZE, list.data.pagination.total)} of ${numberFormat.format(list.data.pagination.total)}`}</p>
                 <Pager pagination={list.data.pagination} onPage={(page) => update({ page })} label={onPayments ? "Payment pages" : "Subscription pages"} />
@@ -146,12 +148,20 @@ export default function AdminCommunitySubscriptions() {
         onClose={() => setGrantOpen(false)}
         onGranted={(message) => { setGrantOpen(false); setToast({ type: "success", message }); subs.reload(); }}
       />
+      {cancelling && (
+        <CancelSubscriptionDialog
+          subscription={cancelling}
+          sample={sample}
+          onClose={() => setCancelling(null)}
+          onCancelled={(message) => { setCancelling(null); setToast({ type: "success", message }); subs.reload(); }}
+        />
+      )}
       <Toast message={toast?.message} type={toast?.type} onClose={closeToast} />
     </section>
   );
 }
 
-function SubscriptionsTable({ rows }) {
+function SubscriptionsTable({ rows, onCancel }) {
   if (rows.length === 0) {
     return <div className="community-empty"><h2>No subscriptions found</h2><p className="muted-text">Try a different search or filter.</p></div>;
   }
@@ -167,6 +177,7 @@ function SubscriptionsTable({ rows }) {
             <th scope="col">Next billing / expiry</th>
             <th scope="col" className="is-number">Amount</th>
             <th scope="col">Status</th>
+            <th scope="col"><span className="sr-only">Actions</span></th>
           </tr>
         </thead>
         <tbody>
@@ -182,6 +193,13 @@ function SubscriptionsTable({ rows }) {
                 <td>{ended ? `${sub.status === "expired" ? "Expired" : "Ended"} ${date(sub.endsAt)}` : date(sub.endsAt)}</td>
                 <td className="is-number">{money(sub.amount)}</td>
                 <td><span className={`community-tag tag-${status.tone}`}>{status.label}</span></td>
+                <td className="cam-row-action">
+                  {!ended && (
+                    <button type="button" className="btn btn-outline btn-sm community-btn-danger-outline" onClick={() => onCancel(sub)} aria-label={`Cancel Premium for ${sub.name}`}>
+                      Cancel
+                    </button>
+                  )}
+                </td>
               </tr>
             );
           })}

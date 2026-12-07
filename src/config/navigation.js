@@ -93,6 +93,10 @@ export const studentNavigation = [
     icon: Bell,
   },
   {
+    label: "Subscription",
+    path: "/account/subscription",
+    icon: CreditCard,
+  },  {
     label: "Profile",
     path: "/profile",
     icon: UserRound,

@@ -77,6 +77,7 @@ import {
 //   GET  /admin/community/subscriptions/payments?search=&page=&pageSize=
 //        -> { payments: [{ id, date, member, description, amount, status: "paid" | "failed" | "refunded" }], pagination }
 //   POST /admin/community/subscriptions/complimentary { memberId, plan, months, reason, note } -> { subscription }
+//   POST /admin/community/subscriptions/:id/cancel { when: "period_end" | "now", reason } -> { subscription }
 //        (No payment is taken; the backend grants access and records the admin and reason in the activity log.)
 // A24 Badges
 //   GET  /admin/community/badges -> { badges: [{ id, name, description, icon, colour, trigger, count, bonusPoints,
@@ -407,6 +408,21 @@ export function grantComplimentary({ memberId, plan, months, reason, note }, { s
         startedAt: now(), endsAt: new Date(Date.now() + months * 30 * 86400000).toISOString(), amount: 0, status: "complimentary", note: reason,
       };
       sampleSubscriptions().unshift(subscription);
+      return { subscription };
+    },
+    sample,
+  );
+}
+
+// POST /admin/community/subscriptions/:id/cancel { when: "period_end" | "now", reason } -> { subscription }
+export function cancelAdminSubscription(id, { when, reason }, { sample } = {}) {
+  return mutate(
+    () => send("POST", `/admin/community/subscriptions/${enc(id)}/cancel`, { when, reason }),
+    () => {
+      const subscription = sampleSubscriptions().find((item) => item.id === id);
+      if (!subscription) throw new Error("Subscription not found.");
+      if (when === "now") Object.assign(subscription, { status: "cancelled", endsAt: now(), note: reason });
+      else Object.assign(subscription, { status: "expiring", cancelling: true, note: reason });
       return { subscription };
     },
     sample,
