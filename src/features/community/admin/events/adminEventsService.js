@@ -91,7 +91,7 @@ export function emptyCollaboration() {
     access: "free",
     description: "",
     minMembers: TEAM_SIZE_RANGE.min,
-    maxMembers: TEAM_SIZE_RANGE.max,
+    maxMembers: 3, // a sensible default; admins can raise it up to TEAM_SIZE_RANGE.max (6)
     anyoneCanStart: true,
     leadersApprove: true,
     skills: [],
