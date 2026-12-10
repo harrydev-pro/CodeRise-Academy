@@ -148,3 +148,14 @@ table {
     width: 100%;
   }
 }
+
+@media (max-width: 760px) {
+  .vcc-layout { grid-template-columns: minmax(0, 1fr); }
+  .vcc-summary { position: static; }
+}
+
+@media (max-width: 480px) {
+  .vcc-method-option { align-items: flex-start; padding: 13px; }
+  .vcc-method-badge { font-size: .68rem; }
+  .vcc-course-cover { width: 72px; height: 64px; }
+}
