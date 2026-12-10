@@ -50,18 +50,6 @@ export default function VideoCourseDetails() {
     }
   }
 
-  async function checkout() {
-    setEnrolling(true);
-    setMessage("");
-    try {
-      const result = await api.post(`/payments/paystack/initialize/course/${encodeURIComponent(course.id)}`, {});
-      window.location.assign(result.authorizationUrl);
-    } catch (error) {
-      setMessage(error.message || "We couldn't start secure checkout. Please try again.");
-      setEnrolling(false);
-    }
-  }
-
   let action;
   if (!user) action = <Link to="/login" state={{ from: `/video-courses/${course.id}` }} className="btn btn-primary full-width">Sign in to start</Link>;
   else if (!isStudent) action = <p className="muted-text">Course access is for student accounts.</p>;
@@ -70,7 +58,7 @@ export default function VideoCourseDetails() {
   else if (enrollment?.status === "pending" && course.isFree) action = <p className="alert alert-info">Your access request is awaiting approval. You will be notified.</p>;
   else if (enrollment?.status === "revoked") action = <p className="alert alert-info">Your access to this course was removed. Contact CodeRise Academy for help.</p>;
   else if (course.isFree) action = <Button fullWidth loading={enrolling} onClick={enroll}>Enroll for free</Button>;
-  else action = <Button fullWidth loading={enrolling} onClick={checkout}>{enrolling ? "Opening secure checkout…" : "Pay and enroll"}</Button>;
+  else action = <Link to={`/video-courses/${encodeURIComponent(course.id)}/checkout`} className="btn btn-primary full-width">Continue to checkout <ArrowRight size={17} aria-hidden="true" /></Link>;
 
   return (
     <div className="page-container course-details-page">
