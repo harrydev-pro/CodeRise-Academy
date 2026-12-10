@@ -42,6 +42,7 @@ const VerifyCertificate = lazy(() => import("../pages/free-learning/VerifyCertif
 
 const VideoCourseCatalog = lazy(() => import("../pages/video-courses/VideoCourseCatalog"));
 const VideoCourseDetails = lazy(() => import("../pages/video-courses/VideoCourseDetails"));
+const VideoCourseCheckout = lazy(() => import("../pages/video-courses/VideoCourseCheckout"));
 const VideoLessonPlayer = lazy(() => import("../pages/video-courses/VideoLessonPlayer"));
 const PaymentReturn = lazy(() => import("../pages/payments/PaymentReturn"));
 
@@ -154,6 +155,7 @@ export default function AppRoutes() {
         <Route path="/application-confirmation" element={<ApplicationConfirmation />} />
         <Route path="/application-confirmation/:applicationId" element={<ApplicationConfirmation />} />
         <Route path="/video-courses" element={<VideoCourseCatalog />} />
+        <Route path="/video-courses/:courseId/checkout" element={<VideoCourseCheckout />} />
         <Route path="/video-courses/:courseId" element={<VideoCourseDetails />} />
         <Route path="/verify-certificate/:number" element={<VerifyCertificate />} />
       </Route>
