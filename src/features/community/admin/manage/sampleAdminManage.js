@@ -479,3 +479,30 @@ export function sampleAnalytics({ from, to }) {
     ],
   };
 }
+
+// Post Maker: recent events with published results and their podium.
+let postMakerEvents = null;
+export function samplePostMakerEvents() {
+  if (postMakerEvents) return postMakerEvents;
+  const winner = (submissionId, placement, name, project, showcase = null, members = []) => ({
+    submissionId, placement, placeLabel: { first: "1st place", second: "2nd place", third: "3rd place" }[placement], name, members, project, showcase,
+  });
+  postMakerEvents = [
+    {
+      kind: "hackathon", id: "fintech-for-market-traders", title: "Fintech for Market Traders", bannerUrl: null, publishedAt: ago(3),
+      winners: [
+        winner("9101", "first", "Team Alpha", "Alpha Pay", { id: "alpha-pay", imageUrl: null, status: "published" }, ["Bola Adebayo", "Emeka Okeke"]),
+        winner("9102", "second", "Team Beta", "Beta Wallet", { id: "beta-wallet", imageUrl: null, status: "published" }, ["Ngozi Mensah", "Kofi Bello"]),
+        winner("9103", "third", "Team Gamma", "Market Ledger", null, ["Chioma Owusu"]),
+      ],
+    },
+    {
+      kind: "competition", id: "best-landing-page", title: "Best Landing Page", number: 4, bannerUrl: null, publishedAt: ago(9),
+      winners: [
+        winner("9201", "first", "Seun Asante", "Landing One", { id: "landing-one", imageUrl: null, status: "published" }),
+        winner("9202", "second", "Ada Kamara", "Landing Two", null),
+      ],
+    },
+  ];
+  return postMakerEvents;
+}
