@@ -46,7 +46,7 @@ export default function ReferFriendCard() {
         <h2 id="refer-title"><Gift size={18} aria-hidden="true" className="community-referral-icon" /> Refer a friend</h2>
       </div>
       <p className="community-referral-lead">
-        Invite friends to CodeRise. You earn <strong>{numberFormat.format(data?.pointsPerReferral ?? 500)} points</strong> when they sign up with your link, verify their email and start learning (finish a topic or submit a project). Up to 3 rewards a day.
+        Invite friends to CodeRise. You earn <strong>{numberFormat.format(data?.pointsPerReferral ?? 500)} points</strong> when they sign up with your link, verify their email and then pass a quiz or get a Community project approved. Up to 3 rewards a day and 20 every 30 days. If that project approval is later withdrawn, the points are taken back.
       </p>
       {state.status === "loading" ? (
         <p className="muted-text" role="status">Loading your link…</p>
