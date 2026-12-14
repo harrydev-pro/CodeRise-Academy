@@ -10,6 +10,14 @@
 .pwa-later, .pwa-dismiss { border-color: var(--border-strong) !important; color: var(--text-primary); background: transparent; }
 .pwa-later:hover, .pwa-dismiss:hover { background: var(--surface-subtle); }
 .pwa-dismiss { display: none; padding: 8px !important; }
+.pwa-install-prompt.is-ios { align-items: flex-end; }
+.pwa-steps { margin: 8px 0 0; padding-left: 1.2rem; list-style: decimal; color: var(--text-muted); font-size: .86rem; line-height: 1.55; display: grid; gap: 6px; }
+.pwa-steps strong, .pwa-install-copy p strong { color: var(--text-primary); }
+.pwa-steps svg { display: inline-block; vertical-align: -3px; color: #2563eb; }
+.pwa-note { font-size: .8rem !important; }
+.pwa-copy { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; min-height: 40px; padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--cr-radius); background: transparent; color: var(--text-primary); font-weight: 600; font-size: .85rem; }
+.pwa-copy:hover { background: var(--surface-subtle); }
+@media (max-width: 480px) { .pwa-install-prompt.is-ios .pwa-install-actions { justify-content: flex-end; } }
 .pwa-install-actions button:focus-visible { outline: 2px solid var(--cr-focus); outline-offset: 2px; }
 @media (max-width: 480px) { .pwa-install-prompt { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); flex-wrap: wrap; width: calc(100vw - 24px); gap: 12px; padding: 14px; } .pwa-install-copy { flex-basis: 100%; } .pwa-install-actions { width: 100%; gap: 8px; } .pwa-install-actions button { flex: 1; padding: 8px; font-size: .875rem; justify-content: center; } }
 
