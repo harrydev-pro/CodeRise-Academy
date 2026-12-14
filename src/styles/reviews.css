@@ -1,0 +1,69 @@
+/* Student reviews: stars, review cards, the student form, admin list and home page section. */
+
+.rv-stars { display: inline-flex; gap: 2px; color: var(--border-strong); }
+.rv-stars svg.is-on { color: #f5b301; fill: #f5b301; }
+
+/* Review card */
+.rv-card { display: grid; gap: 12px; margin: 0; padding: 20px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--surface); height: 100%; }
+.rv-card blockquote { margin: 0; }
+.rv-card blockquote p { margin: 0; color: var(--text-primary); font-size: 0.98rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }
+.rv-card figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.rv-card .rv-who { display: grid; min-width: 0; flex: 1; }
+.rv-card figcaption strong { color: var(--text-primary); font-size: 0.92rem; }
+.rv-card figcaption small { color: var(--text-muted); font-size: 0.8rem; }
+.rv-avatar { display: inline-grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; object-fit: cover; background: var(--color-brand-600, #2563eb); color: #fff; font-weight: 800; font-size: 0.9rem; }
+.rv-card-mark { flex: none; color: var(--color-brand-600, #2563eb); opacity: 0.35; }
+
+/* Buttons and small bits */
+.rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rv-danger { background: #dc2626; border: 1px solid #dc2626; color: #fff; }
+.rv-danger:hover:not(:disabled) { background: #b91c1c; border-color: #b91c1c; }
+.rv-delete { color: #b91c1c; }
+.rv-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--text-muted); }
+.rv-confirm-text { color: var(--text-muted); font-size: 0.9rem; }
+
+/* Star picker */
+.rv-star-input { margin: 0; padding: 0; border: 0; }
+.rv-star-input legend { margin-bottom: 6px; font-weight: 600; color: var(--text-primary); }
+.rv-star-row { display: flex; align-items: center; gap: 4px; }
+.rv-star-row label { position: relative; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; color: var(--border-strong); }
+.rv-star-row label.is-on { color: #f5b301; }
+.rv-star-row label.is-on svg { fill: #f5b301; }
+.rv-star-row label:hover { background: var(--surface-subtle); }
+.rv-star-row input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.rv-star-row label:has(input:focus-visible) { outline: 2px solid var(--color-brand-600, #2563eb); outline-offset: 2px; }
+.rv-star-word { margin-left: 8px; color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+
+/* Student page */
+.rv-form-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.rv-form { display: grid; gap: 16px; }
+.rv-form h2, .rv-mine h2 { margin: 0; }
+.rv-preview { position: sticky; top: 96px; display: grid; gap: 8px; }
+.rv-preview-label { margin: 0; color: var(--text-muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.rv-mine { display: grid; gap: 14px; max-width: 640px; }
+.rv-mine-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rv-mine-status { margin: 0; color: var(--text-muted); }
+@media (max-width: 860px) {
+  .rv-form-layout { grid-template-columns: 1fr; }
+  .rv-preview { position: static; }
+}
+
+/* Admin */
+.rv-admin .ui-tabs { margin: 16px 0; }
+.rv-admin-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.rv-admin-item { display: grid; gap: 12px; align-content: start; }
+.rv-admin-item .rv-card { border: 0; padding: 0; background: transparent; }
+.rv-admin-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--text-muted); font-size: 0.8rem; }
+.rv-featured { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: #fef3c7; color: #92400e; font-weight: 700; }
+.rv-empty { margin: 24px 0; color: var(--text-muted); }
+.rv-add { display: grid; gap: 14px; margin-top: 16px; }
+.rv-add h2 { margin: 0; }
+.rv-add-grid { display: grid; grid-template-columns: 1fr 1fr 160px; gap: 12px; }
+@media (max-width: 720px) { .rv-add-grid { grid-template-columns: 1fr; } }
+
+/* Home page */
+.rv-home { background: var(--surface-subtle); }
+.rv-home-summary { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; color: var(--text-muted); }
+.rv-home-summary strong { color: var(--text-primary); }
+.rv-sample-note { margin: 6px 0 0; color: #b45309; font-size: 0.85rem; font-weight: 600; }
+.rv-home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin: 32px 0 0; padding: 0; list-style: none; }
