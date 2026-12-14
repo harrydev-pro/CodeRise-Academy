@@ -1,12 +1,13 @@
 import { useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Menu, X, GraduationCap } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import Button from "../common/Button";
 import { publicNavigation } from "../../config/navigation";
 import { useAuth } from "../../hooks/useAuth";
 import { homePathFor } from "../../utils/roles";
 import ThemeToggle from "../../features/theme/ThemeToggle";
+import BrandMark from "../common/BrandMark";
 
 export default function PublicNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -26,9 +27,7 @@ export default function PublicNavbar() {
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[72px] sm:px-6 lg:px-8">
         <Link to="/" className="flex min-w-0 items-center gap-3 rounded-[10px]">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-brand-600 text-white">
-            <GraduationCap size={22} aria-hidden="true" />
-          </div>
+          <BrandMark size={40} />
 
           <div>
             <span className="block text-lg leading-tight font-extrabold tracking-tight text-ink">

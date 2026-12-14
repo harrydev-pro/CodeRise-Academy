@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { LogOut, X, GraduationCap } from "lucide-react";
+import { LogOut, X } from "lucide-react";
 
 import { studentNavigation } from "../../config/navigation";
 import { useAuth } from "../../hooks/useAuth";
+import BrandMark from "../common/BrandMark";
 
 export default function StudentSidebar({
   open = false,
@@ -49,9 +50,7 @@ export default function StudentSidebar({
       >
         <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-gray-200 px-4">
           <Link to="/" className="flex min-h-11 items-center gap-3 rounded-lg px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
-            <div className="rounded-lg bg-brand-600 p-2 text-white">
-              <GraduationCap size={20} aria-hidden="true" />
-            </div>
+            <BrandMark size={38} />
 
             <div>
               <p className="font-extrabold leading-tight text-ink">

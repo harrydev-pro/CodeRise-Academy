@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
-import { Settings, X, LogOut } from "lucide-react";
+import { X, LogOut } from "lucide-react";
 
 import { adminCommunityNavigation, adminNavigation } from "../../config/navigation";
 import { useAuth } from "../../hooks/useAuth";
 import { judgeCanOpen, JUDGE_HOME_PATH } from "../../utils/roles";
+import BrandMark from "../common/BrandMark";
 
 export default function AdminSidebar({
   open = false,
@@ -51,9 +52,7 @@ export default function AdminSidebar({
       >
         <div className="admin-sidebar-head flex h-[76px] items-center justify-between border-b border-white/10 px-4">
           <Link to={judge ? JUDGE_HOME_PATH : "/admin"} className="admin-sidebar-brand flex items-center gap-3">
-            <div className="admin-sidebar-mark">
-              <Settings size={18} aria-hidden="true" />
-            </div>
+            <BrandMark size={36} />
 
             <div>
               <p className="m-0 text-[0.95rem] font-bold leading-tight">CodeRise</p>
