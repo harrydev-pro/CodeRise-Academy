@@ -15,6 +15,7 @@ import {
   History,
   CreditCard,
   UsersRound,
+  Star,
 } from "lucide-react";
 
 export const publicNavigation = [
@@ -96,7 +97,13 @@ export const studentNavigation = [
     label: "Subscription",
     path: "/account/subscription",
     icon: CreditCard,
-  },  {
+  },
+  {
+    label: "Rate CodeRise",
+    path: "/my-review",
+    icon: Star,
+  },
+  {
     label: "Profile",
     path: "/profile",
     icon: UserRound,
@@ -149,6 +156,7 @@ export const adminNavigation = [
   { label: "Projects", path: "/admin/projects", icon: FolderKanban },
   { label: "Submissions", path: "/admin/submissions", icon: ClipboardCheck },
   { label: "Video courses", path: "/admin/video-courses", icon: Video },
+  { label: "Reviews", path: "/admin/reviews", icon: Star },
   { label: "Reports", path: "/admin/reports", icon: BarChart3 },
   { label: "Activity log", path: "/admin/activity", icon: History },
   { label: "Notifications", path: "/admin/notifications", icon: Bell },

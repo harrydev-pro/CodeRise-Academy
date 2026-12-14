@@ -17,6 +17,7 @@ import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { getProgramPrice, hasProgramDiscount } from "../../utils/programPrice";
 import { useAuth } from "../../hooks/useAuth";
+import HomeReviews from "../../features/reviews/HomeReviews";
 
 const learningAreas = [
   {
@@ -269,6 +270,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <HomeReviews />
 
       {!isAuthenticated && (
         <section className="cta-section">

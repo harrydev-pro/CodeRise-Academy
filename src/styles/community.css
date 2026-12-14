@@ -1167,6 +1167,9 @@ a.community-creator-name:hover strong { color: var(--cm-blue-strong); }
 .community-certificate > .min-w-0 { display: grid; flex: 1; }
 .community-certificate strong { color: var(--cm-ink); font-size: 0.9rem; }
 .community-certificate span { color: var(--cm-muted); font-size: 0.8rem; line-height: 1.4; }
+.community-certificate .community-certificate-actions { display: grid; flex: none; justify-items: end; gap: 6px; }
+.community-certificate-check { display: inline-flex; align-items: center; gap: 4px; color: var(--cm-primary, #2563eb); font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.community-certificate-check:hover { text-decoration: underline; }
 
 .community-points-month { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 0 10px; color: var(--cm-muted); font-size: 0.88rem; }
 .community-points-month strong { color: var(--cm-ink); font-size: 1.5rem; font-weight: 800; }

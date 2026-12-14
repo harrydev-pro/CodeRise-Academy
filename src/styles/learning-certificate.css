@@ -136,3 +136,11 @@
   .lc-border-inner { border-color: #d6b46b; }
   .lc-certificate .lc-levels { background: #faf3e2; border-color: #d6b46b; }
 }
+
+/* Certificate check: number form */
+.lc-verify-form { display: grid; gap: 8px; max-width: 460px; margin: 24px auto 8px; text-align: left; }
+.lc-verify-form label { font-weight: 600; }
+.lc-verify-row { display: flex; gap: 8px; }
+.lc-verify-row .ui-input { flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: 0.04em; }
+.lc-verify-row .ui-input::placeholder { text-transform: none; letter-spacing: normal; }
+.lc-verify-row .btn { flex: none; display: inline-flex; align-items: center; gap: 6px; }

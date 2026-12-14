@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import {
   Activity,
   Award,
+  BadgeCheck,
   Check,
   CircleAlert,
   CircleCheck,
@@ -21,6 +22,7 @@ import {
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { getMyActivities } from "../../features/community/communityService";
+import { getCertificateDownload } from "../../features/community/profile/profileService";
 import { useCommunityList, useUrlFilters } from "../../features/community/listHooks";
 import { BADGE_ICONS, badgeTone } from "../../features/community/admin/manage/badgeOptions";
 import ReferFriendCard from "../../features/community/referrals/ReferFriendCard";
@@ -80,6 +82,28 @@ export default function MyActivities() {
   const tab = TABS.some((item) => item.value === params.get("tab")) ? params.get("tab") : "";
   const { data, error, loading, refreshing, reload } = useCommunityList(getMyActivities, { tab });
   const [earlier, setEarlier] = useState({ tab: null, items: [], cursor: null, loading: false, error: "" });
+  const [downloading, setDownloading] = useState("");
+  const [certificateNote, setCertificateNote] = useState("");
+
+  // Opens the printable certificate (a short-lived, owner-only link) in a new tab.
+  async function downloadCertificate(certificate) {
+    setDownloading(certificate.id);
+    setCertificateNote("");
+    // Open the tab now (inside the click) so pop-up blockers allow it, then point it at the link.
+    const opened = data?.isSample ? null : window.open("", "_blank");
+    if (opened) opened.opener = null;
+    try {
+      const result = await getCertificateDownload(certificate.id, { sample: data?.isSample });
+      if (result?.url && opened) opened.location.href = result.url;
+      else if (result?.url) window.open(result.url, "_blank", "noopener,noreferrer");
+      else setCertificateNote("Sample mode: certificates open once the Community API is live.");
+    } catch (downloadError) {
+      opened?.close();
+      setCertificateNote(downloadError.message || "The certificate could not be opened. Please try again.");
+    } finally {
+      setDownloading("");
+    }
+  }
 
   const earlierForTab = earlier.tab === tab ? earlier : null;
   const nextCursor = earlierForTab ? earlierForTab.cursor : data?.nextCursor;
@@ -218,19 +242,27 @@ export default function MyActivities() {
                       <strong>{certificate.title}</strong>
                       <span>{certificate.subject} · {dayMonth.format(new Date(certificate.issuedAt))}</span>
                     </div>
-                    {certificate.downloadUrl ? (
-                      <a className="btn btn-outline btn-sm" href={certificate.downloadUrl} download aria-label={`Download ${certificate.title} certificate for ${certificate.subject} (PDF)`}>
-                        <Download size={15} aria-hidden="true" /> PDF
-                      </a>
-                    ) : (
-                      <button type="button" className="btn btn-outline btn-sm" disabled title="The PDF is still being prepared" aria-label={`${certificate.title} certificate for ${certificate.subject}: PDF not ready yet`}>
-                        <Download size={15} aria-hidden="true" /> PDF
+                    <span className="community-certificate-actions">
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => downloadCertificate(certificate)}
+                        disabled={downloading === certificate.id}
+                        aria-label={`Open the ${certificate.title} certificate for ${certificate.subject} to print or save as PDF`}
+                      >
+                        <Download size={15} aria-hidden="true" /> {downloading === certificate.id ? "Opening…" : "PDF"}
                       </button>
-                    )}
+                      {certificate.serial && (
+                        <Link className="community-certificate-check" to={`/verify-certificate/${encodeURIComponent(certificate.serial)}`} aria-label={`Check the ${certificate.title} certificate online`}>
+                          <BadgeCheck size={14} aria-hidden="true" /> Check online
+                        </Link>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>
             )}
+            {certificateNote && <p className="community-side-note" role="status">{certificateNote}</p>}
           </section>
 
           <section className="community-card" aria-labelledby="points-month-title">

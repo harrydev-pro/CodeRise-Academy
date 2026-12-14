@@ -28,6 +28,7 @@ const MySubmissions = lazy(() => import("../pages/student/MySubmissions"));
 const MyResults = lazy(() => import("../pages/student/MyResults"));
 const Notifications = lazy(() => import("../pages/student/Notifications"));
 const MyVideoCourses = lazy(() => import("../pages/student/MyVideoCourses"));
+const MyReview = lazy(() => import("../pages/student/MyReview"));
 
 const FreeLearning = lazy(() => import("../pages/free-learning/FreeLearning"));
 const TrackDetails = lazy(() => import("../pages/free-learning/TrackDetails"));
@@ -90,6 +91,7 @@ const ApplicationConfirmation = lazy(() => import("../pages/applications/Applica
 // The admin dashboard is loaded only when an administrator opens it, so students never
 // download it (App.jsx shows a loader while a page loads).
 const AdminOverview = lazy(() => import("../pages/admin/AdminOverview"));
+const AdminReviews = lazy(() => import("../pages/admin/AdminReviews"));
 const AdminUsers = lazy(() => import("../pages/admin/AdminUsers"));
 const AdminUserDetail = lazy(() => import("../pages/admin/AdminUserDetail"));
 const AdminPrograms = lazy(() => import("../pages/admin/AdminPrograms"));
@@ -158,6 +160,7 @@ export default function AppRoutes() {
         <Route path="/video-courses" element={<VideoCourseCatalog />} />
         <Route path="/video-courses/:courseId/checkout" element={<VideoCourseCheckout />} />
         <Route path="/video-courses/:courseId" element={<VideoCourseDetails />} />
+        <Route path="/verify-certificate" element={<VerifyCertificate />} />
         <Route path="/verify-certificate/:number" element={<VerifyCertificate />} />
       </Route>
 
@@ -178,6 +181,7 @@ export default function AppRoutes() {
         <Route path="/my-results" element={<MyResults />} />
         <Route path="/notifications" element={<Notifications />} />
         <Route path="/my-video-courses" element={<MyVideoCourses />} />
+        <Route path="/my-review" element={<MyReview />} />
         <Route path="/free-learning" element={<FreeLearning />} />
         <Route path="/free-learning/:trackId" element={<TrackDetails />} />
         <Route path="/free-learning/:trackId/lessons/:lessonId" element={<LessonDetails />} />
@@ -250,6 +254,7 @@ export default function AppRoutes() {
         <Route path="video-courses/:courseId" element={<AdminVideoCourseEditor />} />
         <Route path="applications" element={<ReviewApplications />} />
         <Route path="payments" element={<AdminPayments />} />
+        <Route path="reviews" element={<AdminReviews />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="activity" element={<AdminActivity />} />
         <Route path="notifications" element={<Notifications />} />

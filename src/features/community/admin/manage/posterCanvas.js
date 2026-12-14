@@ -70,6 +70,35 @@ function fitText(ctx, text, { weight, size, min, maxWidth, maxLines }) {
   return { size: min, lines };
 }
 
+// A five-pointed star centred on (cx, cy).
+function starPath(ctx, cx, cy, outer) {
+  const inner = outer * 0.45;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i += 1) {
+    const radius = i % 2 === 0 ? outer : inner;
+    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
+    const x = cx + radius * Math.cos(angle);
+    const y = cy + radius * Math.sin(angle);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+}
+
+// Long quotes: the largest size whose lines fit in maxHeight. Never cut (the words must stay whole).
+function fitQuote(ctx, text, { size, min, maxWidth, maxHeight }) {
+  let current = size;
+  let lines;
+  for (; current >= min; current -= 2) {
+    ctx.font = font(800, current);
+    lines = wrap(ctx, text, maxWidth);
+    if (lines.length * current * 1.25 <= maxHeight) break;
+  }
+  current = Math.max(current, min);
+  ctx.font = font(800, current);
+  return { size: current, lines: wrap(ctx, text, maxWidth) };
+}
+
 function drawCover(ctx, image, width, height) {
   const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
   const w = image.naturalWidth * scale;
@@ -79,7 +108,7 @@ function drawCover(ctx, image, width, height) {
 
 /**
  * Draws a poster on the canvas (the canvas is resized to the chosen size).
- * design: { theme, eyebrow, badge, headline, subtext, detail, footer, image (HTMLImageElement | null) }
+ * design: { theme, eyebrow, badge, stars (0–5), quote (headline is a long quote), headline, subtext, detail, footer, image (HTMLImageElement | null) }
  */
 export function drawPoster(canvas, design, size) {
   const { width, height } = size;
@@ -174,9 +203,20 @@ export function drawPoster(canvas, design, size) {
     ctx.font = font(800, 40 * s);
     blocks.push({ kind: "badge", text: badge, height: 74 * s, gap: 30 * s });
   }
+  const stars = Math.max(0, Math.min(5, Math.round(Number(design.stars) || 0)));
+  if (stars) blocks.push({ kind: "stars", count: stars, height: 64 * s, gap: 34 * s });
   if (String(design.headline ?? "").trim()) {
-    const fitted = fitText(ctx, design.headline, { weight: 900, size: (landscape ? 92 : 112) * s, min: 52 * s, maxWidth, maxLines: landscape ? 2 : 4 });
-    blocks.push({ kind: "text", ...fitted, weight: 900, color: "#ffffff", lineHeight: fitted.size * 1.04, gap: 26 * s });
+    // Quotes (student reviews) can be long and must never be cut, so they get more, smaller lines.
+    const fitted = design.quote
+      ? fitQuote(ctx, `“${String(design.headline).trim()}”`, {
+        size: (landscape ? 52 : 68) * s,
+        min: 22 * s,
+        maxWidth,
+        // Room left between the top row and the footer, minus the stars, name and role lines.
+        maxHeight: regionBottom - (topY + 50 * s) - (stars ? 98 * s : 0) - 190 * s,
+      })
+      : fitText(ctx, design.headline, { weight: 900, size: (landscape ? 92 : 112) * s, min: 52 * s, maxWidth, maxLines: landscape ? 2 : 4 });
+    blocks.push({ kind: "text", ...fitted, weight: design.quote ? 800 : 900, color: "#ffffff", lineHeight: fitted.size * (design.quote ? 1.25 : 1.04), gap: 26 * s });
   }
   if (String(design.subtext ?? "").trim()) {
     const fitted = fitText(ctx, design.subtext, { weight: 700, size: 46 * s, min: 30 * s, maxWidth, maxLines: landscape ? 2 : 3 });
@@ -186,7 +226,7 @@ export function drawPoster(canvas, design, size) {
     const fitted = fitText(ctx, design.detail, { weight: 500, size: 34 * s, min: 24 * s, maxWidth, maxLines: landscape ? 2 : 4 });
     blocks.push({ kind: "text", ...fitted, weight: 500, color: "rgba(255, 255, 255, 0.82)", lineHeight: fitted.size * 1.35, gap: 0 });
   }
-  const heightOf = (block) => (block.kind === "badge" ? block.height : block.lines.length * block.lineHeight);
+  const heightOf = (block) => (block.lines ? block.lines.length * block.lineHeight : block.height);
   const total = blocks.reduce((sum, block, index) => sum + heightOf(block) + (index < blocks.length - 1 ? block.gap : 0), 0);
   const regionTop = topY + 50 * s;
   let y = Math.max(regionTop, regionTop + (regionBottom - regionTop - total) / (landscape ? 2 : 1.6));
@@ -200,6 +240,13 @@ export function drawPoster(canvas, design, size) {
       ctx.fill();
       ctx.fillStyle = theme.ink;
       ctx.fillText(block.text, pad + 30 * s, y + block.height / 2 + 14 * s);
+    } else if (block.kind === "stars") {
+      const radius = block.height / 2;
+      for (let i = 0; i < 5; i += 1) {
+        starPath(ctx, pad + radius + i * (block.height + 14 * s), y + radius, radius);
+        ctx.fillStyle = i < block.count ? "#facc15" : "rgba(255, 255, 255, 0.22)";
+        ctx.fill();
+      }
     } else {
       ctx.font = font(block.weight, block.size);
       ctx.fillStyle = block.color;

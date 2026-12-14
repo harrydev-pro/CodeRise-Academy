@@ -19,5 +19,7 @@ export const getMyCertificates = () => requestData("/learning/certificates", "ce
 // -> { url, expiresAt }: a short-lived link to the printable page (open it in a new tab).
 export const getCertificateDownload = (certificateId) => requestData(`/learning/certificates/${encodeURIComponent(certificateId)}/download`);
 
-// Public. -> { valid, certificate: { certificateNumber, learnerName, courseTitle, levels, issuedAt } }
+// Public, for course (CRA-FL-…) and Community (CR-CERT-…) certificate numbers. -> { valid, certificate }
+//   course:    { type: "course", heading, certificateNumber, learnerName, courseTitle, levels, issuedAt }
+//   community: { type: "community", heading, certificateNumber, learnerName, title, achievement, detail, issuedAt }
 export const verifyCertificate = (number) => requestData(`/learning/certificates/verify/${encodeURIComponent(number)}`);

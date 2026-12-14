@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Award,
+  BadgeCheck,
   ChartLine,
   ChartNoAxesColumn,
   CircleCheck,
@@ -279,9 +280,16 @@ export default function CommunityProfile() {
                       <strong>{certificate.title}</strong>
                       <span>{certificate.subject} · {monthYear.format(new Date(certificate.issuedAt))}</span>
                     </div>
-                    {profile.isViewer && (
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => download(certificate)} aria-label={`Download ${certificate.title} certificate: ${certificate.subject}`}>Download</button>
-                    )}
+                    <span className="community-certificate-actions">
+                      {profile.isViewer && (
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => download(certificate)} aria-label={`Download ${certificate.title} certificate: ${certificate.subject}`}>Download</button>
+                      )}
+                      {certificate.serial && (
+                        <Link className="community-certificate-check" to={`/verify-certificate/${encodeURIComponent(certificate.serial)}`} aria-label={`Check the ${certificate.title} certificate online`}>
+                          <BadgeCheck size={14} aria-hidden="true" /> Check online
+                        </Link>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>
