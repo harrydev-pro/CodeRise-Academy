@@ -15,6 +15,7 @@ import {
   samplePlans,
   samplePointAudit,
   samplePointRules,
+  samplePostMakerEvents,
   sampleReports,
   sampleSettings,
   sampleSubscriptions,
@@ -603,6 +604,39 @@ export const moderateReport = (id, { action, note, days }, { sample } = {}) => m
       if (action === "warn") report.subject.previousWarnings += 1;
     }
     return { report };
+  },
+  sample,
+);
+
+// ---------- Post Maker ----------
+//   GET /admin/community/post-maker/winners
+//       -> { events: [{ kind: "hackathon" | "competition", id, title, number?, bannerUrl, publishedAt,
+//                        winners: [{ submissionId, placement, placeLabel, name, members, project,
+//                                    showcase: { id, imageUrl, status } | null }] }] }
+//   PUT /admin/community/post-maker/showcase-cover { submissionId, imageUrl }
+//       -> { showcase: { id, imageUrl, status, created } }  (creates the winner's Showcase entry if missing)
+// Posters are drawn in the browser; covers are uploaded through /uploads first.
+
+export const getPostMakerWinners = () => load(
+  "/admin/community/post-maker/winners",
+  (r) => Array.isArray(r?.events),
+  () => ({ events: samplePostMakerEvents() }),
+);
+
+export const uploadPostImage = (file, { sample } = {}) => mutate(
+  async () => ({ url: (await uploadFile(file, "image")).url }),
+  () => ({ url: URL.createObjectURL(file) }),
+  sample,
+);
+
+export const setShowcaseCover = (submissionId, imageUrl, { sample } = {}) => mutate(
+  () => send("PUT", "/admin/community/post-maker/showcase-cover", { submissionId, imageUrl }),
+  () => {
+    const winner = samplePostMakerEvents().flatMap((event) => event.winners).find((item) => item.submissionId === submissionId);
+    if (!winner) throw new Error("This winner could not be found.");
+    const created = !winner.showcase;
+    winner.showcase = { id: winner.showcase?.id ?? `s-${submissionId}`, imageUrl, status: winner.showcase?.status ?? "published" };
+    return { showcase: { ...winner.showcase, created } };
   },
   sample,
 );

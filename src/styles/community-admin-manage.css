@@ -629,3 +629,20 @@ label.cam-radio { justify-content: flex-start; gap: 10px; }
 label.cam-radio > span { display: grid; gap: 2px; }
 label.cam-radio small { color: var(--cm-muted); font-size: 0.82rem; line-height: 1.45; }
 .cam-row-action { white-space: nowrap; }
+
+/* Post Maker */
+.cam-post-preview,
+.cam-post-cover { display: grid; gap: 14px; align-content: start; }
+.cam-post-cover h2 { display: inline-flex; gap: 8px; align-items: center; margin: 0; }
+.cam-post-canvas { display: block; width: 100%; height: auto; border-radius: 12px; background: #0f172a; box-shadow: 0 1px 2px rgb(15 23 42 / 0.12); }
+.cam-post-canvas.is-portrait { max-width: 520px; margin-inline: auto; }
+.cam-post-canvas.is-story { max-width: 380px; margin-inline: auto; }
+.cam-post-canvas.is-square { max-width: 620px; margin-inline: auto; }
+.cam-post-cover-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.cam-post-cover-grid figure { display: grid; gap: 6px; margin: 0; }
+.cam-post-cover-grid img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
+.cam-post-themes { display: flex; flex-wrap: wrap; gap: 10px; }
+.cam-post-theme { display: grid; justify-items: center; gap: 4px; padding: 6px; border: 2px solid transparent; border-radius: 12px; font-size: 0.8rem; color: var(--cm-muted); cursor: pointer; }
+.cam-post-theme.is-checked { border-color: var(--cm-primary, #2563eb); color: var(--cm-ink); font-weight: 600; }
+.cam-post-theme:focus-within { outline: 2px solid var(--cm-primary, #2563eb); outline-offset: 2px; }
+.cam-post-swatch { width: 44px; height: 44px; border-radius: 10px; }

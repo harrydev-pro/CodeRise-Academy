@@ -128,6 +128,7 @@ export const adminCommunityNavigation = [
   { label: "Competitions", path: "/admin/community/competitions" },
   { label: "Submissions & reviews", path: "/admin/community/submissions" },
   { label: "Announcements", path: "/admin/community/announcements" },
+  { label: "Post Maker", path: "/admin/community/post-maker" },
   { label: "Members", path: "/admin/community/members" },
   { label: "Judges", path: "/admin/community/judges" },
   { label: "Premium plans", path: "/admin/community/premium" },

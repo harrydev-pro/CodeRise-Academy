@@ -111,6 +111,7 @@ const AdminCommunityProjects = lazy(() => import("../pages/admin/community/Admin
 const AdminCommunityProjectEditor = lazy(() => import("../pages/admin/community/AdminProjectEditor"));
 const AdminCommunityAnalytics = lazy(() => import("../pages/admin/community/manage/AdminCommunityAnalytics"));
 const AdminCommunityAnnouncements = lazy(() => import("../pages/admin/community/manage/AdminCommunityAnnouncements"));
+const AdminPostMaker = lazy(() => import("../pages/admin/community/manage/AdminPostMaker"));
 const AdminCommunityMembers = lazy(() => import("../pages/admin/community/manage/AdminCommunityMembers"));
 const AdminCommunityJudges = lazy(() => import("../pages/admin/community/manage/AdminCommunityJudges"));
 const AdminCommunityPremiumPlans = lazy(() => import("../pages/admin/community/manage/AdminCommunityPremiumPlans"));
@@ -280,6 +281,7 @@ export default function AppRoutes() {
         <Route path="community/submissions" element={<AdminSubmissions />} />
         <Route path="community/submissions/:submissionId" element={<AdminSubmissionReview />} />
         <Route path="community/announcements" element={<AdminCommunityAnnouncements />} />
+        <Route path="community/post-maker" element={<AdminPostMaker />} />
         <Route path="community/members" element={<AdminCommunityMembers />} />
         <Route path="community/judges" element={<AdminCommunityJudges />} />
         <Route path="community/premium" element={<AdminCommunityPremiumPlans />} />
