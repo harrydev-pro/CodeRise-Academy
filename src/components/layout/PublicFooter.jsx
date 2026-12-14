@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import BrandMark from "../common/BrandMark";
+import { SHOW_INSTALL_EVENT } from "./PWAInstallPrompt";
 
 export default function PublicFooter() {
   const { isAuthenticated } = useAuth();
@@ -47,6 +48,10 @@ export default function PublicFooter() {
             <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/tour">
               Site tour
             </Link>
+
+            <button type="button" className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" onClick={() => window.dispatchEvent(new Event(SHOW_INSTALL_EVENT))}>
+              Install the app
+            </button>
 
             {!isAuthenticated && (
               <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/register">

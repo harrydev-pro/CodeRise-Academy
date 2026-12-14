@@ -1,24 +1,91 @@
 import { useEffect, useState } from "react";
-import { Download, X } from "lucide-react";
+import { Copy, Download, Ellipsis, Share, SquarePlus, X } from "lucide-react";
 
 const DISMISS_KEY = "coderise-pwa-install-dismissed-until";
 const LATER_DAYS = 7;
+// Anything can open the install help (e.g. the footer's "Install the app" link):
+//   window.dispatchEvent(new Event(SHOW_INSTALL_EVENT))
+export const SHOW_INSTALL_EVENT = "coderise:show-install";
 
 function isStandalone() {
   return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
 }
 
-function isIOSInstallBrowser() {
-  return /iphone|ipad|ipod/i.test(window.navigator.userAgent) && !window.MSStream;
+// iPhone / iPod, and iPads (iPadOS says it is a Mac, but Macs have no touch screen).
+function isIOS() {
+  const ua = window.navigator.userAgent;
+  return /iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && window.navigator.maxTouchPoints > 1);
+}
+
+const isIPad = () => /ipad/i.test(window.navigator.userAgent) || (/macintosh/i.test(window.navigator.userAgent) && window.navigator.maxTouchPoints > 1);
+
+// Browsers built into other apps can't add anything to the Home Screen.
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Twitter|TikTok|musical_ly|LinkedInApp|Snapchat|Telegram/i;
+
+// "safari" | "other" (Chrome, Edge, Firefox… on iOS) | "in-app"
+function iosBrowser() {
+  const ua = window.navigator.userAgent;
+  if (IN_APP.test(ua)) return "in-app";
+  if (/CriOS|EdgiOS|FxiOS|OPiOS|YaBrowser|DuckDuckGo/i.test(ua)) return "other";
+  // Safari has "Safari/" in its user agent; web views built into apps usually don't.
+  return /Safari\//.test(ua) ? "safari" : "in-app";
+}
+
+// iOS steps: Add to Home Screen has to be done by hand (Apple has no install button for sites).
+function IOSSteps({ browser }) {
+  const [copied, setCopied] = useState(false);
+
+  if (browser === "in-app") {
+    async function copyLink() {
+      try {
+        await navigator.clipboard.writeText(window.location.origin);
+        setCopied(true);
+      } catch {
+        setCopied(false);
+      }
+    }
+    return (
+      <>
+        <p>This app&apos;s built-in browser can&apos;t install CodeRise. Open the site in <strong>Safari</strong> first:</p>
+        <ol className="pwa-steps">
+          <li>Tap <Ellipsis size={16} aria-label="the menu button" /> or the Safari icon, then <strong>Open in Safari</strong>.</li>
+          <li>Or copy the link and paste it into Safari.</li>
+        </ol>
+        <button type="button" className="pwa-copy" onClick={copyLink}>
+          <Copy size={15} aria-hidden="true" /> {copied ? "Link copied" : "Copy link"}
+        </button>
+      </>
+    );
+  }
+
+  const shareWhere = browser === "safari"
+    ? (isIPad() ? "at the top of the screen" : "in the bar at the bottom of the screen")
+    : "next to the address bar";
+  return (
+    <>
+      <ol className="pwa-steps">
+        <li>
+          Tap <Share size={16} aria-label="Share" /> <strong>Share</strong> {shareWhere}.
+          {" "}If you can&apos;t see it, tap <Ellipsis size={16} aria-label="the menu button" /> first.
+        </li>
+        <li>Scroll down and tap <SquarePlus size={16} aria-hidden="true" /> <strong>Add to Home Screen</strong>.</li>
+        <li>Tap <strong>Add</strong>. CodeRise appears on your Home Screen like an app.</li>
+      </ol>
+      {browser === "other" && <p className="pwa-note">Don&apos;t see &quot;Add to Home Screen&quot;? Open this page in Safari and try again.</p>}
+    </>
+  );
 }
 
 export default function PWAInstallPrompt() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [visible, setVisible] = useState(false);
-  const [iosHelp] = useState(() => typeof window !== "undefined" && isIOSInstallBrowser());
+  const [ios] = useState(() => typeof window !== "undefined" && isIOS());
+  const [browser] = useState(() => (typeof window !== "undefined" && isIOS() ? iosBrowser() : null));
 
   useEffect(() => {
-    if (isStandalone()) return undefined;
+    const onShow = () => setVisible(true);
+    window.addEventListener(SHOW_INSTALL_EVENT, onShow);
+    if (isStandalone()) return () => window.removeEventListener(SHOW_INSTALL_EVENT, onShow);
 
     let timer;
     let dismissedUntil = 0;
@@ -27,10 +94,10 @@ export default function PWAInstallPrompt() {
     } catch {
       // Continue without dismissal persistence when browser storage is unavailable.
     }
-    if (dismissedUntil > Date.now()) return undefined;
+    const allowed = dismissedUntil <= Date.now();
 
     const showIfAllowed = () => {
-      if (document.visibilityState !== "visible") return;
+      if (!allowed || document.visibilityState !== "visible") return;
       timer = window.setTimeout(() => setVisible(true), 5000);
     };
 
@@ -46,12 +113,11 @@ export default function PWAInstallPrompt() {
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
-    if (isIOSInstallBrowser()) {
-      showIfAllowed();
-    }
+    if (isIOS()) showIfAllowed();
 
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener(SHOW_INSTALL_EVENT, onShow);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
     };
@@ -67,10 +133,6 @@ export default function PWAInstallPrompt() {
   }
 
   async function install() {
-    if (iosHelp && !installPrompt) {
-      setVisible(false);
-      return;
-    }
     if (!installPrompt) return;
     await installPrompt.prompt();
     const choice = await installPrompt.userChoice;
@@ -80,18 +142,37 @@ export default function PWAInstallPrompt() {
 
   if (!visible) return null;
 
+  const standalone = isStandalone();
+  // Desktop / Android browser that can't install (Firefox, Safari on Mac…) or the browser
+  // hasn't offered it yet: explain instead of showing a button that does nothing.
+  const manual = !ios && !installPrompt;
+
   return (
-    <aside className="pwa-install-prompt" role="region" aria-label="Install CodeRise Academy">
+    <aside className={`pwa-install-prompt${ios ? " is-ios" : ""}`} role="region" aria-label="Install CodeRise Academy">
       <div className="pwa-install-copy">
-        <strong>Install </strong>
-        <p>{iosHelp && !installPrompt ? "Use Share, then Add to Home Screen to install the app." : "Add the app to your home screen for quick access."}</p>
+        <strong>Install CodeRise Academy</strong>
+        {standalone ? (
+          <p>You&apos;re already using the CodeRise app.</p>
+        ) : ios ? (
+          <IOSSteps browser={browser} />
+        ) : manual ? (
+          <p>Use Chrome or Edge and choose <strong>Install CodeRise Academy</strong> from the browser menu (or the install icon in the address bar).</p>
+        ) : (
+          <p>Add the app to your home screen or desktop for quick access.</p>
+        )}
       </div>
       <div className="pwa-install-actions">
-        <button type="button" className="pwa-later" onClick={later}>Later</button>
-        <button type="button" className="pwa-install" onClick={install} aria-label={iosHelp && !installPrompt ? "Got it" : "Install app"}>
-          <Download size={16} aria-hidden="true" /> {iosHelp && !installPrompt ? "Got it" : "Install"}
-        </button>
-        <button type="button" className="pwa-dismiss" onClick={later} aria-label="Dismiss install prompt"><X size={18} aria-hidden="true" /></button>
+        {ios || manual || standalone ? (
+          <button type="button" className="pwa-install" onClick={later}>Got it</button>
+        ) : (
+          <>
+            <button type="button" className="pwa-later" onClick={later}>Later</button>
+            <button type="button" className="pwa-install" onClick={install} aria-label="Install app">
+              <Download size={16} aria-hidden="true" /> Install
+            </button>
+          </>
+        )}
+        <button type="button" className="pwa-dismiss" onClick={later} aria-label="Close install help"><X size={18} aria-hidden="true" /></button>
       </div>
     </aside>
   );
