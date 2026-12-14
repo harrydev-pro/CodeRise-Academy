@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="112" fill="#2563eb"/>
-  <path fill="#fff" d="m80 190 176-84 176 84-176 84-176-84Zm48 46v91c72 55 184 55 256 0v-91l-128 61-128-61Zm288-28v120h24V196l-24 12Z"/>
-  <path fill="#fff" d="M175 342h162l-16 30H191l-16-30Z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#172554"/></linearGradient></defs><rect width="64" height="64" fill="url(#bg)"/><g transform="translate(6.4 6.4) scale(0.8)"><path d="M31,48 C25,44 18,43.5 11,45.5 V24.5 C18,22.5 25,23 31,27.5 Z" fill="#fff"/><path d="M33,48 C39,44 46,43.5 53,45.5 V24.5 C46,22.5 39,23 33,27.5 Z" fill="#fff"/><g fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="15.5" y1="31" x2="26.5" y2="32.6"/><line x1="15.5" y1="37" x2="23" y2="37.9"/><polyline points="39,31 36,34.8 39,38.6"/><polyline points="47,31 50,34.8 47,38.6"/><line x1="44.2" y1="30.2" x2="41.8" y2="39.4"/></g><polyline points="23,19 32,10.5 41,19" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

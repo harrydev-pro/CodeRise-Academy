@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, GraduationCap } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import BrandMark from "../common/BrandMark";
 
 export default function PublicFooter() {
   const { isAuthenticated } = useAuth();
@@ -10,9 +11,7 @@ export default function PublicFooter() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 md:py-16 lg:grid-cols-4 lg:px-8">
         <div className="lg:col-span-2">
           <Link to="/" className="inline-flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-[10px] bg-brand-600">
-              <GraduationCap size={22} aria-hidden="true" />
-            </div>
+            <BrandMark size={40} />
 
             <div>
               <p className="text-lg font-extrabold">CodeRise Academy</p>
