@@ -18,6 +18,7 @@ import { formatCurrency } from "../../utils/formatCurrency";
 import { getProgramPrice, hasProgramDiscount } from "../../utils/programPrice";
 import { useAuth } from "../../hooks/useAuth";
 import HomeReviews from "../../features/reviews/HomeReviews";
+import SiteTourVideo from "../../features/tour/SiteTourVideo";
 
 const learningAreas = [
   {
@@ -161,6 +162,17 @@ export default function Home() {
               );
             })}
           </div>
+        </div>
+      </section>
+
+      <section className="tour-home section-padding" aria-labelledby="tour-home-title">
+        <div className="container">
+          <div className="section-heading">
+            <span className="eyebrow">SITE TOUR</span>
+            <h2 id="tour-home-title">See how CodeRise works</h2>
+            <p>Watch a 6-minute tour of learning, projects, teams, hackathons, competitions and Premium.</p>
+          </div>
+          <SiteTourVideo />
         </div>
       </section>
 

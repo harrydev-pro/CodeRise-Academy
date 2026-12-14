@@ -45,6 +45,10 @@ export default function PublicFooter() {
               Check a certificate
             </Link>
 
+            <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/tour">
+              Site tour
+            </Link>
+
             {!isAuthenticated && (
               <Link className="inline-flex min-h-11 items-center transition-colors duration-150 hover:text-white md:min-h-9" to="/register">
                 Create an account

@@ -8,6 +8,7 @@ import { StatCard, StatusBadge } from "../../components/ui";
 import { useAuth } from "../../hooks/useAuth";
 import { useApiResource } from "../../hooks/useApiResource";
 import ApplicationPaymentCallout from "../../features/applications/ApplicationPaymentCallout";
+import DashboardTourCard from "../../features/tour/DashboardTourCard";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -38,6 +39,8 @@ export default function Dashboard() {
           <div className="ui-progress"><span style={{ width: `${stats.overallProgress}%` }} /></div>
         </div>
       </section>
+
+      <DashboardTourCard />
 
       <section className="ui-grid ui-grid-stats student-section cr-stagger">
         <StatCard label="Learning tracks" value={stats.totalTracks} icon={Layers} />
