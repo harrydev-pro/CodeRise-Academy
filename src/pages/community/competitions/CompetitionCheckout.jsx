@@ -11,6 +11,7 @@ import { getCompetition, startCompetitionPayment } from "../../../features/commu
 import { competitionPath, formatDate, formatUsd, isFull, isRegistrationOpen } from "../../../features/community/competitions/competitionFormat";
 import { usePaymentStatus } from "../../../features/community/competitions/usePaymentStatus";
 import { useCommunityList } from "../../../features/community/listHooks";
+import { redirectToPaystack } from "../../../utils/paystackUrl";
 
 // S18 Competition Payment: /community/competitions/:id/checkout (paid competitions only).
 //
@@ -59,7 +60,7 @@ function Checkout({ competition, sample }) {
     try {
       const result = await startCompetitionPayment(competition.id, { confirmations, outcome }, { sample });
       if (result?.authorizationUrl) {
-        window.location.assign(result.authorizationUrl);
+        redirectToPaystack(result.authorizationUrl);
         return;
       }
       if (result?.isSample && result.reference) {

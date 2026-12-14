@@ -9,6 +9,7 @@ import { useCommunityList } from "../../features/community/listHooks";
 import { getCheckoutQuote, normaliseCheckoutParams, planRank, startCheckout } from "../../features/premium/premiumService";
 import { useCheckoutStatus } from "../../features/premium/premiumHooks";
 import { formatDate, formatPrice, formatUsd } from "../../features/premium/premiumFormat";
+import { redirectToPaystack } from "../../utils/paystackUrl";
 
 const STEPS = ["Choose plan", "Payment", "Confirmation"];
 const SUPPORT_EMAIL = "support@coderiseacademy.com";
@@ -84,7 +85,7 @@ function CheckoutPayment({ plan, cycle }) {
       const returnPath = `/premium/checkout?plan=${plan}&cycle=${cycle}`;
       const result = await startCheckout({ plan, cycle, returnPath }, { sample: data.isSample });
       if (result?.authorizationUrl) {
-        window.location.assign(result.authorizationUrl);
+        redirectToPaystack(result.authorizationUrl);
         return;
       }
       if (result?.sample && result.reference) {

@@ -22,7 +22,7 @@ function TopicForm({ topic, levels, onSaved, setNotice }) {
     event.preventDefault();
     setSaving(true);
     try {
-      await api.patch(`/admin/topics/${topic.id}`, { ...form, title: form.title.trim(), description: form.description.trim(), duration: form.duration.trim(), levelId: form.levelId || null });
+      await api.patch(`/admin/topics/${encodeURIComponent(topic.id)}`, { ...form, title: form.title.trim(), description: form.description.trim(), duration: form.duration.trim(), levelId: form.levelId || null });
       setNotice({ tone: "info", text: "Topic saved." });
       onSaved();
     } catch (error) {
@@ -78,8 +78,8 @@ function NoteEditor({ note, topicId, onDone, onCancel }) {
     setSaving(true);
     setError("");
     try {
-      if (note) await api.patch(`/admin/notes/${note.id}`, form);
-      else await api.post(`/admin/topics/${topicId}/notes`, form);
+      if (note) await api.patch(`/admin/notes/${encodeURIComponent(note.id)}`, form);
+      else await api.post(`/admin/topics/${encodeURIComponent(topicId)}/notes`, form);
       onDone();
     } catch (saveError) {
       setError(saveError.message);
@@ -123,7 +123,7 @@ export default function AdminTopicEditor() {
     const ids = notes.map((note) => note.id);
     [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
     try {
-      await api.put(`/admin/topics/${topic.id}/notes/order`, { ids });
+      await api.put(`/admin/topics/${encodeURIComponent(topic.id)}/notes/order`, { ids });
       topicResource.reload();
     } catch (error) {
       setNotice({ tone: "error", text: error.message });
@@ -132,13 +132,13 @@ export default function AdminTopicEditor() {
 
   return (
     <section className="admin-page admin-core">
-      <Link to={`/admin/learning/${topic.trackId}`} className="back-link"><ArrowLeft size={17} aria-hidden="true" /> {topic.track?.title || "Back to track"}</Link>
+      <Link to={`/admin/learning/${encodeURIComponent(topic.trackId)}`} className="back-link"><ArrowLeft size={17} aria-hidden="true" /> {topic.track?.title || "Back to track"}</Link>
       <PageHeader eyebrow={topic.level?.title || "TOPIC"} title={topic.title} description={`${topic.completions} students have completed this topic.`}
         actions={<Button variant="ghost" className="btn-danger-text" onClick={async () => {
           if (!window.confirm(`Remove "${topic.title}"? If students have completed it or taken its quiz, it is archived and their records are kept.`)) return;
           try {
-            const result = await api.delete(`/admin/topics/${topic.id}`);
-            if (result.deleted) navigate(`/admin/learning/${topic.trackId}`);
+            const result = await api.delete(`/admin/topics/${encodeURIComponent(topic.id)}`);
+            if (result.deleted) navigate(`/admin/learning/${encodeURIComponent(topic.trackId)}`);
             else { setNotice({ tone: "info", text: result.message }); topicResource.reload(); }
           } catch (error) { setNotice({ tone: "error", text: error.message }); }
         }}>Delete topic</Button>} />
@@ -169,7 +169,7 @@ export default function AdminTopicEditor() {
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingNote(note.id)}>Edit</button>
                       <button type="button" className="btn btn-ghost btn-sm btn-danger-text" onClick={async () => {
                         if (!window.confirm("Delete this note?")) return;
-                        try { await api.delete(`/admin/notes/${note.id}`); topicResource.reload(); } catch (error) { setNotice({ tone: "error", text: error.message }); }
+                        try { await api.delete(`/admin/notes/${encodeURIComponent(note.id)}`); topicResource.reload(); } catch (error) { setNotice({ tone: "error", text: error.message }); }
                       }}>Delete</button>
                     </div>
                   </div>

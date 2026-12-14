@@ -6,6 +6,7 @@ import { formatCurrency } from "../../utils/formatCurrency";
 import { formatDate } from "../../utils/formatDate";
 import { canPayApplication, getApplicationPayment } from "../../utils/applicationPayment";
 import { startApplicationPayment } from "./applicationService";
+import { redirectToPaystack } from "../../utils/paystackUrl";
 
 // Shows the student where their program payment stands and, once the application
 // is approved, a button that opens Paystack checkout.
@@ -20,7 +21,7 @@ export default function ApplicationPaymentCallout({ application, compact = false
     try {
       const result = await startApplicationPayment(application.id);
       if (!result?.authorizationUrl) throw new Error("We couldn't open secure checkout. Please try again.");
-      window.location.assign(result.authorizationUrl);
+      redirectToPaystack(result.authorizationUrl);
     } catch (error) {
       setMessage(error.message || "We couldn't open secure checkout. Please try again.");
       setStarting(false);
