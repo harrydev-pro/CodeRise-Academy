@@ -9,6 +9,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useApiResource } from "../../hooks/useApiResource";
 import ApplicationPaymentCallout from "../../features/applications/ApplicationPaymentCallout";
 import DashboardTourCard from "../../features/tour/DashboardTourCard";
+import PremiumCountdown from "../../features/premium/PremiumCountdown";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -39,6 +40,9 @@ export default function Dashboard() {
           <div className="ui-progress"><span style={{ width: `${stats.overallProgress}%` }} /></div>
         </div>
       </section>
+
+      {/* Premium: "X days left" (prizes, grants, cancelled plans) or "renews …" (paid plans). */}
+      <PremiumCountdown countdown={stats.premium ?? null} variant="card" />
 
       <DashboardTourCard />
 

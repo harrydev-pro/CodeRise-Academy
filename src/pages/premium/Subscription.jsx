@@ -17,6 +17,8 @@ import {
 } from "../../features/premium/premiumService";
 import { PREMIUM_FROM_PRICE } from "../../features/premium/samplePremium";
 import { cycleWord, formatDate, formatPrice, formatUsd } from "../../features/premium/premiumFormat";
+import PremiumCountdown from "../../features/premium/PremiumCountdown";
+import { countdownFromSubscription } from "../../features/premium/countdownMath";
 
 const SUPPORT_EMAIL = "support@coderiseacademy.com";
 const CANCEL_REASONS = [
@@ -64,6 +66,8 @@ export default function Subscription() {
   const lapsed = isLapsed(sub);
   const currentName = planName(plans, sub.plan);
   const sample = { sample: data.isSample };
+  // Lapsed (failed card, period over) has its own alert instead.
+  const countdown = lapsed ? null : data.premium === undefined ? countdownFromSubscription(sub) : data.premium;
 
   async function run(kind, action, success) {
     setBusy(kind);
@@ -139,6 +143,9 @@ export default function Subscription() {
               </div>
               <span className={`community-tag ${tag.className}`}>{tag.label}</span>
             </div>
+
+            {/* A cancelled plan already has its own "Keep Premium" button below. */}
+            <PremiumCountdown countdown={countdown} action={!sub.pendingChange && !lapsed} />
 
             {paid && complimentary ? (
               <>
