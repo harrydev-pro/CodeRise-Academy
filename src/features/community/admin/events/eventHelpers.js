@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { csvCell } from "../../../../utils/csv.js";
 
 // Shared constants, formatters and small hooks for the admin Collaboration, Team and Hackathon
 // screens (A05–A11). Components live in EventControls.jsx; requests in adminEventsService.js.
@@ -106,12 +107,6 @@ export function criteriaTotal(criteria) {
 
 // ---------- CSV export (built in the browser) ----------
 
-function csvCell(value) {
-  const text = value === null || value === undefined ? "" : String(value);
-  // Neutralise spreadsheet formulas and quote every cell.
-  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
-  return `"${safe.replace(/"/g, '""')}"`;
-}
 
 // columns: [{ label, value: (row) => any }]
 export function downloadCsv(filename, columns, rows) {

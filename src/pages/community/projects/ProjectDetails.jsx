@@ -27,6 +27,7 @@ import { getProjectDetail, startProject } from "../../../features/community/proj
 import ProjectTimer from "../../../features/community/projects/ProjectTimer";
 import { useLiveTimer } from "../../../features/community/projects/useProjectTimer";
 import { downloadUrl } from "../../../features/community/projects/downloads";
+import { safeHref } from "../../../utils/safeHref.js";
 
 const PROGRESS_STEPS = [
   { value: "not_started", label: "Not started" },
@@ -78,7 +79,7 @@ export default function ProjectDetails() {
   const Icon = style.icon;
   const submitPath = `/community/projects/${encodeURIComponent(project.slug)}/submit`;
   const brief = project.resources?.find((item) => item.kind === "pdf");
-  const briefUrl = project.briefUrl ?? brief?.url;
+  const briefUrl = safeHref(project.briefUrl ?? brief?.url);
 
   const timerState = timer?.state ?? (viewerStatus === "not_started" ? "not_started" : "running");
 
@@ -232,14 +233,14 @@ export default function ProjectDetails() {
                 <ul className="cmp-ref-images">
                   {project.referenceImages.map((image) => (
                     <li key={image.caption || image.url}>
-                      {image.url ? (
+                      {safeHref(image.url) ? (
                         <figure>
-                          <a href={image.url} target="_blank" rel="noreferrer" className="cmp-ref-open" aria-label={`Open ${image.caption || "reference image"} full size`}>
+                          <a href={safeHref(image.url)} target="_blank" rel="noreferrer" className="cmp-ref-open" aria-label={`Open ${image.caption || "reference image"} full size`}>
                             <img src={image.url} alt={image.caption} loading="lazy" />
                           </a>
                           <figcaption>
                             <span>{image.caption}</span>
-                            <a href={downloadUrl(image.url)} download className="cmp-ref-download" aria-label={`Download ${image.caption || "reference image"}`}>
+                            <a href={safeHref(downloadUrl(image.url))} download className="cmp-ref-download" aria-label={`Download ${image.caption || "reference image"}`}>
                               <Download size={15} aria-hidden="true" /> Download
                             </a>
                           </figcaption>
@@ -325,8 +326,8 @@ export default function ProjectDetails() {
                     );
                     return (
                       <li key={resource.name}>
-                        {resource.url
-                          ? <a href={resource.url} target="_blank" rel="noreferrer" aria-label={label}>{content}</a>
+                        {safeHref(resource.url)
+                          ? <a href={safeHref(resource.url)} target="_blank" rel="noreferrer" aria-label={label}>{content}</a>
                           : <button type="button" onClick={unavailable} aria-label={label}>{content}</button>}
                       </li>
                     );

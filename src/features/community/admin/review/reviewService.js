@@ -1,6 +1,7 @@
 import { queryString, uploadFile } from "../../../../services/api/api";
 import { requestData } from "../../../../services/api/dataClient";
 import { buildReviewStore, sampleSubmissionDetail, SAMPLE_COMPETITION_CATEGORIES } from "./sampleReview";
+import { csvCell } from "../../../../utils/csv.js";
 
 // Admin: competitions, payments, results and the submission review queue (A12–A18).
 //
@@ -218,12 +219,6 @@ const matches = (text, term) => !term || text.toLowerCase().includes(term.trim()
 
 // ---------- CSV export ----------
 
-function csvCell(value) {
-  const text = value === null || value === undefined ? "" : String(value);
-  // Leading = + - @ would run as a formula in spreadsheet apps.
-  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
 export function toCsv(header, rows) {
   return [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
 }

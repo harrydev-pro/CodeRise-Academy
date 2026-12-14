@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { csvCell } from "../../../../utils/csv.js";
 
 // Helpers shared by the admin "manage" screens (A19–A27). Components live in manageControls.jsx.
 
@@ -52,10 +53,7 @@ export function initials(name = "") {
 
 // ---------- CSV export ----------
 
-const csvCell = (value) => {
-  const text = value === null || value === undefined ? "" : String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-};
+// csvCell (src/utils/csv.js) neutralises spreadsheet formulas such as "=HYPERLINK(...)".
 export const toCsv = (rows) => rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
 
 export function downloadCsv(filename, rowsOrText) {

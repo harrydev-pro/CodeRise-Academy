@@ -27,7 +27,7 @@ export function QuizSettings({ topic, quiz, onSaved }) {
     setSaving(true);
     setNotice(null);
     try {
-      await api.put(`/admin/topics/${topic.id}/quiz`, {
+      await api.put(`/admin/topics/${encodeURIComponent(topic.id)}/quiz`, {
         title: form.title.trim(), passMark: Number(form.passMark), questionsPerAttempt: numberOrNull(form.questionsPerAttempt),
         timeLimitMinutes: numberOrNull(form.timeLimitMinutes), maxAttempts: numberOrNull(form.maxAttempts),
         randomizeQuestions: form.randomizeQuestions, showExplanations: form.showExplanations, published: form.published,
@@ -121,7 +121,7 @@ function ImportPanel({ quizId, onImported }) {
     setBusy(true);
     setError("");
     try {
-      const result = await api.post(`/admin/quizzes/${quizId}/questions/import`, { format, content, dryRun }, "report");
+      const result = await api.post(`/admin/quizzes/${encodeURIComponent(quizId)}/questions/import`, { format, content, dryRun }, "report");
       setReport(result);
       if (!dryRun) {
         onImported();
@@ -172,7 +172,7 @@ function ImportPanel({ quizId, onImported }) {
 
 export function QuestionBank({ quiz, onChanged }) {
   const [search, setSearch] = useState("");
-  const { data: questions, loading, error, reload } = useApiResource(`/admin/quizzes/${quiz.id}/questions`, "questions");
+  const { data: questions, loading, error, reload } = useApiResource(`/admin/quizzes/${encodeURIComponent(quiz.id)}/questions`, "questions");
   const [editing, setEditing] = useState(null);
   const [panel, setPanel] = useState("");
   const [saving, setSaving] = useState(false);
@@ -183,8 +183,8 @@ export function QuestionBank({ quiz, onChanged }) {
     setSaving(true);
     setNotice(null);
     try {
-      if (id) await api.patch(`/admin/questions/${id}`, body);
-      else await api.post(`/admin/quizzes/${quiz.id}/questions`, body);
+      if (id) await api.patch(`/admin/questions/${encodeURIComponent(id)}`, body);
+      else await api.post(`/admin/quizzes/${encodeURIComponent(quiz.id)}/questions`, body);
       setEditing(null);
       setPanel("");
       setNotice({ tone: "info", text: "Question saved." });
@@ -236,7 +236,7 @@ export function QuestionBank({ quiz, onChanged }) {
                     <button type="button" className="btn btn-ghost btn-sm" onClick={() => save({ published: !item.published }, item.id)}>{item.published ? "Hide" : "Publish"}</button>
                     <button type="button" className="btn btn-ghost btn-sm btn-danger-text" onClick={async () => {
                       if (!window.confirm("Delete this question? Past attempts keep their own copy.")) return;
-                      try { await api.delete(`/admin/questions/${item.id}`); refresh(); } catch (deleteError) { setNotice({ tone: "error", text: deleteError.message }); }
+                      try { await api.delete(`/admin/questions/${encodeURIComponent(item.id)}`); refresh(); } catch (deleteError) { setNotice({ tone: "error", text: deleteError.message }); }
                     }}>Delete</button>
                   </div>
                 </>

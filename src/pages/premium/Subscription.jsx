@@ -19,6 +19,8 @@ import { PREMIUM_FROM_PRICE } from "../../features/premium/samplePremium";
 import { cycleWord, formatDate, formatPrice, formatUsd } from "../../features/premium/premiumFormat";
 import PremiumCountdown from "../../features/premium/PremiumCountdown";
 import { countdownFromSubscription } from "../../features/premium/countdownMath";
+import { redirectToPaystack } from "../../utils/paystackUrl";
+import { safeHref } from "../../utils/safeHref.js";
 
 const SUPPORT_EMAIL = "support@coderiseacademy.com";
 const CANCEL_REASONS = [
@@ -74,7 +76,7 @@ export default function Subscription() {
     try {
       const result = await action();
       if (result?.authorizationUrl) {
-        window.location.assign(result.authorizationUrl);
+        redirectToPaystack(result.authorizationUrl);
         return true;
       }
       setToast({ type: "success", message: typeof success === "function" ? success(result) : success });
@@ -270,8 +272,8 @@ export default function Subscription() {
                           <td className="is-number"><strong>{formatUsd(invoice.amountUsd)}</strong></td>
                           <td><span className={`community-tag ${status.className}`}>{status.label}</span></td>
                           <td>
-                            {invoice.receiptUrl ? (
-                              <a href={invoice.receiptUrl} target="_blank" rel="noreferrer" className="cmpr-receipt-link">
+                            {safeHref(invoice.receiptUrl) ? (
+                              <a href={safeHref(invoice.receiptUrl)} target="_blank" rel="noreferrer" className="cmpr-receipt-link">
                                 {invoice.receiptNumber}<span className="sr-only"> (opens in a new tab)</span>
                               </a>
                             ) : invoice.receiptNumber ? (

@@ -167,8 +167,8 @@ export default function MyCommunityProjects() {
                   ))}
                   {project.status === "completed" && (
                     <li>
-                      {project.certificateUrl
-                        ? <a href={project.certificateUrl} target="_blank" rel="noreferrer"><Award size={14} aria-hidden="true" /> Certificate</a>
+                      {safeHref(project.certificateUrl)
+                        ? <a href={safeHref(project.certificateUrl)} target="_blank" rel="noreferrer"><Award size={14} aria-hidden="true" /> Certificate</a>
                         : <Link to="/community/activities?tab=certificates"><Award size={14} aria-hidden="true" /> Certificate</Link>}
                     </li>
                   )}

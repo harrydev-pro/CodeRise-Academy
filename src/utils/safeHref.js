@@ -15,3 +15,9 @@ export function safeHref(value) {
     return undefined;
   }
 }
+
+// True for a same-site path such as "/community/events" (not "//host" or "/\host"), which is
+// safe to hand to a router <Link to>. Use safeHref() for anything else.
+export function isInternalPath(value) {
+  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\");
+}

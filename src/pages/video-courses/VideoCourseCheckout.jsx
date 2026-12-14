@@ -11,6 +11,7 @@ import { useApiResource } from "../../hooks/useApiResource";
 import { api } from "../../services/api/api";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { formatLongDuration } from "../../utils/formatDuration";
+import { redirectToPaystack } from "../../utils/paystackUrl";
 
 export default function VideoCourseCheckout() {
   const { courseId } = useParams();
@@ -38,11 +39,7 @@ export default function VideoCourseCheckout() {
       const result = await api.post(`/payments/paystack/initialize/course/${encodeURIComponent(course.id)}`, {});
       const checkoutUrl = result?.authorizationUrl;
       if (!checkoutUrl) throw new Error("Secure checkout is unavailable right now. Please try again.");
-      const parsedUrl = new URL(checkoutUrl);
-      if (parsedUrl.protocol !== "https:" || parsedUrl.hostname !== "checkout.paystack.com") {
-        throw new Error("We couldn't verify the secure payment page. Please contact support.");
-      }
-      window.location.assign(parsedUrl.href);
+      redirectToPaystack(checkoutUrl);
     } catch (paymentError) {
       setError(paymentError.message || "We couldn't start secure checkout. Please try again.");
       setStarting(false);

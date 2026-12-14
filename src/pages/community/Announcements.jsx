@@ -9,6 +9,7 @@ import { getAnnouncements, markAllAnnouncementsRead, markAnnouncementRead, saveE
 import { FilterChip } from "../../features/community/listControls";
 import { useCommunityList, useUrlFilters } from "../../features/community/listHooks";
 import { useAuth } from "../../hooks/useAuth";
+import { isInternalPath, safeHref } from "../../utils/safeHref.js";
 
 const CATEGORIES = [
   { value: "projects", label: "Projects", tag: "Projects", tone: "green", icon: FolderOpen },
@@ -188,7 +189,10 @@ function CategoryTag({ category }) {
 
 function ActionLink({ action, onOpen, className }) {
   if (!action) return null;
-  return <Link to={action.to} className={className} onClick={onOpen}>{action.label}</Link>;
+  if (isInternalPath(action.to)) return <Link to={action.to} className={className} onClick={onOpen}>{action.label}</Link>;
+  const href = safeHref(action.to);
+  if (!href) return null;
+  return <a href={href} className={className} onClick={onOpen} target="_blank" rel="noopener noreferrer">{action.label}<span className="sr-only"> (opens in a new tab)</span></a>;
 }
 
 function PinnedAnnouncement({ item, unread, onOpen }) {
@@ -211,8 +215,8 @@ function PinnedAnnouncement({ item, unread, onOpen }) {
         {(item.action || item.secondaryAction) && (
           <div className="community-hackathon-buttons">
             <ActionLink action={item.action} onOpen={onOpen} className="btn btn-primary btn-sm" />
-            {item.secondaryAction && (
-              <a href={item.secondaryAction.href} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" onClick={onOpen}>
+            {safeHref(item.secondaryAction?.href) && (
+              <a href={safeHref(item.secondaryAction.href)} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm" onClick={onOpen}>
                 <ExternalLink size={15} aria-hidden="true" /> {item.secondaryAction.label}<span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}

@@ -49,9 +49,9 @@ function Editor({ project, trackId, levels = [] }) {
     setSaving(true);
     setNotice(null);
     try {
-      const saved = project ? await api.patch(`/admin/projects/${project.id}`, body, "project") : await api.post(`/admin/tracks/${trackId}/projects`, body, "project");
+      const saved = project ? await api.patch(`/admin/projects/${encodeURIComponent(project.id)}`, body, "project") : await api.post(`/admin/tracks/${encodeURIComponent(trackId)}/projects`, body, "project");
       setNotice({ tone: "info", text: "Project saved." });
-      if (!project) navigate(`/admin/projects/${saved.id}`, { replace: true });
+      if (!project) navigate(`/admin/projects/${encodeURIComponent(saved.id)}`, { replace: true });
     } catch (error) {
       setNotice({ tone: "error", text: error.message });
     } finally {
@@ -100,7 +100,7 @@ function Editor({ project, trackId, levels = [] }) {
       <div className="ui-form-actions">
         {project && <Button type="button" variant="ghost" className="btn-danger-text" onClick={async () => {
           if (!window.confirm(`Remove "${project.title}"? Projects with submissions are archived instead, so the submissions are kept.`)) return;
-          try { const result = await api.delete(`/admin/projects/${project.id}`); window.alert(result.message || "Project deleted."); navigate(`/admin/projects?trackId=${project.trackId}`); } catch (error) { setNotice({ tone: "error", text: error.message }); }
+          try { const result = await api.delete(`/admin/projects/${encodeURIComponent(project.id)}`); window.alert(result.message || "Project deleted."); navigate(`/admin/projects?trackId=${encodeURIComponent(project.trackId)}`); } catch (error) { setNotice({ tone: "error", text: error.message }); }
         }}>Delete project</Button>}
         <Button type="submit" loading={saving}>Save project</Button>
       </div>
@@ -119,7 +119,7 @@ export default function AdminProjectEditor() {
   const levels = (track.data?.levels || []).map((level) => level.title);
   return (
     <section className="admin-page admin-core">
-      <Link to={`/admin/projects${trackId ? `?trackId=${trackId}` : ""}`} className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
+      <Link to={`/admin/projects${trackId ? `?trackId=${encodeURIComponent(trackId)}` : ""}`} className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All projects</Link>
       <PageHeader eyebrow={project?.track?.title || track.data?.title || "PRACTICAL PROJECT"} title={isNew ? "New project" : project?.title || "Edit project"} />
       {isNew && (
         <div className="ui-card ui-form">

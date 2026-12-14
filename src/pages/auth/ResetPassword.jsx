@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { LockKeyhole } from "lucide-react";
 
@@ -13,6 +13,14 @@ export default function ResetPassword() {
     password: "",
     confirmPassword: "",
   });
+
+  // The token has been read into the form, so take it out of the address bar and browser
+  // history (keeping React Router's own history state), where it could be seen or synced later.
+  useEffect(() => {
+    if (window.location.hash) {
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+    }
+  }, []);
 
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
