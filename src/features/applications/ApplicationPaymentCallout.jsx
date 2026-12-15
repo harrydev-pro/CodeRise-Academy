@@ -30,16 +30,20 @@ export default function ApplicationPaymentCallout({ application, compact = false
 
   if (canPayApplication(application)) {
     const retry = payment.status === "pending" || payment.status === "failed";
+    const refunded = payment.status === "refunded";
+    const refundNote = refunded
+      ? ` Your earlier payment was refunded${payment.refundedAt ? ` on ${formatDate(payment.refundedAt)}` : ""}.`
+      : "";
     return (
       <div className="application-payment-callout">
         <p>
-          <strong>{retry ? "Finish your payment" : "Your application was approved"}</strong>
+          <strong>{refunded ? "Payment refunded" : retry ? "Finish your payment" : "Your application was approved"}</strong>
           {compact
-            ? `Pay ${formatCurrency(payment.amount, payment.currency)} to secure your place.`
-            : `Pay the program fee of ${formatCurrency(payment.amount, payment.currency)} to secure your place.${payment.status === "failed" ? " Your last attempt didn't go through." : ""}`}
+            ? `Pay ${formatCurrency(payment.amount, payment.currency)} to secure your place.${refundNote}`
+            : `Pay the program fee of ${formatCurrency(payment.amount, payment.currency)} to secure your place.${payment.status === "failed" ? " Your last attempt didn't go through." : ""}${refundNote}`}
         </p>
         <Button size={compact ? "sm" : "md"} loading={starting} onClick={pay}>
-          <CreditCard size={17} aria-hidden="true" /> {starting ? "Opening checkout…" : retry ? "Try payment again" : "Pay now"}
+          <CreditCard size={17} aria-hidden="true" /> {starting ? "Opening checkout…" : retry ? "Try payment again" : refunded ? "Pay again" : "Pay now"}
         </Button>
         {message && <p className="application-payment-message" role="alert">{message}</p>}
       </div>
@@ -61,7 +65,7 @@ export default function ApplicationPaymentCallout({ application, compact = false
       <p className="application-feedback">
         <strong>Payment refunded:</strong> your payment of {formatCurrency(payment.amount, payment.currency)}
         {payment.refundedAt ? ` was refunded on ${formatDate(payment.refundedAt)}` : " was refunded"}, so it no longer
-        counts towards this program. Contact CodeRise Academy if you still want a place.
+        counts towards this program.
       </p>
     );
   }
