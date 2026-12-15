@@ -13,6 +13,7 @@ const PAYMENT_LABELS = {
   failed: "Payment Failed",
   abandoned: "Payment Failed",
   waived: "Payment Waived",
+  refunded: "Refunded",
 };
 
 // Values an admin can record by hand (bank transfer, cash, scholarship, correction).
@@ -54,13 +55,15 @@ export function getApplicationPayment(application) {
     reference: payment.reference || application?.paymentReference || "",
     method: payment.method || "",
     paidAt: payment.paidAt || application?.paidAt || "",
+    refundedAt: payment.refundedAt || "",
     settled: status === "successful" || status === "waived" || amount <= 0,
   };
 }
 
 // A student can pay once the application is approved, the program has a price,
-// and nothing has been paid or waived yet.
+// and nothing has been paid or waived yet. After a refund the academy decides what happens
+// next, so the student does not get a "Pay now" button again.
 export function canPayApplication(application) {
   const payment = getApplicationPayment(application);
-  return application?.status === "Approved" && !payment.settled;
+  return application?.status === "Approved" && !payment.settled && payment.status !== "refunded";
 }

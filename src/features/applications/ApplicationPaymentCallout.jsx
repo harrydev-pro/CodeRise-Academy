@@ -56,6 +56,15 @@ export default function ApplicationPaymentCallout({ application, compact = false
       </p>
     );
   }
+  if (payment.status === "refunded") {
+    return (
+      <p className="application-feedback">
+        <strong>Payment refunded:</strong> your payment of {formatCurrency(payment.amount, payment.currency)}
+        {payment.refundedAt ? ` was refunded on ${formatDate(payment.refundedAt)}` : " was refunded"}, so it no longer
+        counts towards this program. Contact CodeRise Academy if you still want a place.
+      </p>
+    );
+  }
   if (payment.status === "waived") {
     return <p className="application-feedback"><strong>No payment needed:</strong> the academy has waived the fee for this program.</p>;
   }
