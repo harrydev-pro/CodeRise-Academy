@@ -61,9 +61,9 @@ export function getApplicationPayment(application) {
 }
 
 // A student can pay once the application is approved, the program has a price,
-// and nothing has been paid or waived yet. After a refund the academy decides what happens
-// next, so the student does not get a "Pay now" button again.
+// and nothing has been paid or waived yet. A refunded payment no longer counts, so the
+// student can pay again.
 export function canPayApplication(application) {
   const payment = getApplicationPayment(application);
-  return application?.status === "Approved" && !payment.settled && payment.status !== "refunded";
+  return application?.status === "Approved" && !payment.settled;
 }
