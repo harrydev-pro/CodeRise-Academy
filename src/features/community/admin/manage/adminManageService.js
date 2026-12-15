@@ -640,3 +640,23 @@ export const setShowcaseCover = (submissionId, imageUrl, { sample } = {}) => mut
   },
   sample,
 );
+
+// ---------- Leaderboard (admin view of /community/leaderboard, with emails) ----------
+
+export const LEADERBOARD_PAGE_SIZE = 25;
+export const LEADERBOARD_PERIODS = [
+  { value: "weekly", label: "This week" },
+  { value: "monthly", label: "This month" },
+  { value: "alltime", label: "All time" },
+];
+
+export function getAdminLeaderboard(filters) {
+  const params = { ...filters, pageSize: filters.pageSize ?? LEADERBOARD_PAGE_SIZE };
+  return load(`/admin/community/leaderboard${queryString(params)}`, (r) => Array.isArray(r?.entries), () => ({
+    entries: [],
+    pagination: { page: 1, totalPages: 1, total: 0, pageSize: params.pageSize },
+    period: params.period || "monthly",
+    periodLabel: "",
+    categories: [],
+  }));
+}
