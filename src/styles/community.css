@@ -687,6 +687,8 @@ a.community-leader:focus-visible { outline: 2px solid var(--cm-blue); outline-of
 .community-collab-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .community-collab-card h3 { margin: 0; color: var(--cm-ink); font-size: 1.05rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .community-skill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; padding: 0; list-style: none; }
+.community-collab-roles { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 4px; color: var(--cm-muted); font-size: 0.82rem; font-weight: 600; }
+.community-collab-roles ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .community-skill { padding: 2px 8px; border-radius: var(--cm-radius-sm); color: var(--cm-text); background: var(--cm-neutral-tint); font-size: 0.78rem; font-weight: 500; }
 .community-collab-card .community-project-meta { margin-bottom: 4px; }
 .community-collab-card-footer {
