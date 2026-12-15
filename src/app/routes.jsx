@@ -121,6 +121,7 @@ const AdminCommunityPremiumPlans = lazy(() => import("../pages/admin/community/m
 const AdminCommunitySubscriptions = lazy(() => import("../pages/admin/community/manage/AdminCommunitySubscriptions"));
 const AdminCommunityBadges = lazy(() => import("../pages/admin/community/manage/AdminCommunityBadges"));
 const AdminCommunityPoints = lazy(() => import("../pages/admin/community/manage/AdminCommunityPoints"));
+const AdminCommunityLeaderboard = lazy(() => import("../pages/admin/community/manage/AdminCommunityLeaderboard"));
 const AdminCommunitySettings = lazy(() => import("../pages/admin/community/manage/AdminCommunitySettings"));
 const AdminCommunityModeration = lazy(() => import("../pages/admin/community/manage/AdminCommunityModeration"));
 const AdminCollaborations = lazy(() => import("../pages/admin/community/events/AdminCollaborations"));
@@ -295,6 +296,7 @@ export default function AppRoutes() {
         <Route path="community/subscriptions" element={<AdminCommunitySubscriptions />} />
         <Route path="community/badges" element={<AdminCommunityBadges />} />
         <Route path="community/points" element={<AdminCommunityPoints />} />
+        <Route path="community/leaderboard" element={<AdminCommunityLeaderboard />} />
         <Route path="community/moderation" element={<AdminCommunityModeration />} />
         <Route path="community/settings" element={<AdminCommunitySettings />} />
         <Route path="community/*" element={adminCommunityPending("Community")} />

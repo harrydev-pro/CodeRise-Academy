@@ -142,6 +142,7 @@ export const adminCommunityNavigation = [
   { label: "Subscriptions", path: "/admin/community/subscriptions" },
   { label: "Badges", path: "/admin/community/badges" },
   { label: "Points", path: "/admin/community/points" },
+  { label: "Leaderboard", path: "/admin/community/leaderboard" },
   { label: "Reports & moderation", path: "/admin/community/moderation" },
   { label: "Settings", path: "/admin/community/settings" },
 ];
