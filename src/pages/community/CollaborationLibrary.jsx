@@ -174,9 +174,17 @@ function CollaborationCard({ item, canOpenPremium }) {
           {noTeams ? "No teams yet" : full ? "Teams full" : `${item.openSlots} ${item.openSlots === 1 ? "slot" : "slots"} open`}
         </span>
       </div>
-      <p className="community-project-track">{item.teamType}</p>
+      {item.teamType && <p className="community-project-track">{item.teamType}</p>}
       <h3>{item.title}</h3>
       <p className="community-project-text">{item.description}</p>
+      {item.roles?.length > 0 && (
+        <div className="community-collab-roles">
+          <span>Roles</span>
+          <ul aria-label="Roles in each team">
+            {item.roles.map((role) => <li key={role} className="community-tag tag-blue">{role}</li>)}
+          </ul>
+        </div>
+      )}
       {item.skills?.length > 0 && (
         <ul className="community-skill-list" aria-label="Skills">
           {item.skills.map((skill) => <li key={skill} className="community-skill">{skill}</li>)}
