@@ -233,7 +233,9 @@ export default function Subscription() {
                   <button type="button" className="btn btn-outline" onClick={paymentMethod} disabled={Boolean(busy)}>
                     {busy === "payment" ? "Opening…" : "Update payment method"}
                   </button>
-                  {!sub.pendingChange && (
+                  {/* Hidden only when the subscription is already set to end. A scheduled plan or
+                      billing switch can still be cancelled (the backend drops the switch). */}
+                  {sub.pendingChange?.plan !== "free" && (
                     <button type="button" className="btn btn-outline community-btn-danger-outline cmpr-cancel-button" onClick={() => setDialog({ kind: "cancel" })} disabled={Boolean(busy)}>
                       Cancel subscription
                     </button>
