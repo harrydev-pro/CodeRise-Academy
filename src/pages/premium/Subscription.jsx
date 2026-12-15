@@ -15,7 +15,6 @@ import {
   resumeSubscription,
   updatePaymentMethod,
 } from "../../features/premium/premiumService";
-import { PREMIUM_FROM_PRICE } from "../../features/premium/samplePremium";
 import { cycleWord, formatDate, formatPrice, formatUsd } from "../../features/premium/premiumFormat";
 import PremiumCountdown from "../../features/premium/PremiumCountdown";
 import { countdownFromSubscription } from "../../features/premium/countdownMath";
@@ -46,6 +45,12 @@ const INVOICE_TAG = {
 
 // A card that failed after the paid period ended (Paystack is still retrying it).
 const isLapsed = (sub) => sub.status === "past_due" && Boolean(sub.renewsAt) && new Date(sub.renewsAt).getTime() <= Date.now();
+
+// Lowest monthly price among the paid plans, from the live plan list (set in Admin > Plans).
+const fromPrice = (plans) => {
+  const prices = plans.map((plan) => Number(plan.monthlyUsd)).filter((price) => Number.isFinite(price) && price > 0);
+  return prices.length ? Math.min(...prices) : null;
+};
 
 const planName = (plans, id) => plans.find((plan) => plan.id === id)?.name ?? (id === "plus" || id === "premium" ? "Premium" : "Free");
 
@@ -238,7 +243,9 @@ export default function Subscription() {
             ) : (
               <div className="cmpr-free-state">
                 <p>You're on the Free plan. Free learning, free projects and free events stay free. Premium adds advanced projects, Premium teams and masterclasses.</p>
-                <Link to="/premium" className="btn community-btn-premium">See Premium plans · from {PREMIUM_FROM_PRICE}</Link>
+                <Link to="/premium" className="btn community-btn-premium">
+                  {fromPrice(plans) ? `See Premium plans · from ${formatUsd(fromPrice(plans))}/mo` : "See Premium plans"}
+                </Link>
               </div>
             )}
           </section>
