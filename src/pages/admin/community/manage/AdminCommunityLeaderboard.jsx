@@ -38,15 +38,19 @@ export default function AdminCommunityLeaderboard() {
   const list = useCommunityList(getAdminLeaderboard, filters);
   const [toast, setToast, closeToast] = useToastState();
   const data = list.data;
+  // Read through ?. everywhere outside the {data && …} block: the React Compiler can evaluate
+  // these while the list is still loading (data === null).
+  const entries = data?.entries ?? [];
 
   function exportPage() {
+    if (!data) return;
     const rows = [["Rank", "Name", "Username", "Email", "Track", "Points", "Plan", "Account"],
-      ...data.entries.map((entry) => [entry.rank, entry.name, entry.username ? `@${entry.username}` : "", entry.email, entry.category, entry.points, entry.premium ? "Premium" : "Free", entry.status])];
-    downloadCsv(`leaderboard-${data.period}${filters.category ? `-${filters.category}` : ""}-page-${data.pagination.page}.csv`, rows);
+      ...entries.map((entry) => [entry.rank, entry.name, entry.username ? `@${entry.username}` : "", entry.email, entry.category, entry.points, entry.premium ? "Premium" : "Free", entry.status])];
+    downloadCsv(`leaderboard-${data?.period ?? "monthly"}${filters.category ? `-${filters.category}` : ""}-page-${data?.pagination?.page ?? 1}.csv`, rows);
     setToast({ type: "success", message: "The members on this page were exported as CSV." });
   }
 
-  const pageSize = data?.pagination.pageSize ?? LEADERBOARD_PAGE_SIZE;
+  const pageSize = data?.pagination?.pageSize ?? LEADERBOARD_PAGE_SIZE;
 
   return (
     <section className="admin-page community-admin cam-page">
