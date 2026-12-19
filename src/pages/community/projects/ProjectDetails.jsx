@@ -43,11 +43,13 @@ const RESOURCE_STYLE = {
 };
 
 // Where the viewer is on the progress list. Completed counts as Approved; corrections replace it.
+// Approved is the end of the list, so once there every step, Approved included, shows as done.
 function progressSteps(status) {
   const steps = status === "needs_corrections"
     ? [...PROGRESS_STEPS.slice(0, 4), { value: "needs_corrections", label: "Needs corrections" }]
     : PROGRESS_STEPS;
   const current = status === "completed" ? "approved" : status;
+  if (current === "approved") return steps.map((step) => ({ ...step, state: "done" }));
   const index = Math.max(0, steps.findIndex((step) => step.value === current));
   return steps.map((step, position) => ({ ...step, state: position < index ? "done" : position === index ? "current" : "todo" }));
 }
