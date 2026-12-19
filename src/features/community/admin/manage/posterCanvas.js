@@ -106,9 +106,39 @@ function drawCover(ctx, image, width, height) {
   ctx.drawImage(image, (width - w) / 2, (height - h) / 2, w, h);
 }
 
+// Round photo of the person, or their initials in a round badge when there is no photo.
+function drawAvatar(ctx, person, x, y, diameter, theme) {
+  const r = diameter / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(x + r, y + r, r, 0, Math.PI * 2);
+  ctx.closePath();
+  if (person.image) {
+    ctx.clip();
+    const scale = Math.max(diameter / person.image.naturalWidth, diameter / person.image.naturalHeight);
+    const w = person.image.naturalWidth * scale;
+    const h = person.image.naturalHeight * scale;
+    ctx.drawImage(person.image, x + (diameter - w) / 2, y + (diameter - h) / 2, w, h);
+  } else {
+    ctx.fillStyle = theme.accent;
+    ctx.fill();
+    ctx.fillStyle = theme.ink;
+    ctx.textAlign = "center";
+    ctx.font = font(800, diameter * 0.38);
+    ctx.fillText(String(person.initials ?? "").slice(0, 2).toUpperCase(), x + r, y + r + diameter * 0.135);
+  }
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(x + r, y + r, r, 0, Math.PI * 2);
+  ctx.lineWidth = Math.max(2, diameter * 0.035);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+  ctx.stroke();
+}
+
 /**
  * Draws a poster on the canvas (the canvas is resized to the chosen size).
- * design: { theme, eyebrow, badge, stars (0–5), quote (headline is a long quote), headline, subtext, detail, footer, image (HTMLImageElement | null) }
+ * design: { theme, eyebrow, badge, stars (0–5), quote (headline is a long quote), headline, subtext, detail, footer,
+ *   image (HTMLImageElement | null), person ({ image: HTMLImageElement | null, initials } | null: a round photo beside subtext and detail) }
  */
 export function drawPoster(canvas, design, size) {
   const { width, height } = size;
@@ -218,15 +248,26 @@ export function drawPoster(canvas, design, size) {
       : fitText(ctx, design.headline, { weight: 900, size: (landscape ? 92 : 112) * s, min: 52 * s, maxWidth, maxLines: landscape ? 2 : 4 });
     blocks.push({ kind: "text", ...fitted, weight: design.quote ? 800 : 900, color: "#ffffff", lineHeight: fitted.size * (design.quote ? 1.25 : 1.04), gap: 26 * s });
   }
+  // With a person, the name and detail lines sit to the right of their round photo.
+  const avatarSize = 124 * s;
+  const indent = design.person ? avatarSize + 30 * s : 0;
+  const personBlocks = [];
   if (String(design.subtext ?? "").trim()) {
-    const fitted = fitText(ctx, design.subtext, { weight: 700, size: 46 * s, min: 30 * s, maxWidth, maxLines: landscape ? 2 : 3 });
-    blocks.push({ kind: "text", ...fitted, weight: 700, color: theme.accent, lineHeight: fitted.size * 1.22, gap: 18 * s });
+    const fitted = fitText(ctx, design.subtext, { weight: 700, size: 46 * s, min: 30 * s, maxWidth: maxWidth - indent, maxLines: landscape ? 2 : 3 });
+    personBlocks.push({ kind: "text", ...fitted, weight: 700, color: theme.accent, lineHeight: fitted.size * 1.22, gap: 18 * s, indent });
   }
   if (String(design.detail ?? "").trim()) {
-    const fitted = fitText(ctx, design.detail, { weight: 500, size: 34 * s, min: 24 * s, maxWidth, maxLines: landscape ? 2 : 4 });
-    blocks.push({ kind: "text", ...fitted, weight: 500, color: "rgba(255, 255, 255, 0.82)", lineHeight: fitted.size * 1.35, gap: 0 });
+    const fitted = fitText(ctx, design.detail, { weight: 500, size: 34 * s, min: 24 * s, maxWidth: maxWidth - indent, maxLines: landscape ? 2 : 4 });
+    personBlocks.push({ kind: "text", ...fitted, weight: 500, color: "rgba(255, 255, 255, 0.82)", lineHeight: fitted.size * 1.35, gap: 0, indent });
   }
   const heightOf = (block) => (block.lines ? block.lines.length * block.lineHeight : block.height);
+  if (design.person) {
+    // One block: the photo and the lines beside it, centred on each other.
+    const textHeight = personBlocks.reduce((sum, block, index) => sum + heightOf(block) + (index < personBlocks.length - 1 ? block.gap : 0), 0);
+    blocks.push({ kind: "person", parts: personBlocks, textHeight, height: Math.max(avatarSize, textHeight), gap: 0 });
+  } else {
+    blocks.push(...personBlocks);
+  }
   const total = blocks.reduce((sum, block, index) => sum + heightOf(block) + (index < blocks.length - 1 ? block.gap : 0), 0);
   const regionTop = topY + 50 * s;
   let y = Math.max(regionTop, regionTop + (regionBottom - regionTop - total) / (landscape ? 2 : 1.6));
@@ -247,10 +288,20 @@ export function drawPoster(canvas, design, size) {
         ctx.fillStyle = i < block.count ? "#facc15" : "rgba(255, 255, 255, 0.22)";
         ctx.fill();
       }
+    } else if (block.kind === "person") {
+      drawAvatar(ctx, design.person, pad, y + (block.height - avatarSize) / 2, avatarSize, theme);
+      ctx.textAlign = "left";
+      let lineY = y + (block.height - block.textHeight) / 2;
+      for (const part of block.parts) {
+        ctx.font = font(part.weight, part.size);
+        ctx.fillStyle = part.color;
+        part.lines.forEach((line, index) => ctx.fillText(line, pad + part.indent, lineY + part.size * 0.9 + index * part.lineHeight));
+        lineY += heightOf(part) + part.gap;
+      }
     } else {
       ctx.font = font(block.weight, block.size);
       ctx.fillStyle = block.color;
-      block.lines.forEach((line, index) => ctx.fillText(line, pad, y + block.size * 0.9 + index * block.lineHeight));
+      block.lines.forEach((line, index) => ctx.fillText(line, pad + (block.indent || 0), y + block.size * 0.9 + index * block.lineHeight));
     }
     y += heightOf(block) + block.gap;
   }

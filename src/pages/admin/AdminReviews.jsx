@@ -15,6 +15,21 @@ import "../../styles/reviews.css";
 const STATUS_LABEL = { pending: "Pending", approved: "Approved", hidden: "Hidden" };
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" });
 const POST_SIZES = POSTER_SIZES.filter((size) => size.value === "portrait" || size.value === "story");
+const initials = (name) => String(name ?? "").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "CR";
+
+// The reviewer's photo for the post, or null (the post then shows their initials). Loaded with CORS so
+// the canvas can still be saved; a photo that cannot load that way, or takes too long, is skipped.
+function loadPhoto(url) {
+  if (!url) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const image = new Image();
+    const timer = window.setTimeout(() => resolve(null), 8000);
+    image.crossOrigin = "anonymous";
+    image.onload = () => { window.clearTimeout(timer); resolve(image.naturalWidth ? image : null); };
+    image.onerror = () => { window.clearTimeout(timer); resolve(null); };
+    image.src = url;
+  });
+}
 
 // Admin: read student reviews, approve or hide them, feature the best on the home page, add
 // reviews students sent by WhatsApp or email, and download a social media post for a review.
@@ -63,6 +78,7 @@ export default function AdminReviews() {
   async function downloadPost(review, size) {
     try {
       const blob = await posterBlob({
+        person: { image: await loadPhoto(review.avatarUrl), initials: initials(review.name) },
         theme: "night",
         eyebrow: "Student review",
         stars: review.rating,
