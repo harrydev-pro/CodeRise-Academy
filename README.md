@@ -1,42 +1,134 @@
-# CodeRise Academy
+# CodeRise Academy (frontend)
 
-CodeRise Academy is a React frontend built with Vite and React Router. The UI is organized into public, authentication, student, and administration routes; frontend API requests are centralized in `src/services/api/client.js`.
+The web app for CodeRise Academy: public pages, student learning, the community area, and the admin console. It is a React single-page app built with Vite and hosted on Vercel at <https://code-rise-academy.vercel.app>.
+
+The API lives in a separate repository, `coderise-academy-backend667` (Express + Prisma, hosted on Render). This repo contains no server code.
+
+## Tech stack
+
+- React 19 with the React Compiler (Babel preset in `vite.config.js`)
+- Vite 8, React Router 7
+- Tailwind CSS v4 (via `@tailwindcss/vite`)
+- Zustand for auth state, lucide-react for icons
+- Playwright (+ axe-core) for end-to-end and accessibility tests
+
+## Prerequisites
+
+- Node.js 20.19+ or 22.12+ (required by Vite 8)
+- For real data: the backend running locally (see the backend repo's README). Without it, the app still opens, but API calls fail (see "Sample data in development" below).
 
 ## Run locally
 
 ```sh
 npm install
-npm run dev
+cp .env.example .env.local   # optional; the defaults work with a local backend on port 3000
+npm run dev                  # http://localhost:5173
 ```
 
-## Validate
+Restart `npm run dev` after changing `.env.local` or after starting/stopping the local backend.
 
-```sh
-npm run lint
-npm run build
-```
+### Frontend settings
 
-## Backend API
+All settings start with `VITE_`, which means they are compiled into browser code. Put only public values here; database, SMTP, signing and Redis credentials belong in the backend. See `.env.example`.
+
+| Setting | What it does |
+| --- | --- |
+| `VITE_DEV_API_URL` | Local backend that `npm run dev` proxies `/api` to. Default `http://localhost:3000`. |
+| `VITE_PRODUCTION_API_URL` | Live Render backend. Used by `npm run preview`, and by `npm run dev` only when the fallback below is allowed. |
+| `VITE_ALLOW_PROD_PROXY` | Set to `true` in `.env.local` to let `npm run dev` use the **live** backend when the local one is not ready. A red banner is shown while this is active. Ignored in CI. |
+| `VITE_AUTH_BYPASS` | Set to `true` to open the app as a fake signed-in user, for UI work. Only works under the Vite dev server on `localhost`, `127.0.0.1` or `[::1]`; production builds ignore it. The backend is not bypassed, so calls that need a real session still fail. |
+| `VITE_AUTH_BYPASS_ROLE` | `student` or `admin`: which area the bypass opens as. |
+
+No API URL setting is needed for production; see the next section.
+
+## How the app reaches the backend
 
 The browser always calls the API on the website's own origin under `/api` (see `src/services/api/client.js`).
 
-- **Production (Vercel):** `vercel.json` rewrites `/api/*` to the Render backend and removes the `/api` prefix. Because the browser only ever talks to the Vercel domain, the HttpOnly session cookie and CSRF cookie are first-party. Safari on iPhone blocks third-party cookies, so do not point the frontend directly at the `onrender.com` URL. Leave `VITE_API_BASE_URL` unset in Vercel. If the backend URL changes, update the destination in `vercel.json`.
-- **Local development:** `npm run dev` checks `VITE_DEV_API_URL` (default `http://localhost:3000`) at startup. Vite proxies `/api/*` there. It falls back to `VITE_PRODUCTION_API_URL` (the live Render backend) only when the local backend is not ready **and** `VITE_ALLOW_PROD_PROXY=true` is set in `.env.local`; a red banner is shown while that happens. CI never uses the live backend. Restart Vite after starting or stopping the local backend so it can select the right target. The browser continues to call only the local site's `/api` path.
-- **Local production preview:** `npm run preview` proxies `/api/*` to `VITE_PRODUCTION_API_URL` (default the Render backend). Deployed Vercel sites use the rewrite above; Vite itself does not run in the deployment.
+- **Production (Vercel):** `vercel.json` rewrites `/api/*` to the Render backend and removes the `/api` prefix. Because the browser only ever talks to the Vercel domain, the HttpOnly session cookie and CSRF cookie are first-party. Safari on iPhone blocks third-party cookies, so do not point the frontend directly at the `onrender.com` URL. If the backend URL changes, update the destination in `vercel.json`.
+- **Local development:** at startup, `npm run dev` probes `VITE_DEV_API_URL` + `/health/ready`. If it answers, Vite proxies `/api/*` there. It falls back to `VITE_PRODUCTION_API_URL` only when the local backend is not ready **and** `VITE_ALLOW_PROD_PROXY=true`. Otherwise it prints a warning and API calls fail until you start the backend and restart Vite.
+- **Local production preview:** `npm run build && npm run preview` proxies `/api/*` to `VITE_PRODUCTION_API_URL`. Deployed Vercel sites use the rewrite above; Vite itself does not run in the deployment.
 
-`VITE_` settings are compiled into browser code and must contain only public configuration; database, SMTP, signing, and Redis credentials belong in the backend environment. The browser keeps no access token in local storage, and mutating requests include a CSRF token.
+The browser keeps no access token in local storage, and every mutating request carries a CSRF token. Safe `GET` requests are retried a couple of times on 502/503/504 while Render wakes up.
 
 `vercel.json` also sends every non-file path to `index.html`, so refreshing a page such as `/dashboard` works.
 
-## Route groups
+### Sample data in development
 
-- Public: `/`, `/about`, `/contact`, `/programs`, `/programs/:programId`, `/video-courses`, `/video-courses/:courseId`, `/apply/:programId`
-- Authentication: `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`
-- Student: `/dashboard`, `/profile`, `/my-learning`, `/my-applications`, `/my-submissions` (My Projects), `/my-results` (Quiz History), `/my-video-courses`, `/notifications`
-- Free Learning: `/free-learning`, `/free-learning/:trackId`, `/free-learning/:trackId/lessons/:topicId`, `/free-learning/:trackId/quizzes/:quizId` (+ `/results`), `/free-learning/:trackId/projects` (+ `/:projectId`, `/:projectId/submit`)
-- Video lessons: `/video-courses/:courseId/lessons/:lessonId`
-- Administration (admins only, loaded on demand): `/admin` (analytics), `/admin/users`, `/admin/applications`, `/admin/programs`, `/admin/learning` (tracks, levels, topics, notes, quizzes, question import), `/admin/projects`, `/admin/submissions`, `/admin/video-courses`, `/admin/reports`, `/admin/activity`, `/admin/notifications`
+Some newer areas (community, premium, reviews) fall back to built-in sample data when the API returns 404 or the call fails, **in development only** (`import.meta.env.DEV`). This lets those screens be built before their endpoints exist; many of them show a notice while sample data is in use. Production builds never do this; they show the real error.
+
+## Routes
+
+Defined in `src/app/routes.jsx`. Admin pages are loaded on demand.
+
+- **Public:** `/`, `/about`, `/contact`, `/privacy`, `/tour`, `/programs`, `/programs/:programId`, `/apply/:programId`, `/application-confirmation(/:applicationId)`, `/video-courses`, `/video-courses/:courseId`, `/video-courses/:courseId/checkout`, `/verify-certificate(/:number)`, `/payments/return` (Paystack returns here)
+- **Authentication:** `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`
+- **Student (signed in):** `/dashboard`, `/profile`, `/notifications`, `/my-learning`, `/my-applications`, `/my-submissions` (My Projects), `/my-results` (Quiz History), `/my-video-courses`, `/my-review`, `/video-courses/:courseId/lessons/:lessonId`
+- **Free Learning:** `/free-learning`, `/free-learning/:trackId`, `/free-learning/:trackId/lessons/:lessonId`, `/free-learning/:trackId/quizzes/:quizId` (+ `/results`), `/free-learning/:trackId/projects` (+ `/:projectId`, `/:projectId/submit`), `/free-learning/:trackId/certificate`
+- **Premium:** `/premium`, `/premium/checkout`, `/account/subscription`
+- **Community (`/community/*`):** home, `projects` (+ `/:slug`, `/:slug/submit`), `my-projects`, `collaborate` (+ `/:id`, `/:id/team/new`), `teams/:teamId` (tasks, chat, files, submission), `hackathons` (+ `/:id`, `/:id/workspace`, `/:id/submit`), `competitions` (+ `/:id`, `/:id/register`, `/:id/checkout`, `/:id/entry`, `/:id/results`), `showcase`, `u/:username`, `leaderboard`, `people`, `announcements`, `activities`. Unbuilt paths show a "coming soon" placeholder.
+- **Admin (admins only):** `/admin` (overview), `users` (+ `/:userId`), `applications`, `payments`, `reviews`, `programs`, `learning` (tracks, topics, quizzes), `projects`, `submissions`, `video-courses`, `reports`, `activity`, `notifications`
+- **Admin community (`/admin/community/*`):** overview, analytics, projects, collaborations, teams, hackathons, competitions (editors, participants, results), submissions, announcements, post maker, members, judges, premium plans, subscriptions, badges, points, leaderboard, moderation, settings. `/admin/community/payments` redirects to the Community tab of `/admin/payments`.
+
+`/student` redirects to `/dashboard`; unknown paths show the 404 page.
+
+## Integrations
+
+- **Paystack:** the backend creates the checkout and returns an `authorizationUrl`; the browser goes there and Paystack sends the user back to `/payments/return`, which asks the backend to verify. Used for program fees, video courses, competition entries and Premium. Card details never touch this app. The expected payment endpoints are in [`docs/program-payments-api.md`](docs/program-payments-api.md) (the API contract the frontend expects from the backend).
+- **Cloudinary:** admin lesson-video uploads go from the browser straight to Cloudinary in 20 MB chunks, using an upload signature from the backend; files are served from `res.cloudinary.com`.
+
+## PWA
+
+`public/manifest.webmanifest` makes the site installable. `public/sw.js` caches an offline page (`public/offline.html`) and never caches `/api` calls. The service worker is registered only in production builds (`main.jsx`), so it does not interfere with `npm run dev`.
+
+## Security headers
+
+`vercel.json` sets a Content-Security-Policy plus `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS on every page. The CSP allows only this site, Google Fonts, Cloudinary (`connect-src`), and YouTube-nocookie / Vimeo embeds (`frame-src`). **Adding a new third-party host (script, API, iframe, font) means editing the CSP in `vercel.json`**, or the browser will block it in production.
+
+## Project structure
+
+```text
+App.jsx, main.jsx    App root and entry point (repo root, not src/)
+index.html           HTML shell
+src/app/routes.jsx   All routes
+src/pages/           One component per screen (public, auth, student, admin, community, ...)
+src/features/        Feature logic, API service modules and components, grouped by area
+src/components/      Shared UI, layout and feedback components
+src/layouts/         Public, auth, student, community and admin layouts
+src/services/api/    API client (same-origin /api, CSRF, retries)
+src/store/           Zustand auth store and providers
+src/config/          App config, navigation, dev auth bypass
+src/utils/           Formatting and payment helpers
+public/              Static files, PWA manifest, service worker
+tests/               Playwright specs and helpers
+docs/                API contracts the frontend expects
+scripts/audit.mjs    Runs Playwright and writes a JSON/text report to audit-output/
+```
+
+## Checks and tests
+
+```sh
+npm run lint    # ESLint
+npm run build   # production build into dist/
+```
+
+End-to-end tests use Playwright:
+
+```sh
+npx playwright install   # once, to download the browsers
+npm run test:e2e         # run all tests (starts npm run dev if it is not running)
+npm run test:e2e:ui      # interactive mode
+npm run test:e2e:report  # open the last HTML report
+```
+
+The tests mock every `/api` call, so no backend is needed. Each test runs in five viewport projects: `mobile-375`, `mobile-414`, `tablet-768`, `desktop-1280` and `desktop-1440`. GitHub Actions (`.github/workflows/playwright.yml`) runs the suite on every push and pull request to `main` and uploads the report.
 
 ## Deployment
 
-See `DEPLOYMENT.md` in the backend project for the full, ordered deployment steps.
+The frontend is deployed on Vercel from this repo:
+
+- Framework preset: Vite. Build command `npm run build`, output directory `dist`.
+- `vercel.json` provides the `/api` rewrite to Render, the SPA fallback to `index.html`, caching for `/assets` and `/videos`, and the security headers.
+- No environment variables are needed for the API: the rewrite handles it. If the Render URL changes, update `vercel.json` (and `VITE_PRODUCTION_API_URL` in `.env.example`).
+
+For the backend side (Render, database, and the order of steps), see `DEPLOYMENT.md` in the backend repository.
