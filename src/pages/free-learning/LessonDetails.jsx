@@ -10,7 +10,14 @@ import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { useApiResource } from "../../hooks/useApiResource";
 import { markLessonCompleted } from "../../features/free-learning/progressService";
 
+// The route element is reused when "Next topic" changes :lessonId, so remount the page per topic.
+// Otherwise the new topic inherits the previous one's "just completed" state and message.
 export default function LessonDetails() {
+  const { lessonId } = useParams();
+  return <LessonDetailsPage key={lessonId} />;
+}
+
+function LessonDetailsPage() {
   const { trackId, lessonId } = useParams();
   const lessonResource = useApiResource(`/learning/lessons/${encodeURIComponent(lessonId)}`, "lesson", null);
   const progressResource = useApiResource("/learning/progress", "progress");
