@@ -21,6 +21,8 @@ export default function VideoLessonPlayer() {
   const [completedNow, setCompletedNow] = useState(() => new Set());
   const [saveError, setSaveError] = useState("");
   const [marking, setMarking] = useState(false);
+  // Set when an uploaded video ended but the server did not count it as watched enough yet.
+  const [notWatchedEnough, setNotWatchedEnough] = useState(false);
   const videoRef = useRef(null);
   const lastSaved = useRef(0);
 
@@ -36,10 +38,15 @@ export default function VideoLessonPlayer() {
     };
     try {
       const saved = await api.put(`/video/lessons/${encodeURIComponent(lessonId)}/progress`, body, "progress");
-      if (saved.completed) setCompletedNow((previous) => new Set(previous).add(lessonId));
+      if (saved?.completed) {
+        setCompletedNow((previous) => new Set(previous).add(lessonId));
+        setNotWatchedEnough(false);
+      }
       setSaveError("");
+      return saved;
     } catch (error) {
       setSaveError(error.message || "Your progress could not be saved.");
+      return null;
     }
   }
 
@@ -50,6 +57,7 @@ export default function VideoLessonPlayer() {
   });
   useEffect(() => () => {
     if (videoRef.current && videoRef.current.currentTime > 0) saveRef.current();
+    setNotWatchedEnough(false);
   }, [lessonId]);
 
   if (courseResource.loading || lessonResource.loading || accessResource.loading) return <div className="page-container"><Loader label="Loading lesson…" /></div>;
@@ -66,6 +74,14 @@ export default function VideoLessonPlayer() {
   const percentage = lessons.length ? Math.round((lessons.filter((item) => completedIds.has(item.id)).length / lessons.length) * 100) : 0;
   const source = videoSource(lesson.videoUrl);
   const resumeAt = lesson.progress && !lesson.progress.completed ? lesson.progress.positionSeconds : 0;
+  // Uploaded videos are completed by the server from real watch time (about 90% watched); a
+  // manual "complete" is ignored for them. YouTube / Vimeo lessons keep the manual button.
+  const completesAutomatically = source.kind === "file";
+
+  async function finishedVideo() {
+    const saved = await saveProgress({ completed: true });
+    if (saved && !saved.completed) setNotWatchedEnough(true);
+  }
 
   async function markComplete() {
     setMarking(true);
@@ -100,7 +116,7 @@ export default function VideoLessonPlayer() {
                   }
                 }}
                 onPause={() => saveProgress()}
-                onEnded={() => saveProgress({ completed: true })}
+                onEnded={finishedVideo}
               >
                 Your browser does not support video playback.
               </video>
@@ -136,6 +152,12 @@ export default function VideoLessonPlayer() {
             <div className="video-lesson-actions">
               {isComplete ? (
                 <span className="ui-pill green"><CheckCircle2 size={14} aria-hidden="true" /> Lesson completed</span>
+              ) : completesAutomatically ? (
+                <p className={notWatchedEnough ? "field-error" : "muted-text"} role="status">
+                  {notWatchedEnough
+                    ? "Not completed yet: this lesson completes when you've watched most of the video. Skipped parts don't count, so go back to anything you missed."
+                    : "This lesson completes when you've watched most of the video."}
+                </p>
               ) : (
                 <Button variant="outline" onClick={markComplete} loading={marking}>Mark as complete</Button>
               )}

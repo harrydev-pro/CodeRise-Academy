@@ -46,7 +46,8 @@ No API URL setting is needed for production; see the next section.
 The browser always calls the API on the website's own origin under `/api` (see `src/services/api/client.js`).
 
 - **Production (Vercel):** `vercel.json` rewrites `/api/*` to the Render backend and removes the `/api` prefix. Because the browser only ever talks to the Vercel domain, the HttpOnly session cookie and CSRF cookie are first-party. Safari on iPhone blocks third-party cookies, so do not point the frontend directly at the `onrender.com` URL. If the backend URL changes, update the destination in `vercel.json`.
-- **Local development:** at startup, `npm run dev` probes `VITE_DEV_API_URL` + `/health/ready`. If it answers, Vite proxies `/api/*` there. It falls back to `VITE_PRODUCTION_API_URL` only when the local backend is not ready **and** `VITE_ALLOW_PROD_PROXY=true`. Otherwise it prints a warning and API calls fail until you start the backend and restart Vite.
+- **Local development:** at startup, `npm run dev` probes `VITE_DEV_API_URL` + `/health/ready`. If it answers, Vite proxies `/api/*` there. It falls back to `VITE_PRODUCTION_API_URL` only when the local backend is not ready **and** `VITE_ALLOW_PROD_PROXY=true`. Otherwise it prints a warning and API calls fail until you start the backend and restart Vite. While `/api` goes to the live backend, a red "LIVE DATA" banner is pinned to the bottom of every page. Playwright and CI never use the live backend: `playwright.config.js` forces `VITE_ALLOW_PROD_PROXY=false` and CI always starts its own dev server.
+- **Backend setting to match:** the production backend's `FRONTEND_URL` (its CORS / cookie allow-list) should list only the real site origins (the Vercel domain, and later the custom domain), never `http://localhost:5173`. Local development reaches the live backend through the Vite proxy, so it does not need to be allowed there.
 - **Local production preview:** `npm run build && npm run preview` proxies `/api/*` to `VITE_PRODUCTION_API_URL`. Deployed Vercel sites use the rewrite above; Vite itself does not run in the deployment.
 
 The browser keeps no access token in local storage, and every mutating request carries a CSRF token. Safe `GET` requests are retried a couple of times on 502/503/504 while Render wakes up.
@@ -61,7 +62,7 @@ A guest who fills in `/apply/:programId` is sent to `/login`; the form is kept i
 
 ### Sample data in development
 
-Some newer areas (community, premium, reviews) fall back to built-in sample data when the API returns 404 or the call fails, **in development only** (`import.meta.env.DEV`). This lets those screens be built before their endpoints exist; many of them show a notice while sample data is in use. Production builds never do this; they show the real error.
+Some newer areas (community, premium, reviews) fall back to built-in sample data when the API returns 404 or the call fails, **in development only** (`import.meta.env.DEV`). This lets those screens be built before their endpoints exist; many of them show a notice while sample data is in use. Production builds never do this; they show the real error. As a safety net, `vite.config.js` refuses to run a production build when `NODE_ENV` is not `production` (for example a stray `NODE_ENV=development` in the shell or CI), because that build would include the sample data and the dev login bypass.
 
 ## Routes
 
@@ -78,9 +79,14 @@ Defined in `src/app/routes.jsx`. Admin pages are loaded on demand.
 
 `/student` redirects to `/dashboard`; unknown paths show the 404 page.
 
+Rules the screens follow because the backend enforces them:
+- **Competition results:** only a full admin can reorder entries, set placements, save the ranking or publish. Judges (`viewerRole: "reviewer"`) see the results page read-only, with a note saying so.
+- **Video lessons:** uploaded video files (`.mp4`, `.webm`, `.mov`) complete automatically once the server has seen about 90% of the video watched, so they have no "Mark as complete" button. If a video ends before that, the lesson says it is not completed yet. YouTube and Vimeo lessons keep the button. The player saves the position and duration every 15 seconds, on pause, when the video ends and when leaving the lesson.
+- **Team invites:** an invite is for one role. When `teams[].viewerInvite` is set, the team card says "You're invited as …", and the join dialog has that role chosen and locked. Joining then happens straight away (`joined: true`).
+
 ## Integrations
 
-- **Paystack:** the backend creates the checkout and returns an `authorizationUrl`; the browser goes there and Paystack sends the user back to `/payments/return`, which asks the backend to verify. Used for program fees, video courses, competition entries and Premium. Card details never touch this app. The expected payment endpoints are in [`docs/program-payments-api.md`](docs/program-payments-api.md) (the API contract the frontend expects from the backend).
+- **Paystack:** the backend creates the checkout and returns an `authorizationUrl`; the browser goes there and Paystack sends the user back to `/payments/return`, which asks the backend to verify. Used for program fees, video courses, competition entries and Premium. Card details never touch this app. Before any redirect the browser checks the address with `src/utils/paystackUrl.js`: checkouts must be `https://checkout.paystack.com` (the same rule the backend applies), and the Premium "update card" page must be https on `paystack.com`. Anything else shows an error instead of leaving the site. The expected payment endpoints are in [`docs/program-payments-api.md`](docs/program-payments-api.md) (the API contract the frontend expects from the backend).
 - **Cloudinary:** admin lesson-video uploads go from the browser straight to Cloudinary in 20 MB chunks, using an upload signature from the backend; files are served from `res.cloudinary.com`.
 
 ## PWA
@@ -89,7 +95,9 @@ Defined in `src/app/routes.jsx`. Admin pages are loaded on demand.
 
 ## Security headers
 
-`vercel.json` sets a Content-Security-Policy plus `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS on every page. The CSP allows only this site, Google Fonts, Cloudinary (`connect-src`), and YouTube-nocookie / Vimeo embeds (`frame-src`). **Adding a new third-party host (script, API, iframe, font) means editing the CSP in `vercel.json`**, or the browser will block it in production.
+`vercel.json` sets a Content-Security-Policy plus `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS on every page. The CSP allows only this site, Google Fonts, Cloudinary (`connect-src`), and YouTube-nocookie / Vimeo embeds (`frame-src`). It also sends `Cross-Origin-Opener-Policy: same-origin` (the app opens no sign-in or payment pop-ups that need to talk back to it). **Adding a new third-party host (script, API, iframe, font) means editing the CSP in `vercel.json`**, or the browser will block it in production.
+
+`img-src` and `media-src` allow any `https:` host on purpose: lesson videos, note images and project links point at hosts that admins and students choose. HSTS is not marked `preload`: preloading is a long-term commitment for the whole domain and all its subdomains, so add it only once the custom domain is live and every subdomain serves HTTPS.
 
 ## Project structure
 
@@ -127,7 +135,11 @@ npm run test:e2e:ui      # interactive mode
 npm run test:e2e:report  # open the last HTML report
 ```
 
-The tests mock every `/api` call, so no backend is needed. Each test runs in five viewport projects: `mobile-375`, `mobile-414`, `tablet-768`, `desktop-1280` and `desktop-1440`. GitHub Actions (`.github/workflows/playwright.yml`) runs the suite on every push and pull request to `main` and uploads the report.
+The tests mock every `/api` call, so no backend is needed. Each test runs in five viewport projects: `mobile-375`, `mobile-414`, `tablet-768`, `desktop-1280` and `desktop-1440`. GitHub Actions (`.github/workflows/playwright.yml`) runs the suite on every push and pull request to `main` and uploads the report. The workflow has read-only permissions (`contents: read`) and its actions are pinned to commit SHAs; when updating an action, replace the SHA and keep the version comment.
+
+`tests/security-helpers.spec.js` checks the small security helpers in the browser: CSV cells that would run as spreadsheet formulas, the Paystack redirect check, and `safeHref` / `isInternalPath`.
+
+Admin API paths always wrap ids in `encodeURIComponent()` (or the `enc()` alias in the service files), including ids that came from the API, so a strange id can never change which endpoint is called. CSV exports build every cell with `csvCell()` from `src/utils/csv.js`.
 
 ## Deployment
 

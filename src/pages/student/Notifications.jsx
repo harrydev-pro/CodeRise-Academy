@@ -79,7 +79,7 @@ export default function Notifications() {
     if (!notification.read && !readNow.has(notification.id)) {
       setReadNow((previous) => new Set(previous).add(notification.id));
       try {
-        await api.post(`/notifications/${notification.id}/read`, {});
+        await api.post(`/notifications/${encodeURIComponent(notification.id)}/read`, {});
       } catch (requestError) {
         setReadNow((previous) => { const next = new Set(previous); next.delete(notification.id); return next; });
         setActionError(requestError.message || "Could not mark this notification as read.");
@@ -93,7 +93,7 @@ export default function Notifications() {
     setRemoving((previous) => new Set(previous).add(notificationId));
     setActionError("");
     try {
-      await api.delete(`/notifications/${notificationId}`);
+      await api.delete(`/notifications/${encodeURIComponent(notificationId)}`);
       reload();
     } catch (requestError) {
       setActionError(requestError.message || "Could not remove this notification.");

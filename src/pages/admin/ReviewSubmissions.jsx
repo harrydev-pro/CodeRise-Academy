@@ -26,7 +26,7 @@ function ReviewForm({ submission, onSaved }) {
     setSaving(true);
     setNotice(null);
     try {
-      await api.patch(`/admin/submissions/${submission.id}/review`, { status: form.status, feedback: form.feedback.trim(), score });
+      await api.patch(`/admin/submissions/${encodeURIComponent(submission.id)}/review`, { status: form.status, feedback: form.feedback.trim(), score });
       // Shown at page level: with a status filter, the reviewed card may leave the list.
       onSaved(`Review saved for ${submission.student.name} (${form.status}). The student has been notified.`);
     } catch (error) {

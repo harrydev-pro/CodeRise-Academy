@@ -172,6 +172,8 @@ export default function CollaborationDetails() {
                   const pendingHere = viewerRequest?.teamId === team.id;
                   const isViewerTeam = viewerTeam?.id === team.id;
                   const firstOpen = openTeams[0]?.id === team.id;
+                  // A pending invite to this team is for one role: the viewer joins in that role.
+                  const invitedRoleId = team.viewerInvite?.roleId || "";
                   return (
                     <li key={team.id} className={`cmt-team${full ? " is-full" : ""}`}>
                       <div className="cmt-team-head">
@@ -206,10 +208,10 @@ export default function CollaborationDetails() {
                                 type="button"
                                 className={`btn btn-sm ${firstOpen ? "btn-primary" : "btn-outline"}`}
                                 disabled={!canJoin}
-                                aria-label={`Request to join ${team.name}`}
+                                aria-label={invitedRoleId ? `Join ${team.name} as ${roleName(invitedRoleId)}` : `Request to join ${team.name}`}
                                 onClick={() => setJoining(team)}
                               >
-                                Request to join
+                                {invitedRoleId ? "Join (invited)" : "Request to join"}
                               </button>
                             )
                           )}
@@ -221,6 +223,7 @@ export default function CollaborationDetails() {
                           {team.openRoles.map((roleId) => <span key={roleId} className="community-tag tag-blue">{roleName(roleId)}</span>)}
                         </p>
                       )}
+                      {!full && invitedRoleId && !isViewerTeam && <p className="cmt-open-roles"><span className="community-tag tag-green">You're invited as {roleName(invitedRoleId)}</span></p>}
                     </li>
                   );
                 })}
@@ -295,8 +298,13 @@ export default function CollaborationDetails() {
         roleName={roleName}
         onClose={() => setJoining(null)}
         onSubmit={async (values) => {
-          await requestToJoinTeam(item.id, joining.id, values, { sample });
-          setToast({ type: "success", message: `Request sent to ${joining.name}. The leader will accept or reject it.` });
+          const result = await requestToJoinTeam(item.id, joining.id, values, { sample });
+          setToast({
+            type: "success",
+            message: result?.joined
+              ? `You joined ${joining.name} as ${roleName(values.roleId)}.`
+              : `Request sent to ${joining.name}. The leader will accept or reject it.`,
+          });
           setJoining(null);
           reload();
         }}
@@ -320,8 +328,10 @@ function JoinDialog({ team, roleName, onClose, onSubmit }) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const open = Boolean(team);
-  const roles = team?.openRoles ?? [];
-  const chosen = roles.length === 1 ? roles[0] : roleId;
+  // An invite is for one role (the backend refuses any other), so that role is chosen and locked.
+  const invitedRoleId = team?.viewerInvite?.roleId || "";
+  const roles = invitedRoleId ? [invitedRoleId] : team?.openRoles ?? [];
+  const chosen = invitedRoleId || (roles.length === 1 ? roles[0] : roleId);
 
   function close() {
     setRoleId("");
@@ -347,13 +357,20 @@ function JoinDialog({ team, roleName, onClose, onSubmit }) {
   }
 
   return (
-    <Modal open={open} onClose={close} title={team ? `Request to join ${team.name}` : ""} description={team ? `Led by ${team.leaderName}. Pick the open position you want to take.` : ""}>
+    <Modal
+      open={open}
+      onClose={close}
+      title={team ? `${invitedRoleId ? "Join" : "Request to join"} ${team.name}` : ""}
+      description={team ? (invitedRoleId
+        ? `Led by ${team.leaderName}. You were invited as ${roleName(invitedRoleId)}, so you join in that role straight away. To take a different role, ask the leader for a new invite.`
+        : `Led by ${team.leaderName}. Pick the open position you want to take.`) : ""}
+    >
       <form className="community-report-form" onSubmit={submit} noValidate>
         <fieldset>
           <legend>Position</legend>
           {roles.map((id) => (
             <label key={id} className="community-radio">
-              <input type="radio" name="join-role" value={id} checked={chosen === id} onChange={() => { setRoleId(id); setError(""); }} />
+              <input type="radio" name="join-role" value={id} checked={chosen === id} disabled={Boolean(invitedRoleId)} onChange={() => { setRoleId(id); setError(""); }} />
               {roleName(id)}
             </label>
           ))}
@@ -363,7 +380,7 @@ function JoinDialog({ team, roleName, onClose, onSubmit }) {
         {error && <p className="field-error" role="alert">{error}</p>}
         <div className="community-comment-actions">
           <button type="button" className="btn btn-outline btn-sm" onClick={close}>Cancel</button>
-          <button type="submit" className="btn btn-primary btn-sm" disabled={sending}>{sending ? "Sending…" : "Send request"}</button>
+          <button type="submit" className="btn btn-primary btn-sm" disabled={sending}>{sending ? "Sending…" : invitedRoleId ? "Join team" : "Send request"}</button>
         </div>
       </form>
     </Modal>

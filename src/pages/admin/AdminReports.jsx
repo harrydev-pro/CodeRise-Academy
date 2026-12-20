@@ -16,8 +16,8 @@ export default function AdminReports() {
   const reports = useApiResource("/admin/reports", "reports");
   const [type, setType] = useState("registrations");
   const [range, setRange] = useState(() => ({ from: day(new Date(Date.now() - 29 * 86400000)), to: day(new Date()) }));
-  const report = useApiResource(`/admin/reports/${type}${queryString(range)}`, "report", null);
-  const csvHref = `${API_BASE_URL}/admin/reports/${type}${queryString({ ...range, format: "csv" })}`;
+  const report = useApiResource(`/admin/reports/${encodeURIComponent(type)}${queryString(range)}`, "report", null);
+  const csvHref = `${API_BASE_URL}/admin/reports/${encodeURIComponent(type)}${queryString({ ...range, format: "csv" })}`;
 
   return (
     <section className="admin-page admin-core">

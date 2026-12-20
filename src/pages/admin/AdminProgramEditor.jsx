@@ -52,7 +52,7 @@ function Editor({ program }) {
     setSaving(true);
     setNotice(null);
     try {
-      const saved = program ? await api.patch(`/admin/programs/${program.id}`, body, "program") : await api.post("/admin/programs", body, "program");
+      const saved = program ? await api.patch(`/admin/programs/${encodeURIComponent(program.id)}`, body, "program") : await api.post("/admin/programs", body, "program");
       setNotice({ tone: "info", text: "Program saved." });
       if (!program) navigate(`/admin/programs/${saved.id}`, { replace: true });
     } catch (error) {
@@ -66,7 +66,7 @@ function Editor({ program }) {
   async function remove() {
     if (!window.confirm(`Remove "${program.title}"? Programs with applications are archived (hidden) instead, so their records are kept.`)) return;
     try {
-      const result = await api.delete(`/admin/programs/${program.id}`);
+      const result = await api.delete(`/admin/programs/${encodeURIComponent(program.id)}`);
       window.alert(result.message || "Program deleted.");
       navigate("/admin/programs");
     } catch (error) {

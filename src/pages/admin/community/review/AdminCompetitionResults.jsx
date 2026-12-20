@@ -21,7 +21,8 @@ import { useCommunityList } from "../../../../features/community/listHooks";
 
 const PRIZE_KEY = { first: "first", second: "second", third: "third" };
 
-// A16 Results management. Judges score entries; admins and assigned judges rank and publish.
+// A16 Results management. Judges score entries; only a full admin ranks and publishes (the
+// backend refuses ranking changes from judges, so judges get a read-only view).
 // The backend issues prizes, certificates, points and emails when results are published.
 export default function AdminCompetitionResults() {
   const { competitionId } = useParams();
@@ -58,7 +59,9 @@ function ResultsBoard({ data, error, refreshing, reload, onMore }) {
     ...data.entries.filter((entry) => !order.includes(entry.id)),
   ].map((entry) => ({ ...entry, placement: placements[entry.id] ?? entry.placement }));
   const dirty = order.length > 0 || Object.keys(placements).length > 0;
-  const editable = !published;
+  // Judges (viewerRole "reviewer") can see the ranking but only a full admin may change or publish it.
+  const isJudge = data.viewerRole === "reviewer";
+  const editable = !published && !isJudge;
   const unfinished = entries.filter((entry) => entry.judgesDone < entry.judgesTotal);
   const judgeCount = competition.judges?.length ?? 0;
   const status = COMPETITION_STATUS[competition.status] ?? COMPETITION_STATUS.judging;
@@ -135,7 +138,9 @@ function ResultsBoard({ data, error, refreshing, reload, onMore }) {
       {sample && <SampleNotice />}
       {error && <ErrorMessage message={error} onRetry={reload} />}
 
-      <p className="car-info-banner"><ShieldCheck size={18} aria-hidden="true" /> Only administrators and assigned judges can publish official results. Scores come from judges and cannot be edited by students.</p>
+      <p className="car-info-banner"><ShieldCheck size={18} aria-hidden="true" /> {isJudge && !published
+        ? "Only an admin can set the final ranking and publish results. You can see the scores and current placements here."
+        : "Only administrators can rank entries and publish official results. Scores come from judges and cannot be edited by students."}</p>
 
       {data.entries.length === 0 ? (
         <section className="ui-card community-empty">

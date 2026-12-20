@@ -18,7 +18,7 @@ import {
 import { cycleWord, formatDate, formatPrice, formatUsd } from "../../features/premium/premiumFormat";
 import PremiumCountdown from "../../features/premium/PremiumCountdown";
 import { countdownFromSubscription } from "../../features/premium/countdownMath";
-import { redirectToPaystack } from "../../utils/paystackUrl";
+import { redirectToPaystack, redirectToPaystackPage } from "../../utils/paystackUrl";
 import { safeHref } from "../../utils/safeHref.js";
 
 const SUPPORT_EMAIL = "support@coderiseacademy.com";
@@ -81,7 +81,9 @@ export default function Subscription() {
     try {
       const result = await action();
       if (result?.authorizationUrl) {
-        redirectToPaystack(result.authorizationUrl);
+        // "Update card" opens Paystack's hosted card page; every other action is a checkout.
+        if (kind === "payment") redirectToPaystackPage(result.authorizationUrl);
+        else redirectToPaystack(result.authorizationUrl);
         return true;
       }
       setToast({ type: "success", message: typeof success === "function" ? success(result) : success });
