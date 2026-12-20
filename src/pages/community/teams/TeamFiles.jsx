@@ -14,7 +14,7 @@ import {
   deleteTeamFile,
   getTeamFiles,
   kindFromUrl,
-  TEAM_FILE_LIMIT_BYTES,
+  TEAM_FILE_LIMIT_BYTES, TEAM_FILE_LIMIT_MB,
   uploadTeamFile,
 } from "../../../features/community/teams/teamsService";
 
@@ -85,7 +85,7 @@ export default function TeamFiles() {
           onDrop={(event) => { event.preventDefault(); setDragging(false); upload(event.dataTransfer.files); }}
         >
           <strong>Drop files here to share with {team.name}</strong>
-          <span>PDF, PNG, JPG, ZIP, FIG and docs · max 25 MB per file. Bigger files? Add a link instead.</span>
+          <span>PDF, PNG, JPG, ZIP, FIG and docs · max {TEAM_FILE_LIMIT_MB} MB per file. Bigger files? Add a link instead.</span>
           <label className="cmt-inline-field">
             <span>Save to</span>
             <select className="ui-input" value={targetFolder} onChange={(event) => setUploadFolder(event.target.value)}>
@@ -180,7 +180,7 @@ export default function TeamFiles() {
           <section className="community-card cmt-error-card" aria-labelledby="upload-failed-title" role="alert">
             <h2 id="upload-failed-title" className="cmt-card-title">Upload failed</h2>
             <p>
-              {uploadError.message || `${uploadError.name} is ${formatBytes(uploadError.size)}. Files must be 25 MB or smaller — share a YouTube or Drive link instead.`}
+              {uploadError.message || `${uploadError.name} is ${formatBytes(uploadError.size)}. Files must be ${TEAM_FILE_LIMIT_MB} MB or smaller — share a YouTube or Drive link instead.`}
             </p>
             <div className="cmt-button-row">
               <button type="button" className="btn btn-outline btn-sm" onClick={() => setDialog("link")}>Add a link</button>

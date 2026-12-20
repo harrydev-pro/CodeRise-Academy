@@ -51,6 +51,12 @@ The browser always calls the API on the website's own origin under `/api` (see `
 
 The browser keeps no access token in local storage, and every mutating request carries a CSRF token. Safe `GET` requests are retried a couple of times on 502/503/504 while Render wakes up.
 
+If any request other than `/auth/*` returns 401 while someone is signed in (session expired or revoked), the auth store signs the browser out and the app sends them to `/login` with a "Your session ended, please sign in again." message; after signing in they return to the page they were on. The boot check (`/auth/me`), signed-out visitors and the dev auth bypass never trigger this.
+
+Upload limits (`POST /uploads`, purpose `attachment`) are in `src/services/api/api.js`: students 10 MB per file (team files and chat, community project submissions), admins 25 MB (project and competition resources). Keep them in step with the backend's `src/uploads/uploadService.js`.
+
+A guest who fills in `/apply/:programId` is sent to `/login`; the form is kept in this tab's `sessionStorage` and filled back in when they return, and removed once the application is sent.
+
 `vercel.json` also sends every non-file path to `index.html`, so refreshing a page such as `/dashboard` works.
 
 ### Sample data in development
@@ -66,8 +72,8 @@ Defined in `src/app/routes.jsx`. Admin pages are loaded on demand.
 - **Student (signed in):** `/dashboard`, `/profile`, `/notifications`, `/my-learning`, `/my-applications`, `/my-submissions` (My Projects), `/my-results` (Quiz History), `/my-video-courses`, `/my-review`, `/video-courses/:courseId/lessons/:lessonId`
 - **Free Learning:** `/free-learning`, `/free-learning/:trackId`, `/free-learning/:trackId/lessons/:lessonId`, `/free-learning/:trackId/quizzes/:quizId` (+ `/results`), `/free-learning/:trackId/projects` (+ `/:projectId`, `/:projectId/submit`), `/free-learning/:trackId/certificate`
 - **Premium:** `/premium`, `/premium/checkout`, `/account/subscription`
-- **Community (`/community/*`):** home, `projects` (+ `/:slug`, `/:slug/submit`), `my-projects`, `collaborate` (+ `/:id`, `/:id/team/new`), `teams/:teamId` (tasks, chat, files, submission), `hackathons` (+ `/:id`, `/:id/workspace`, `/:id/submit`), `competitions` (+ `/:id`, `/:id/register`, `/:id/checkout`, `/:id/entry`, `/:id/results`), `showcase`, `u/:username`, `leaderboard`, `people`, `announcements`, `activities`. Unbuilt paths show a "coming soon" placeholder.
-- **Admin (admins only):** `/admin` (overview), `users` (+ `/:userId`), `applications`, `payments`, `reviews`, `programs`, `learning` (tracks, topics, quizzes), `projects`, `submissions`, `video-courses`, `reports`, `activity`, `notifications`
+- **Community (`/community/*`):** home, `projects` (+ `/:slug`, `/:slug/submit`), `my-projects`, `collaborate` (+ `/:id`, `/:id/team/new`; older `collaborations/:id` links redirect here), `teams/:teamId` (tasks, chat, files, submission), `hackathons` (+ `/:id`, `/:id/workspace`, `/:id/submit`), `competitions` (+ `/:id`, `/:id/register`, `/:id/checkout`, `/:id/entry`, `/:id/results`), `showcase`, `u/:username`, `leaderboard`, `people`, `announcements`, `activities`. Unbuilt paths show a "coming soon" placeholder.
+- **Admin (admins only):** `/admin` (overview), `users` (+ `/:userId`), `applications`, `payments`, `reviews`, `programs`, `learning` (tracks, topics, quizzes), `projects`, `submissions`, `video-courses`, `reports`, `activity`, `notifications`. Community judges only get the hackathons, competitions and submissions they judge, plus `/admin/notifications`.
 - **Admin community (`/admin/community/*`):** overview, analytics, projects, collaborations, teams, hackathons, competitions (editors, participants, results), submissions, announcements, post maker, members, judges, premium plans, subscriptions, badges, points, leaderboard, moderation, settings. `/admin/community/payments` redirects to the Community tab of `/admin/payments`.
 
 `/student` redirects to `/dashboard`; unknown paths show the 404 page.

@@ -1,4 +1,4 @@
-import { queryString, uploadFile } from "../../../services/api/api";
+import { queryString, STUDENT_ATTACHMENT_MAX_BYTES, STUDENT_ATTACHMENT_MAX_MB, uploadFile } from "../../../services/api/api";
 import { requestData } from "../../../services/api/dataClient";
 import { SAMPLE_COMMUNITY_COLLABORATIONS, SAMPLE_VIEWER_TEAM } from "../sampleCommunityCollaborations";
 import {
@@ -67,7 +67,7 @@ import {
 //               note, folderId, addedBy, updatedAt, size, url, readOnly, viewerCanDelete }],
 //               folders: [{ id, name, count }], total, storage: { usedBytes, limitBytes },
 //               activity: [{ id, text, at }] }
-//   POST   /community/teams/:teamId/files { name, url, size, folderId } (after POST /uploads; max 25 MB)
+//   POST   /community/teams/:teamId/files { name, url, size, folderId } (after POST /uploads; max 10 MB for students)
 //   POST   /community/teams/:teamId/links { name, url, folderId }
 //   POST   /community/teams/:teamId/folders { name } -> { folder }
 //   DELETE /community/teams/:teamId/files/:fileId
@@ -83,7 +83,9 @@ import {
 // On the local dev server, failed requests fall back to an in-memory sample store (the viewer
 // is Amara Okafor, leader of Team Nova), so every button can be tried. Changes last until reload.
 
-export const TEAM_FILE_LIMIT_BYTES = 25 * 1024 * 1024;
+// Team files go through POST /uploads (purpose "attachment"), which allows students 10 MB.
+export const TEAM_FILE_LIMIT_MB = STUDENT_ATTACHMENT_MAX_MB;
+export const TEAM_FILE_LIMIT_BYTES = STUDENT_ATTACHMENT_MAX_BYTES;
 export const TASK_COLUMNS = [
   { value: "todo", label: "To do" },
   { value: "in_progress", label: "In progress" },
@@ -479,9 +481,9 @@ export function setMessagePinned(teamId, messageId, pinned, { sample } = {}) {
   );
 }
 
-// Chat attachments and Files uploads share the 25 MB limit (checked again by the backend).
+// Chat attachments and Files uploads share the 10 MB student upload limit (checked again by the backend).
 export function uploadTeamAttachment(file, { sample } = {}) {
-  if (file.size > TEAM_FILE_LIMIT_BYTES) return Promise.reject(httpError(`${file.name} is too big. Files must be 25 MB or smaller.`, 413));
+  if (file.size > TEAM_FILE_LIMIT_BYTES) return Promise.reject(httpError(`${file.name} is too big. Files must be ${TEAM_FILE_LIMIT_MB} MB or smaller.`, 413));
   return mutate(
     async () => {
       const uploaded = await uploadFile(file, "attachment");
@@ -537,7 +539,7 @@ export function getTeamFiles({ teamId, folder = "" }) {
 }
 
 export function uploadTeamFile(teamId, file, { folderId }, { sample } = {}) {
-  if (file.size > TEAM_FILE_LIMIT_BYTES) return Promise.reject(httpError(`${file.name} is ${formatMb(file.size)}. Files must be 25 MB or smaller.`, 413));
+  if (file.size > TEAM_FILE_LIMIT_BYTES) return Promise.reject(httpError(`${file.name} is ${formatMb(file.size)}. Files must be ${TEAM_FILE_LIMIT_MB} MB or smaller.`, 413));
   return mutate(
     async () => {
       const uploaded = await uploadFile(file, "attachment");

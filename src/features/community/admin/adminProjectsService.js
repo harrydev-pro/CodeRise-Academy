@@ -1,4 +1,4 @@
-import { queryString, uploadFile } from "../../../services/api/api";
+import { queryString, STUDENT_ATTACHMENT_MAX_MB, uploadFile } from "../../../services/api/api";
 import { requestData } from "../../../services/api/dataClient";
 import { PROJECT_CATEGORIES, SAMPLE_COMMUNITY_PROJECTS } from "../sampleCommunityProjects";
 
@@ -26,7 +26,8 @@ export const SUBMISSION_TYPES = [
   { value: "figma", label: "Figma link" },
   { value: "pdf", label: "PDF document" },
   { value: "images", label: "Images (PNG, JPG)" },
-  { value: "zip", label: "ZIP file (max 50 MB)" },
+  // Students upload submissions through POST /uploads, which allows them 10 MB per file.
+  { value: "zip", label: `ZIP file (max ${STUDENT_ATTACHMENT_MAX_MB} MB)` },
 ];
 export const ADMIN_PROJECTS_PAGE_SIZE = 8;
 

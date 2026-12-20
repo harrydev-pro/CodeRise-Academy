@@ -36,6 +36,44 @@ const initialForm = {
   acceptedTerms: false,
 };
 
+// A guest who fills in the form is sent to /login first. The form is kept in this tab's
+// sessionStorage (per program) so it is still filled in when they come back, and removed once
+// the application is sent. It holds only what the form itself shows.
+const DRAFT_KEY_PREFIX = "cr:application-draft:";
+const draftKey = (programId) => `${DRAFT_KEY_PREFIX}${programId}`;
+
+function readDraft(programId) {
+  if (!programId) return null;
+  try {
+    const saved = JSON.parse(window.sessionStorage.getItem(draftKey(programId)) || "null");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return null;
+    // Keep only known fields with the expected types.
+    return Object.fromEntries(
+      Object.entries(initialForm)
+        .filter(([name, fallback]) => typeof saved[name] === typeof fallback)
+        .map(([name]) => [name, saved[name]])
+    );
+  } catch {
+    return null;
+  }
+}
+
+function saveDraft(form) {
+  try {
+    window.sessionStorage.setItem(draftKey(form.programId), JSON.stringify(form));
+  } catch {
+    // Storage unavailable or full: the form just will not be restored.
+  }
+}
+
+function clearDraft(programId) {
+  try {
+    window.sessionStorage.removeItem(draftKey(programId));
+  } catch {
+    // Nothing was saved.
+  }
+}
+
 // The form's starting values come from the signed-in account. When the page is opened
 // directly, the account finishes loading after the first render, so the form is rebuilt
 // once it is known; that pre-fills the student's name and email.
@@ -51,11 +89,15 @@ function ApplicationFormContent({ user }) {
   const programsResource = useApiResource("/catalog/programs", "programs");
   const programs = programsResource.data;
 
-  const [form, setForm] = useState({
-    ...initialForm,
-    fullName: user?.fullName || user?.name || "",
-    email: user?.email || "",
-    programId: requestedProgramId || "",
+  const [form, setForm] = useState(() => {
+    const draft = readDraft(requestedProgramId) || {};
+    return {
+      ...initialForm,
+      ...draft,
+      fullName: draft.fullName || user?.fullName || user?.name || "",
+      email: draft.email || user?.email || "",
+      programId: requestedProgramId || draft.programId || "",
+    };
   });
 
   const [errors, setErrors] = useState({});
@@ -95,6 +137,7 @@ function ApplicationFormContent({ user }) {
     }
 
     if (!user) {
+      saveDraft(form);
       navigate("/login", {
         state: { from: `/apply/${form.programId}` },
       });
@@ -127,6 +170,9 @@ function ApplicationFormContent({ user }) {
 
         acceptedTerms: form.acceptedTerms,
       });
+
+      clearDraft(form.programId);
+      if (requestedProgramId && requestedProgramId !== form.programId) clearDraft(requestedProgramId);
 
       const application = {
         ...savedApplication,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, LogIn } from "lucide-react";
 
@@ -12,7 +12,7 @@ import { homePathFor } from "../../utils/roles";
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, sessionExpired, clearSessionExpired } = useAuth();
 
   const [form, setForm] = useState({
     email: "",
@@ -20,7 +20,14 @@ export default function Login() {
   });
 
   const [errors, setErrors] = useState({});
-  const [message, setMessage] = useState(location.state?.message || "");
+  const [message, setMessage] = useState(
+    location.state?.message || (sessionExpired ? "Your session ended, please sign in again." : "")
+  );
+
+  // The message above was taken from the flag; clear it so it shows once.
+  useEffect(() => {
+    clearSessionExpired();
+  }, [clearSessionExpired]);
   const [loading, setLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState("Signing in…");
   const [showPassword, setShowPassword] = useState(false);

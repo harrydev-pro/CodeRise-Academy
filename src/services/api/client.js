@@ -8,6 +8,18 @@ const RETRYABLE_STATUSES = new Set([502, 503, 504]);
 const RETRY_DELAYS_MS = [2000, 5000];
 let csrfToken = null;
 let csrfTokenRequest = null;
+let unauthorizedHandler = null;
+
+// The auth store registers here so a 401 from any non-/auth request (session expired or
+// revoked) signs the browser out instead of leaving a half-broken signed-in page.
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = typeof handler === 'function' ? handler : null;
+}
+
+function isAuthEndpoint(endpoint) {
+  const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  return /^\/auth(?:[/?#]|$)/.test(path);
+}
 
 // Every request goes to this site's /api, so session cookies and the CSRF token are never sent
 // to another host, even if a full URL slips into an endpoint by mistake.
@@ -97,6 +109,14 @@ export async function apiClient(endpoint, options = {}) {
       headers: { ...headers, 'X-CSRF-Token': refreshedToken },
     }, false);
     payload = await readPayload(response);
+  }
+
+  if (response.status === 401 && unauthorizedHandler && !isAuthEndpoint(endpoint)) {
+    try {
+      unauthorizedHandler(endpoint);
+    } catch {
+      // Never let sign-out bookkeeping hide the original request's error.
+    }
   }
 
   if (!response.ok) {

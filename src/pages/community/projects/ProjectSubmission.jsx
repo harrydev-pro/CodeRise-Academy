@@ -27,6 +27,7 @@ import {
   submitProject,
   uploadSubmissionFile,
 } from "../../../features/community/projects/projectsService";
+import { STUDENT_ATTACHMENT_MAX_MB } from "../../../services/api/api";
 
 const NOTES_LIMIT = 1000;
 const LINK_ICONS = { github: FolderGit2, live: Link2, figma: Link2 };
@@ -68,6 +69,8 @@ function SubmissionForm({ data, briefPath, reload }) {
   const sample = Boolean(data.isSample);
   const rules = project.submission ?? { links: [], files: null };
   const fileRules = rules.files;
+  // Files go through POST /uploads, which caps students at 10 MB whatever the project says.
+  const maxSizeMb = Math.min(Number(fileRules?.maxSizeMb) || STUDENT_ATTACHMENT_MAX_MB, STUDENT_ATTACHMENT_MAX_MB);
   const checks = confirmationsFor(rules);
   const resubmitting = viewerStatus === "needs_corrections";
 
@@ -159,7 +162,7 @@ function SubmissionForm({ data, briefPath, reload }) {
     const accepted = [];
     for (const file of chosen) {
       if (!fileMatchesKinds(file, fileRules.kinds)) problems.push(`${file.name}: upload a ${fileKindsText(fileRules.kinds)} file.`);
-      else if (file.size > fileRules.maxSizeMb * 1024 * 1024) problems.push(`${file.name} is ${formatBytes(file.size)}. Files can be up to ${fileRules.maxSizeMb} MB.`);
+      else if (file.size > maxSizeMb * 1024 * 1024) problems.push(`${file.name} is ${formatBytes(file.size)}. Files can be up to ${maxSizeMb} MB.`);
       else if (accepted.length >= room) problems.push(`${file.name}: you can add up to ${fileRules.maxFiles} files.`);
       else accepted.push(file);
     }
@@ -322,7 +325,7 @@ function SubmissionForm({ data, briefPath, reload }) {
           {fileRules && (
             <section className="community-card cmp-section" aria-labelledby="cmp-files-title">
               <h2 id="cmp-files-title">Files {!fileRules.required && <span className="community-field-optional">(optional)</span>}</h2>
-              <p className="cmp-section-hint">{fileKindsText(fileRules.kinds)}. Up to {fileRules.maxFiles} files, {fileRules.maxSizeMb} MB each.</p>
+              <p className="cmp-section-hint">{fileKindsText(fileRules.kinds)}. Up to {fileRules.maxFiles} files, {maxSizeMb} MB each.</p>
               <label
                 className={`cmp-dropzone${dragging ? " is-dragging" : ""}`}
                 onDragOver={(event) => { event.preventDefault(); setDragging(true); }}

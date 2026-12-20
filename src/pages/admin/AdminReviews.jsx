@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Download, Eye, EyeOff, Plus, Star, Trash2 } from "lucide-react";
 
 import Loader from "../../components/common/Loader";
@@ -39,13 +39,19 @@ export default function AdminReviews() {
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState({ tone: "info", text: "" });
   const [adding, setAdding] = useState(false);
+  // Only the newest load may update the list, so the last tab clicked wins.
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
+    const id = ++requestId.current;
+    const isStale = () => id !== requestId.current;
     setState((current) => ({ ...current, loading: true, error: "" }));
     try {
       const result = await getAdminReviews(status);
+      if (isStale()) return;
       setState({ loading: false, error: "", reviews: result.reviews, counts: result.counts, sample: false });
     } catch (error) {
+      if (isStale()) return;
       // Before the backend is deployed, local development shows sample reviews.
       if (import.meta.env.DEV && error.status === 404) {
         const all = sampleAdminReviews();
