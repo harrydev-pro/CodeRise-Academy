@@ -29,10 +29,14 @@ import {
 //               access: "free"|"premium", minMembers, maxMembers, deadline (ISO), pointsPerMember,
 //               reviewer, roles: [{ id, name, summary, responsibilities, keySkills }],
 //               teams: [{ id, name, leaderName, memberInitials[], maxMembers, openRoles: [roleId],
-//                        status: "forming"|"active" }], deliverables: [string] },
+//                        status: "forming"|"active",
+//                        viewerInvite: { roleId } | null }], deliverables: [string] },
+//               (viewerInvite: the viewer's pending invite to that team. An invite is for one
+//               role; joining in any other role returns 422, so the join dialog locks it.)
 //               viewerHasPremium, viewerTeam: { id, name } | null,
 //               viewerRequest: { teamId, teamName, roleId } | null }
-//   POST   /community/collaborations/:id/teams/:teamId/join-requests { roleId, message } -> { request }
+//   POST   /community/collaborations/:id/teams/:teamId/join-requests { roleId, message }
+//          -> { request, joined } (joined: true when an invite or no-approval project let them straight in)
 //   DELETE /community/collaborations/:id/teams/:teamId/join-requests          (withdraw)
 //   GET    /community/collaborations/:id/invite-check?username= -> { ok, username, name, reason }
 //   POST   /community/collaborations/:id/teams

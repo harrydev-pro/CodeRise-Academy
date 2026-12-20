@@ -79,6 +79,11 @@ Defined in `src/app/routes.jsx`. Admin pages are loaded on demand.
 
 `/student` redirects to `/dashboard`; unknown paths show the 404 page.
 
+Rules the screens follow because the backend enforces them:
+- **Competition results:** only a full admin can reorder entries, set placements, save the ranking or publish. Judges (`viewerRole: "reviewer"`) see the results page read-only, with a note saying so.
+- **Video lessons:** uploaded video files (`.mp4`, `.webm`, `.mov`) complete automatically once the server has seen about 90% of the video watched, so they have no "Mark as complete" button. If a video ends before that, the lesson says it is not completed yet. YouTube and Vimeo lessons keep the button. The player saves the position and duration every 15 seconds, on pause, when the video ends and when leaving the lesson.
+- **Team invites:** an invite is for one role. When `teams[].viewerInvite` is set, the team card says "You're invited as …", and the join dialog has that role chosen and locked. Joining then happens straight away (`joined: true`).
+
 ## Integrations
 
 - **Paystack:** the backend creates the checkout and returns an `authorizationUrl`; the browser goes there and Paystack sends the user back to `/payments/return`, which asks the backend to verify. Used for program fees, video courses, competition entries and Premium. Card details never touch this app. Before any redirect the browser checks the address with `src/utils/paystackUrl.js`: checkouts must be `https://checkout.paystack.com` (the same rule the backend applies), and the Premium "update card" page must be https on `paystack.com`. Anything else shows an error instead of leaving the site. The expected payment endpoints are in [`docs/program-payments-api.md`](docs/program-payments-api.md) (the API contract the frontend expects from the backend).
