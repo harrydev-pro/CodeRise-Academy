@@ -29,7 +29,7 @@ export default function ApplicationPaymentPanel({ application, saving, act }) {
   function submit(event) {
     event.preventDefault();
     act(
-      () => api.patch(`/admin/applications/${application.id}/payment`, { status, reference: reference.trim(), note: note.trim() }),
+      () => api.patch(`/admin/applications/${encodeURIComponent(application.id)}/payment`, { status, reference: reference.trim(), note: note.trim() }),
       status === "successful" ? "Payment recorded. The student was notified."
         : status === "waived" ? "Fee waived. The student was notified."
           : "Payment reset to unpaid.",

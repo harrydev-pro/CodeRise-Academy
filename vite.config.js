@@ -2,6 +2,26 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import { defineConfig, loadEnv } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
+import process from 'node:process'
+
+// Sample-data fallbacks and the local login bypass are gated on import.meta.env.DEV, which Vite
+// derives from NODE_ENV. A production-mode build run with NODE_ENV=development (a stray shell or
+// CI variable) would ship them, so refuse to build in that case instead.
+function productionBuildGuard() {
+  return {
+    name: 'coderise:production-build-guard',
+    apply: 'build',
+    configResolved(config) {
+      if (config.mode === 'production' && (!config.isProduction || config.env.DEV)) {
+        throw new Error(
+          '[coderise] Refusing to build: mode is "production" but NODE_ENV is ' +
+          `"${process.env.NODE_ENV}". Development-only code (sample data, login bypass) would ship. ` +
+          'Unset NODE_ENV or set NODE_ENV=production and build again.',
+        )
+      }
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig(async ({ mode, command }) => {
@@ -49,6 +69,7 @@ export default defineConfig(async ({ mode, command }) => {
       'import.meta.env.VITE_DEV_PROXY_IS_PRODUCTION': JSON.stringify(command === 'serve' && apiTarget === productionApi),
     },
     plugins: [
+      productionBuildGuard(),
       react(),
       tailwindcss(),
       babel({ presets: [reactCompilerPreset()] })

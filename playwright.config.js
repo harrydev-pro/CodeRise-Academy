@@ -1,4 +1,5 @@
 // @ts-check
+import process from "node:process";
 import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
@@ -38,9 +39,12 @@ export default defineConfig({
     },
   ],
 
+  // Tests always run against a local dev server that uses the local backend, never the live one:
+  // the production proxy is forced off here, and CI always starts its own fresh server.
   webServer: {
     command: "npm run dev",
     url: "http://localhost:5173",
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
+    env: { VITE_ALLOW_PROD_PROXY: "false" },
   },
 });

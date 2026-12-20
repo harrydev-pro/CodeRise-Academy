@@ -68,7 +68,7 @@ export default function QuizPage() {
     setSubmitting(true);
     setError("");
     try {
-      const result = await api.post(`/learning/attempts/${attempt.id}/submit`, { answers: answersRef.current }, "result");
+      const result = await api.post(`/learning/attempts/${encodeURIComponent(attempt.id)}/submit`, { answers: answersRef.current }, "result");
       clearAnswers(attempt.id);
       navigate(`/free-learning/${trackId}/quizzes/${quizId}/results`, { replace: true, state: { result, auto } });
     } catch (submitError) {
@@ -123,7 +123,7 @@ export default function QuizPage() {
       setRevealing(true);
       setError("");
       try {
-        const revealed = await api.post(`/learning/attempts/${attempt.id}/answer`, { questionId: question.id, answer: optionIndex }, "answer");
+        const revealed = await api.post(`/learning/attempts/${encodeURIComponent(attempt.id)}/answer`, { questionId: question.id, answer: optionIndex }, "answer");
         const next = { ...answersRef.current, [question.id]: revealed.selectedAnswer };
         answersRef.current = next;
         setAnswers(next);

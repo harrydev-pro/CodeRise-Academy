@@ -36,7 +36,7 @@ function CourseForm({ course, onSaved, setNotice }) {
     if (!Number.isInteger(price) || price < 0) return setNotice({ tone: "error", text: "Enter the price in naira (₦) as a whole number (0 for free)." });
     setSaving(true);
     try {
-      await api.patch(`/admin/video-courses/${course.id}`, { ...form, price });
+      await api.patch(`/admin/video-courses/${encodeURIComponent(course.id)}`, { ...form, price });
       setNotice({ tone: "info", text: "Course saved." });
       onSaved();
     } catch (error) {
@@ -171,7 +171,7 @@ function LessonForm({ lesson, onSave, onCancel }) {
 }
 
 function Enrollments({ course }) {
-  const { data: enrollments, loading, error, reload } = useApiResource(`/admin/video-courses/${course.id}/enrollments`, "enrollments");
+  const { data: enrollments, loading, error, reload } = useApiResource(`/admin/video-courses/${encodeURIComponent(course.id)}/enrollments`, "enrollments");
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState(null);
   async function act(action, message) {
@@ -188,7 +188,7 @@ function Enrollments({ course }) {
     <section className="ui-card">
       <h2>Enrollments</h2>
       <Notice tone={notice?.tone}>{notice?.text}</Notice>
-      <form className="ui-toolbar" onSubmit={(event) => { event.preventDefault(); if (email.trim()) act(() => api.post(`/admin/video-courses/${course.id}/enrollments`, { email: email.trim() }), "Access granted.").then(() => setEmail("")); }}>
+      <form className="ui-toolbar" onSubmit={(event) => { event.preventDefault(); if (email.trim()) act(() => api.post(`/admin/video-courses/${encodeURIComponent(course.id)}/enrollments`, { email: email.trim() }), "Access granted.").then(() => setEmail("")); }}>
         <TextField label="Grant access by student email" type="email" value={email} onChange={setEmail} hint="For example after confirming a bank transfer." />
         <Button type="submit" variant="outline" className="ui-toolbar-fixed">Grant access</Button>
       </form>
@@ -206,8 +206,8 @@ function Enrollments({ course }) {
                   <td>{row.completedLessons}/{row.totalLessons} ({row.percentage}%)</td>
                   <td>
                     <div className="ui-actions">
-                      {row.status !== "active" && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(() => api.patch(`/admin/enrollments/${row.id}`, { status: "active" }), "Access approved.")}>Approve</button>}
-                      {row.status !== "revoked" && <button type="button" className="btn btn-ghost btn-sm btn-danger-text" onClick={() => window.confirm(`Remove ${row.student.name}'s access?`) && act(() => api.patch(`/admin/enrollments/${row.id}`, { status: "revoked" }), "Access removed.")}>Revoke</button>}
+                      {row.status !== "active" && <button type="button" className="btn btn-outline btn-sm" onClick={() => act(() => api.patch(`/admin/enrollments/${encodeURIComponent(row.id)}`, { status: "active" }), "Access approved.")}>Approve</button>}
+                      {row.status !== "revoked" && <button type="button" className="btn btn-ghost btn-sm btn-danger-text" onClick={() => window.confirm(`Remove ${row.student.name}'s access?`) && act(() => api.patch(`/admin/enrollments/${encodeURIComponent(row.id)}`, { status: "revoked" }), "Access removed.")}>Revoke</button>}
                     </div>
                   </td>
                 </tr>
@@ -246,7 +246,7 @@ export default function AdminVideoCourseEditor() {
   const move = (index, delta) => {
     const ids = lessons.map((lesson) => lesson.id);
     [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
-    run(() => api.put(`/admin/video-courses/${course.id}/lessons/order`, { ids }));
+    run(() => api.put(`/admin/video-courses/${encodeURIComponent(course.id)}/lessons/order`, { ids }));
   };
 
   return (
@@ -254,7 +254,7 @@ export default function AdminVideoCourseEditor() {
       <Link to="/admin/video-courses" className="back-link"><ArrowLeft size={17} aria-hidden="true" /> All video courses</Link>
       <PageHeader eyebrow="VIDEO COURSE" title={course.title} actions={<Button variant="ghost" className="btn-danger-text" onClick={async () => {
         if (!window.confirm(`Remove "${course.title}"? Courses with enrollments are archived instead.`)) return;
-        try { const result = await api.delete(`/admin/video-courses/${course.id}`); if (result.deleted) navigate("/admin/video-courses"); else { setNotice({ tone: "info", text: result.message }); reload(); } } catch (deleteError) { setNotice({ tone: "error", text: deleteError.message }); }
+        try { const result = await api.delete(`/admin/video-courses/${encodeURIComponent(course.id)}`); if (result.deleted) navigate("/admin/video-courses"); else { setNotice({ tone: "info", text: result.message }); reload(); } } catch (deleteError) { setNotice({ tone: "error", text: deleteError.message }); }
       }}>Delete course</Button>} />
       <Notice tone={notice?.tone}>{notice?.text}</Notice>
       <Tabs value={tab} onChange={setTab} tabs={[{ value: "details", label: "Details" }, { value: "lessons", label: "Lessons", count: lessons.length }, { value: "enrollments", label: "Enrollments", count: course.enrollmentCount }]} />
@@ -263,12 +263,12 @@ export default function AdminVideoCourseEditor() {
       {tab === "lessons" && (
         <section className="ui-card">
           <div className="ui-card-header"><h2>Lessons</h2>{editing !== "new" && <Button variant="outline" onClick={() => setEditing("new")}><Plus size={16} aria-hidden="true" /> Add lesson</Button>}</div>
-          {editing === "new" && <LessonForm onCancel={() => setEditing(null)} onSave={(body) => run(() => api.post(`/admin/video-courses/${course.id}/lessons`, body), "Lesson added.")} />}
+          {editing === "new" && <LessonForm onCancel={() => setEditing(null)} onSave={(body) => run(() => api.post(`/admin/video-courses/${encodeURIComponent(course.id)}/lessons`, body), "Lesson added.")} />}
           <ol className="ui-list">
             {lessons.map((lesson, index) => (
               <li key={lesson.id} className="note-item">
                 {editing === lesson.id ? (
-                  <LessonForm lesson={lesson} onCancel={() => setEditing(null)} onSave={(body) => run(() => api.patch(`/admin/video-lessons/${lesson.id}`, body), "Lesson saved.")} />
+                  <LessonForm lesson={lesson} onCancel={() => setEditing(null)} onSave={(body) => run(() => api.patch(`/admin/video-lessons/${encodeURIComponent(lesson.id)}`, body), "Lesson saved.")} />
                 ) : (
                   <div className="ui-list-item">
                     <div className="min-w-0"><h4>{index + 1}. {lesson.title}</h4><p>{lesson.videoUrl ? "Video linked" : "No video yet"}{lesson.durationSeconds ? ` · ${formatDuration(lesson.durationSeconds)}` : ""} · {lesson.viewers} viewers</p></div>
@@ -279,7 +279,7 @@ export default function AdminVideoCourseEditor() {
                       <button type="button" className="btn btn-ghost btn-sm" aria-label="Move down" disabled={index === lessons.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} aria-hidden="true" /></button>
                       {!lesson.videoUrl && <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing(lesson.id)}><Upload size={15} aria-hidden="true" /> Add video</button>}
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(lesson.id)}>Edit</button>
-                      <button type="button" className="btn btn-ghost btn-sm btn-danger-text" onClick={() => window.confirm(`Remove "${lesson.title}"?`) && run(() => api.delete(`/admin/video-lessons/${lesson.id}`), (result) => result.message || "Lesson deleted.")}>Delete</button>
+                      <button type="button" className="btn btn-ghost btn-sm btn-danger-text" onClick={() => window.confirm(`Remove "${lesson.title}"?`) && run(() => api.delete(`/admin/video-lessons/${encodeURIComponent(lesson.id)}`), (result) => result.message || "Lesson deleted.")}>Delete</button>
                     </div>
                   </div>
                 )}

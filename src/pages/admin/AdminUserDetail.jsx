@@ -29,7 +29,7 @@ export default function AdminUserDetail() {
     setBusy(true);
     setNotice(null);
     try {
-      await api.patch(`/admin/users/${user.id}/${path}`, body);
+      await api.patch(`/admin/users/${encodeURIComponent(user.id)}/${encodeURIComponent(path)}`, body);
       setNotice({ tone: "info", text: "Saved." });
       reload();
     } catch (changeError) {

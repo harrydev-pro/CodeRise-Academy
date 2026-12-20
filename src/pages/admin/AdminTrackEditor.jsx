@@ -29,7 +29,7 @@ function TrackForm({ track, onSaved, setNotice }) {
     event.preventDefault();
     setSaving(true);
     try {
-      await api.patch(`/admin/tracks/${track.id}`, { ...form, title: form.title.trim(), description: form.description.trim() });
+      await api.patch(`/admin/tracks/${encodeURIComponent(track.id)}`, { ...form, title: form.title.trim(), description: form.description.trim() });
       setNotice({ tone: "info", text: "Track saved." });
       onSaved();
     } catch (error) {
@@ -90,19 +90,19 @@ export default function AdminTrackEditor() {
   const moveLevel = (index, delta) => {
     const ids = levels.map((level) => level.id);
     [ids[index], ids[index + delta]] = [ids[index + delta], ids[index]];
-    run(() => api.put(`/admin/tracks/${track.id}/levels/order`, { ids }));
+    run(() => api.put(`/admin/tracks/${encodeURIComponent(track.id)}/levels/order`, { ids }));
   };
   const moveTopic = (group, index, delta) => {
     const inGroup = group.topics.map((item) => item.id);
     [inGroup[index], inGroup[index + delta]] = [inGroup[index + delta], inGroup[index]];
     const ids = groups.flatMap((other) => (other === group ? inGroup : other.topics.map((item) => item.id)));
-    run(() => api.put(`/admin/tracks/${track.id}/topics/order`, { ids }));
+    run(() => api.put(`/admin/tracks/${encodeURIComponent(track.id)}/topics/order`, { ids }));
   };
 
   async function addTopic(event) {
     event.preventDefault();
     if (topic.title.trim().length < 2) return setNotice({ tone: "error", text: "Enter a topic title." });
-    const created = await run(() => api.post(`/admin/tracks/${track.id}/topics`, { title: topic.title.trim(), levelId: topic.levelId || null }, "topic"));
+    const created = await run(() => api.post(`/admin/tracks/${encodeURIComponent(track.id)}/topics`, { title: topic.title.trim(), levelId: topic.levelId || null }, "topic"));
     if (created) navigate(`/admin/topics/${created.id}`);
   }
 
@@ -115,7 +115,7 @@ export default function AdminTrackEditor() {
           <Link to={`/admin/projects/new?trackId=${track.id}`} className="btn btn-outline"><Plus size={17} aria-hidden="true" /> Add project</Link>
           <Button variant="ghost" className="btn-danger-text" disabled={busy} onClick={async () => {
             if (!window.confirm(`Remove "${track.title}"? If students have used it, it is archived (hidden) and their records are kept.`)) return;
-            const result = await run(() => api.delete(`/admin/tracks/${track.id}`));
+            const result = await run(() => api.delete(`/admin/tracks/${encodeURIComponent(track.id)}`));
             if (result?.deleted) navigate("/admin/learning");
             else if (result?.archived) setNotice({ tone: "info", text: result.message });
           }}>Delete track</Button>
@@ -136,11 +136,11 @@ export default function AdminTrackEditor() {
                   <button type="button" className="btn btn-ghost btn-sm" aria-label={`Move ${level.title} down`} disabled={busy || index === levels.length - 1} onClick={() => moveLevel(index, 1)}><ArrowDown size={16} aria-hidden="true" /></button>
                   <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => {
                     const next = window.prompt("Rename level", level.title);
-                    if (next && next.trim()) run(() => api.patch(`/admin/levels/${level.id}`, { title: next.trim() }), "Level renamed.");
+                    if (next && next.trim()) run(() => api.patch(`/admin/levels/${encodeURIComponent(level.id)}`, { title: next.trim() }), "Level renamed.");
                   }}>Rename</button>
-                  <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(() => api.patch(`/admin/levels/${level.id}`, { published: !level.published }))}>{level.published ? "Hide" : "Show"}</button>
+                  <button type="button" className="btn btn-ghost btn-sm" disabled={busy} onClick={() => run(() => api.patch(`/admin/levels/${encodeURIComponent(level.id)}`, { published: !level.published }))}>{level.published ? "Hide" : "Show"}</button>
                   <button type="button" className="btn btn-ghost btn-sm btn-danger-text" aria-label={`Delete ${level.title}`} disabled={busy} onClick={() => {
-                    if (window.confirm(`Delete the level "${level.title}"? Its topics are kept and become ungrouped.`)) run(() => api.delete(`/admin/levels/${level.id}`), "Level deleted; its topics were kept.");
+                    if (window.confirm(`Delete the level "${level.title}"? Its topics are kept and become ungrouped.`)) run(() => api.delete(`/admin/levels/${encodeURIComponent(level.id)}`), "Level deleted; its topics were kept.");
                   }}><Trash2 size={16} aria-hidden="true" /></button>
                 </div>
               </li>
@@ -148,7 +148,7 @@ export default function AdminTrackEditor() {
           </ul>
           <form className="ui-toolbar" style={{ marginTop: 12 }} onSubmit={(event) => {
             event.preventDefault();
-            if (levelTitle.trim()) run(() => api.post(`/admin/tracks/${track.id}/levels`, { title: levelTitle.trim() }), "Level added.").then(() => setLevelTitle(""));
+            if (levelTitle.trim()) run(() => api.post(`/admin/tracks/${encodeURIComponent(track.id)}/levels`, { title: levelTitle.trim() }), "Level added.").then(() => setLevelTitle(""));
           }}>
             <TextField label="New level" value={levelTitle} onChange={setLevelTitle} placeholder="For example: Advanced" />
             <Button type="submit" variant="outline" className="ui-toolbar-fixed" disabled={busy}><Plus size={16} aria-hidden="true" /> Add level</Button>

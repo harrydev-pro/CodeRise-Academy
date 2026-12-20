@@ -16,7 +16,7 @@ import { PAYMENT_FILTERS, getApplicationPayment } from "../../utils/applicationP
 import ApplicationPaymentPanel from "./ApplicationPaymentPanel";
 
 function ApplicationDetail({ id, onChanged }) {
-  const { data: application, loading, error, reload } = useApiResource(`/admin/applications/${id}`, "application", null);
+  const { data: application, loading, error, reload } = useApiResource(`/admin/applications/${encodeURIComponent(id)}`, "application", null);
   const [status, setStatus] = useState(null);
   const [feedback, setFeedback] = useState(null);
   const [note, setNote] = useState("");
@@ -57,7 +57,7 @@ function ApplicationDetail({ id, onChanged }) {
     <div className="application-details">
       <dl>{rows.map(([label, value]) => <div className="application-detail-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       <div className="ui-grid ui-grid-2">
-        <form className="ui-form" onSubmit={(event) => { event.preventDefault(); act(() => api.patch(`/admin/applications/${id}/status`, { status: currentStatus, adminFeedback: currentFeedback.trim(), note: note.trim() }), "Status saved. The student was notified."); }}>
+        <form className="ui-form" onSubmit={(event) => { event.preventDefault(); act(() => api.patch(`/admin/applications/${encodeURIComponent(id)}/status`, { status: currentStatus, adminFeedback: currentFeedback.trim(), note: note.trim() }), "Status saved. The student was notified."); }}>
           <h3>Update status</h3>
           <SelectField label="Status" value={currentStatus} onChange={setStatus} options={APPLICATION_STATUSES} />
           <TextArea label="Message to the student" rows={3} value={currentFeedback} onChange={setFeedback} hint="Shown to the student with the status." />
@@ -71,7 +71,7 @@ function ApplicationDetail({ id, onChanged }) {
         <div className="ui-form">
           <h3>Internal notes</h3>
           <TextArea label="Notes (admins only)" rows={5} value={currentInternal} onChange={setInternal} />
-          <div className="ui-form-actions"><Button variant="outline" loading={saving} onClick={() => act(() => api.patch(`/admin/applications/${id}/notes`, { internalNotes: currentInternal }), "Notes saved.")}>Save notes</Button></div>
+          <div className="ui-form-actions"><Button variant="outline" loading={saving} onClick={() => act(() => api.patch(`/admin/applications/${encodeURIComponent(id)}/notes`, { internalNotes: currentInternal }), "Notes saved.")}>Save notes</Button></div>
           <h3>History</h3>
           <ol className="ui-timeline">
             {(application.history || []).map((entry) => (
