@@ -9,7 +9,7 @@ import { reportCommunityContent } from "../../../features/community/communitySer
 import { useCommunityList } from "../../../features/community/listHooks";
 import { Avatar, FileIcon } from "../../../features/community/teams/teamComponents";
 import { dayKeyOf, firstName, formatBytes, longDay, timeAgo, timeOfDay, useTeamWorkspace } from "../../../features/community/teams/teamHelpers";
-import { getTeamChat, sendTeamMessage, setMessagePinned, TEAM_FILE_LIMIT_BYTES, uploadTeamAttachment } from "../../../features/community/teams/teamsService";
+import { getTeamChat, sendTeamMessage, setMessagePinned, TEAM_FILE_LIMIT_BYTES, TEAM_FILE_LIMIT_MB, uploadTeamAttachment } from "../../../features/community/teams/teamsService";
 import { safeHref } from "../../../utils/safeHref.js";
 
 const MESSAGE_MAX = 2000;
@@ -253,7 +253,7 @@ function Composer({ team, channel, sample, onSent, notify }) {
     event.target.value = "";
     if (!chosen) return;
     if (chosen.size > TEAM_FILE_LIMIT_BYTES) {
-      setError(`${chosen.name} is ${formatBytes(chosen.size)}. Files must be 25 MB or smaller — share a link instead.`);
+      setError(`${chosen.name} is ${formatBytes(chosen.size)}. Files must be ${TEAM_FILE_LIMIT_MB} MB or smaller — share a link instead.`);
       return;
     }
     setError("");
@@ -304,7 +304,7 @@ function Composer({ team, channel, sample, onSent, notify }) {
       {error && <p className="field-error" role="alert">{error}</p>}
       <div className="cmt-composer-row">
         <input ref={fileRef} type="file" className="sr-only" id="chat-file" tabIndex={-1} onChange={chooseFile} />
-        <button type="button" className="btn btn-outline cmt-icon-btn" aria-label="Attach a file (up to 25 MB)" onClick={() => fileRef.current?.click()}>
+        <button type="button" className="btn btn-outline cmt-icon-btn" aria-label={`Attach a file (up to ${TEAM_FILE_LIMIT_MB} MB)`} onClick={() => fileRef.current?.click()}>
           <Paperclip size={18} aria-hidden="true" />
         </button>
         <label htmlFor="chat-message" className="sr-only">Message #{channel.name}</label>

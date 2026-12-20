@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { apiClient } from '../services/api/client';
+import { apiClient, setUnauthorizedHandler } from '../services/api/client';
 import { AUTH_BYPASS_ENABLED, createBypassUser } from '../config/devAuthBypass';
 
 // Admin editors keep unsaved hackathon/collaboration forms in this browser (keys starting
@@ -42,6 +42,20 @@ export const useAuthStore = create((set, get) => ({
   loading: true,
   initializing: false,
   authError: null,
+  // True after the server rejected this browser's session (401) while signed in. The app sends
+  // the person to /login, which explains why and clears this flag.
+  sessionExpired: false,
+
+  handleSessionExpired: () => {
+    // Bypass users have no real session, and signed-out visitors (including the boot check,
+    // /auth/me, which never reaches here) are never "expired", so this cannot loop.
+    if (AUTH_BYPASS_ENABLED || !get().isAuthenticated) return;
+    set({ user: null, isAuthenticated: false, loading: false, initializing: false, authError: null, sessionExpired: true });
+  },
+
+  clearSessionExpired: () => {
+    if (get().sessionExpired) set({ sessionExpired: false });
+  },
 
   initialize: async () => {
     if (get().initializing) return;
@@ -83,7 +97,7 @@ export const useAuthStore = create((set, get) => ({
       }
       const user = getUser(result);
       if (!user) throw new Error('The login response did not include an account.');
-      set({ user, isAuthenticated: true, loading: false, authError: null });
+      set({ user, isAuthenticated: true, loading: false, authError: null, sessionExpired: false });
       return { success: true, user };
     } catch (error) {
       set({ user: null, isAuthenticated: false, loading: false, authError: error.message });
@@ -156,3 +170,5 @@ export const useAuthStore = create((set, get) => ({
     return true;
   },
 }));
+
+setUnauthorizedHandler(() => useAuthStore.getState().handleSessionExpired());

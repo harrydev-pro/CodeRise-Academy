@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
 import AuthLayout from "../layouts/AuthLayout";
@@ -145,6 +145,14 @@ const adminCommunityPending = (title) => (
   <CommunityComingSoon title={title} backTo="/admin/community" backLabel="Back to Community overview" />
 );
 
+// Older notifications linked to /community/collaborations/:id; the page lives at
+// /community/collaborate/:id. Keep the rest of the path, the query and the hash.
+function CollaborationsRedirect() {
+  const { pathname, search, hash } = useLocation();
+  const target = pathname.replace(/^\/community\/collaborations(?=\/|$)/, "/community/collaborate");
+  return <Navigate to={`${target}${search}${hash}`} replace />;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -208,6 +216,9 @@ export default function AppRoutes() {
           <Route path="collaborate/:id" element={<CollaborationDetails />} />
           <Route path="collaborate/:id/team/new" element={<CreateTeam />} />
           <Route path="collaborate/*" element={<CommunityComingSoon title="Collaborate" />} />
+          <Route path="collaborations" element={<CollaborationsRedirect />} />
+          <Route path="collaborations/:id" element={<CollaborationsRedirect />} />
+          <Route path="collaborations/*" element={<CollaborationsRedirect />} />
           <Route path="teams/:teamId" element={<TeamWorkspaceLayout />}>
             <Route index element={<TeamOverview />} />
             <Route path="tasks" element={<TeamTasks />} />

@@ -12,8 +12,9 @@ export function isCommunityJudge(user) {
 
 export const JUDGE_HOME_PATH = "/admin/community/submissions";
 
-// Admin pages a judge may open. Editors (/new, /edit) and participant lists stay full-admin only.
-const JUDGE_PATH_PREFIXES = ["/admin/community/hackathons", "/admin/community/competitions", "/admin/community/submissions"];
+// Admin pages a judge may open (plus their own notifications, linked from the header bell).
+// Editors (/new, /edit) and participant lists stay full-admin only.
+const JUDGE_PATH_PREFIXES = ["/admin/community/hackathons", "/admin/community/competitions", "/admin/community/submissions", "/admin/notifications"];
 export function judgeCanOpen(pathname) {
   if (!JUDGE_PATH_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) return false;
   return !/\/(new|edit|participants)(\/|$)/.test(pathname);

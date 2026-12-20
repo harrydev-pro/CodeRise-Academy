@@ -11,6 +11,12 @@ export const api = {
   delete: (path, key) => requestData(path, key, { method: "DELETE" }),
 };
 
+// Size limits for purpose "attachment", matching the backend's POST /uploads
+// (src/uploads/uploadService.js): students 10 MB, admins 25 MB.
+export const STUDENT_ATTACHMENT_MAX_MB = 10;
+export const ADMIN_ATTACHMENT_MAX_MB = 25;
+export const STUDENT_ATTACHMENT_MAX_BYTES = STUDENT_ATTACHMENT_MAX_MB * 1024 * 1024;
+
 // Uploads a file. purpose: "avatar" | "attachment" | "image" (admins only).
 export async function uploadFile(file, purpose) {
   const form = new FormData();

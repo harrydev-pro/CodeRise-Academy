@@ -54,7 +54,7 @@ const RESTAURANT_BRIEF = {
       { type: "live", required: true },
       { type: "figma", required: false },
     ],
-    files: { kinds: ["pdf", "images", "zip"], required: false, maxFiles: 5, maxSizeMb: 25 },
+    files: { kinds: ["pdf", "images", "zip"], required: false, maxFiles: 5, maxSizeMb: 10 },
   },
   submissionRequirements: ["Public GitHub repository link", "Live site URL", "Optional: screenshots (PNG/JPG, max 10 MB)"],
   criteria: [
@@ -104,7 +104,7 @@ function genericBrief(project) {
       { name: "Project brief.pdf", kind: "pdf", size: "380 KB", url: null },
       { name: "Starter files.zip", kind: "zip", size: "2.4 MB", url: null },
     ],
-    submission: { links, files: { kinds: design || docs ? ["pdf", "images", "zip"] : ["images", "zip"], required: docs && links.every((link) => !link.required), maxFiles: 5, maxSizeMb: 25 } },
+    submission: { links, files: { kinds: design || docs ? ["pdf", "images", "zip"] : ["images", "zip"], required: docs && links.every((link) => !link.required), maxFiles: 5, maxSizeMb: 10 } },
     submissionRequirements: [
       ...links.map((link) => `${link.required ? "" : "Optional: "}${{ github: "Public GitHub repository link", live: "Live project URL", figma: "Figma file link" }[link.type]}`),
       "Optional: screenshots or a PDF summary",
