@@ -19,6 +19,8 @@ import { getProgramPrice, hasProgramDiscount } from "../../utils/programPrice";
 import { useAuth } from "../../hooks/useAuth";
 import HomeReviews from "../../features/reviews/HomeReviews";
 import SiteTourVideo from "../../features/tour/SiteTourVideo";
+import { useRevealOnScroll } from "../../hooks/useRevealOnScroll";
+import "../../styles/landing-animations.css";
 
 const learningAreas = [
   {
@@ -51,12 +53,14 @@ const benefits = [
 export default function Home() {
   const { data: programs, loading, error, reload } = useApiResource("/catalog/programs", "programs");
   const { isAuthenticated } = useAuth();
+  // Re-scan when the program cards arrive, so they reveal too.
+  const revealRef = useRevealOnScroll([loading, programs?.length]);
 
   return (
-    <>
+    <div className="landing-page" ref={revealRef}>
       <section className="hero-section">
         <div className="container hero-grid">
-          <div className="hero-content cr-fade-in">
+          <div className="hero-content">
             <span className="eyebrow">
               <GraduationCap size={17} />
               YOUR JOURNEY INTO TECHNOLOGY STARTS HERE
@@ -141,7 +145,7 @@ export default function Home() {
             </p>
           </div> */}
 
-          <div className="learning-grid cr-stagger">
+          <div className="learning-grid" data-reveal-stagger>
             {learningAreas.map((area) => {
               const Icon = area.icon;
 
@@ -167,18 +171,20 @@ export default function Home() {
 
       <section className="tour-home section-padding" aria-labelledby="tour-home-title">
         <div className="container">
-          <div className="section-heading">
+          <div className="section-heading" data-reveal>
             <span className="eyebrow">SITE TOUR</span>
             <h2 id="tour-home-title">See how CodeRise works</h2>
             <p>Watch a 6-minute tour of learning, projects, teams, hackathons, competitions and Premium.</p>
           </div>
-          <SiteTourVideo />
+          <div data-reveal>
+            <SiteTourVideo />
+          </div>
         </div>
       </section>
 
       <section className="benefits-section section-padding">
         <div className="container benefits-grid">
-          <div className="benefits-visual">
+          <div className="benefits-visual" data-reveal>
             <div className="benefits-icon">
               <BookOpen size={48} />
             </div>
@@ -189,7 +195,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="benefits-content">
+          <div className="benefits-content" data-reveal>
             <span className="eyebrow">WHY CODERISE ACADEMY?</span>
 
             <h2>
@@ -202,7 +208,7 @@ export default function Home() {
               useful resources, and opportunities to practice.
             </p>
 
-            <div className="benefits-list">
+            <div className="benefits-list" data-reveal-stagger>
               {benefits.map((benefit) => (
                 <div className="benefit-item" key={benefit}>
                   <CheckCircle2 size={19} />
@@ -220,7 +226,7 @@ export default function Home() {
 
       <section className="program-preview-section section-padding">
         <div className="container">
-          <div className="section-heading">
+          <div className="section-heading" data-reveal>
             <span className="eyebrow">STRUCTURED TRAINING</span>
 
             <h2>Explore our training programs</h2>
@@ -242,7 +248,7 @@ export default function Home() {
               </p>
             </div>
           ) : (
-            <div className="program-preview-grid cr-stagger">
+            <div className="program-preview-grid" data-reveal-stagger>
               {programs.map((program) => (
                 <article className="program-preview-card" key={program.id}>
                   {program.imageUrl && <img className="program-card-image" src={program.imageUrl} alt="" loading="lazy" decoding="async" />}
@@ -275,7 +281,7 @@ export default function Home() {
             </div>
           )}
 
-          <div className="centered-action">
+          <div className="centered-action" data-reveal>
             <Button as={Link} to="/programs" variant="outline">
               View All Programs
             </Button>
@@ -283,11 +289,13 @@ export default function Home() {
         </div>
       </section>
 
-      <HomeReviews />
+      <div data-reveal>
+        <HomeReviews />
+      </div>
 
       {!isAuthenticated && (
         <section className="cta-section">
-          <div className="container cta-content">
+          <div className="container cta-content" data-reveal>
             <div>
               <span className="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
 
@@ -305,6 +313,6 @@ export default function Home() {
           </div>
         </section>
       )}
-    </>
+    </div>
   );
 }

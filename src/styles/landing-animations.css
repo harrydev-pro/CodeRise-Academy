@@ -1,0 +1,175 @@
+/* Landing page motion (pages/public/Home.jsx only).
+   The rest of the app keeps the quiet 150–250ms motion foundation in global.css. The landing page
+   is the one place with a little more life: a staggered hero, scroll reveals, card hover lifts,
+   a gently floating illustration and a slowly shifting call-to-action band.
+   Every effect switches off for visitors who ask for reduced motion (bottom of this file), and
+   scroll-reveal content is only hidden while hooks/useRevealOnScroll.js is running (.reveal-ready). */
+
+.landing-page {
+  --lp-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --lp-reveal: 640ms;
+  --lp-step: 90ms;
+}
+
+@keyframes lp-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lp-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes lp-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes lp-shine {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes lp-band {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ---------- Hero: content arrives line by line, the visual pops in, then floats ---------- */
+.landing-page .hero-content > * {
+  animation: lp-rise var(--lp-reveal) var(--lp-ease) backwards;
+}
+.landing-page .hero-content > :nth-child(1) { animation-delay: 60ms; }
+.landing-page .hero-content > :nth-child(2) { animation-delay: 160ms; }
+.landing-page .hero-content > :nth-child(3) { animation-delay: 260ms; }
+.landing-page .hero-content > :nth-child(4) { animation-delay: 360ms; }
+.landing-page .hero-content > :nth-child(5) { animation-delay: 460ms; }
+
+.landing-page .hero-illustration {
+  animation:
+    lp-pop 800ms var(--lp-ease) 200ms backwards,
+    lp-float 7s ease-in-out 1.2s infinite;
+}
+.landing-page .floating-card {
+  animation:
+    lp-pop 600ms var(--lp-ease) backwards,
+    lp-float 6s ease-in-out infinite;
+}
+.landing-page .floating-card-top { animation-delay: 650ms, 1.4s; }
+.landing-page .floating-card-bottom { animation-delay: 850ms, 3.2s; }
+
+/* Primary button in the hero: a light sweep on hover. */
+.landing-page .hero-actions .btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.landing-page .hero-actions .btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: -1;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+.landing-page .hero-actions .btn-primary:hover::after {
+  animation: lp-shine 700ms ease-out;
+}
+.landing-page .hero-actions .btn svg {
+  transition: transform 200ms var(--lp-ease);
+}
+.landing-page .hero-actions .btn:hover svg {
+  transform: translateX(3px);
+}
+
+/* ---------- Scroll reveal (hidden only while the reveal hook is active) ---------- */
+.reveal-ready [data-reveal]:not(.is-visible),
+.reveal-ready [data-reveal-stagger]:not(.is-visible) > * {
+  opacity: 0;
+}
+.reveal-ready [data-reveal].is-visible {
+  animation: lp-rise var(--lp-reveal) var(--lp-ease) backwards;
+}
+.reveal-ready [data-reveal-stagger].is-visible > * {
+  animation: lp-rise var(--lp-reveal) var(--lp-ease) backwards;
+  animation-delay: calc(var(--lp-i, 0) * var(--lp-step));
+}
+[data-reveal-stagger] > :nth-child(2) { --lp-i: 1; }
+[data-reveal-stagger] > :nth-child(3) { --lp-i: 2; }
+[data-reveal-stagger] > :nth-child(4) { --lp-i: 3; }
+[data-reveal-stagger] > :nth-child(5) { --lp-i: 4; }
+[data-reveal-stagger] > :nth-child(6) { --lp-i: 5; }
+[data-reveal-stagger] > :nth-child(n + 7) { --lp-i: 6; }
+
+/* ---------- Cards lift on hover ---------- */
+.landing-page .learning-card,
+.landing-page .program-preview-card {
+  transition:
+    transform 240ms var(--lp-ease),
+    box-shadow 240ms var(--lp-ease),
+    border-color 240ms var(--lp-ease);
+}
+.landing-page .learning-card:hover,
+.landing-page .program-preview-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--brand-border, rgba(37, 99, 235, 0.35));
+  box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.35);
+}
+:root[data-theme="dark"] .landing-page .learning-card:hover,
+:root[data-theme="dark"] .landing-page .program-preview-card:hover {
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+}
+.landing-page .learning-icon {
+  transition: transform 300ms var(--lp-ease);
+}
+.landing-page .learning-card:hover .learning-icon {
+  transform: rotate(-6deg) scale(1.08);
+}
+.landing-page .learning-card .text-link svg {
+  transition: transform 200ms var(--lp-ease);
+}
+.landing-page .learning-card:hover .text-link svg {
+  transform: translateX(3px);
+}
+.landing-page .benefit-item {
+  transition: transform 200ms var(--lp-ease);
+}
+.landing-page .benefit-item:hover {
+  transform: translateX(4px);
+}
+.landing-page .benefits-icon {
+  animation: lp-float 6s ease-in-out infinite;
+}
+
+/* ---------- Call to action band: slowly shifting colour ---------- */
+.landing-page .cta-section {
+  background: linear-gradient(120deg, #1d4ed8, #2563eb, #4338ca, #1d4ed8);
+  background-size: 300% 300%;
+  animation: lp-band 14s ease-in-out infinite;
+}
+:root[data-theme="dark"] .landing-page .cta-section {
+  background: linear-gradient(120deg, #172554, #1e3a8a, #312e81, #172554);
+  background-size: 300% 300%;
+}
+
+/* ---------- Touch screens: no hover lift (it sticks after a tap) ---------- */
+@media (hover: none) {
+  .landing-page .learning-card:hover,
+  .landing-page .program-preview-card:hover,
+  .landing-page .benefit-item:hover {
+    transform: none;
+  }
+}
+
+/* ---------- Reduced motion: everything still, everything visible ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .landing-page *,
+  .landing-page *::before,
+  .landing-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .landing-page [data-reveal],
+  .landing-page [data-reveal-stagger] > * {
+    opacity: 1 !important;
+  }
+}
