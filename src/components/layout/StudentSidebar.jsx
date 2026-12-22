@@ -37,7 +37,7 @@ export default function StudentSidebar({
       <aside
         id="student-navigation"
         className={[
-          "app-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100vw-3rem)] flex-col border-r border-gray-200 bg-white",
+          "app-sidebar fixed inset-y-0 left-0 z-50 flex w-80 max-w-[calc(100vw-3rem)] flex-col border-r border-gray-200 bg-white",
           "transition-[transform,visibility] duration-200 ease-out motion-reduce:transition-none lg:translate-x-0",
           open ? "translate-x-0 visible" : "-translate-x-full invisible lg:visible",
         ].join(" ")}
@@ -48,8 +48,8 @@ export default function StudentSidebar({
           }
         }}
       >
-        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-gray-200 px-4">
-          <Link to="/" className="flex min-h-11 items-center gap-3 rounded-lg px-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
+        <div className="flex h-19 shrink-0 items-center justify-between border-b border-gray-200 px-4">
+          <Link to="/" className="flex min-h-11 items-center gap-3 rounded-lg px-1 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600">
             <BrandMark size={38} />
 
             <div>
@@ -67,7 +67,7 @@ export default function StudentSidebar({
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 hover:text-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 lg:hidden"
           >
             <X size={20} aria-hidden="true" />
           </button>
@@ -106,14 +106,14 @@ export default function StudentSidebar({
                 onClick={onClose}
                 className={({ isActive }) =>
                   [
-                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
+                    "flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-base font-medium transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
                     isActive
                       ? "bg-brand-50 font-semibold text-brand-700"
                       : "text-gray-600 hover:bg-gray-100 hover:text-ink",
                   ].join(" ")
                 }
               >
-                <Icon size={19} className="shrink-0" aria-hidden="true" />
+                <Icon size={20} className="shrink-0" aria-hidden="true" />
                 <span className="min-w-0 truncate">{item.label}</span>
                 {item.badge && (
                   <span className="ml-auto shrink-0 rounded border border-gray-200 px-1.5 py-0.5 text-[11px] font-semibold text-gray-600">
@@ -129,9 +129,9 @@ export default function StudentSidebar({
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-[15px] font-medium text-red-600 transition-colors duration-150 hover:bg-red-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
+            className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-base font-medium text-red-600 transition-colors duration-150 hover:bg-red-50 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
           >
-            <LogOut size={19} aria-hidden="true" />
+            <LogOut size={20} aria-hidden="true" />
             Sign out
           </button>
         </div>

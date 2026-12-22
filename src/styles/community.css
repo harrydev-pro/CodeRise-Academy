@@ -1451,7 +1451,7 @@ a.community-creator-name:hover strong { color: var(--cm-blue-strong); }
   box-shadow: 0 -8px 24px #0f172a14;
 }
 @media (min-width: 1024px) {
-  .community-editor-bar { left: 16rem; padding-right: 32px; }
+  .community-editor-bar { left: 18rem; padding-right: 32px; }
 }
 
 .community-preview { display: grid; gap: 20px; }

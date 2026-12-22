@@ -39,7 +39,7 @@ export default function AdminSidebar({
       <aside
         id="admin-navigation"
         className={[
-          "admin-sidebar app-sidebar fixed inset-y-0 left-0 z-50 flex w-64 max-w-[calc(100vw-3rem)] flex-col text-white",
+          "admin-sidebar app-sidebar fixed inset-y-0 left-0 z-50 flex w-72 max-w-[calc(100vw-3rem)] flex-col text-white",
           "lg:translate-x-0",
           open ? "translate-x-0 visible" : "-translate-x-full invisible lg:visible",
         ].join(" ")}
@@ -50,7 +50,7 @@ export default function AdminSidebar({
           }
         }}
       >
-        <div className="admin-sidebar-head flex h-[76px] items-center justify-between border-b border-white/10 px-4">
+        <div className="admin-sidebar-head flex h-19 items-center justify-between border-b border-white/10 px-4">
           <Link to={judge ? JUDGE_HOME_PATH : "/admin"} className="admin-sidebar-brand flex items-center gap-3">
             <BrandMark size={36} />
 
@@ -92,7 +92,7 @@ export default function AdminSidebar({
                   ].join(" ")
                 }
               >
-                <Icon size={18} className="shrink-0" aria-hidden="true" />
+                <Icon size={20} className="shrink-0" aria-hidden="true" />
                 {item.label}
               </NavLink>
             );
@@ -130,7 +130,7 @@ export default function AdminSidebar({
             onClick={handleLogout}
             className="admin-nav-link admin-signout flex w-full items-center gap-3 font-medium text-gray-300 hover:bg-white/10 hover:text-white"
           >
-            <LogOut size={18} aria-hidden="true" />
+            <LogOut size={20} aria-hidden="true" />
             Sign out
           </button>
         </div>
