@@ -68,7 +68,8 @@ Some newer areas (community, premium, reviews) fall back to built-in sample data
 
 Defined in `src/app/routes.jsx`. Admin pages are loaded on demand.
 
-- **Public:** `/`, `/about`, `/contact`, `/privacy`, `/tour`, `/programs`, `/programs/:programId`, `/apply/:programId`, `/application-confirmation(/:applicationId)`, `/video-courses`, `/video-courses/:courseId`, `/video-courses/:courseId/checkout`, `/verify-certificate(/:number)`, `/payments/return` (Paystack returns here)
+- **Public:** `/`, `/about`, `/contact`, `/privacy`, `/tour`, `/verify-certificate(/:number)`
+- **Shared (public site for visitors, inside the dashboard for signed-in students):** `/programs`, `/programs/:programId`, `/apply/:programId`, `/application-confirmation(/:applicationId)`, `/video-courses`, `/video-courses/:courseId`, `/video-courses/:courseId/checkout`, `/payments/return` (Paystack returns here). `src/layouts/SharedLayout.jsx` picks the frame, so students never drop out of their dashboard to browse programs or courses, apply or pay; the URLs are the same for everyone. The student sidebar links to Programs and Video Courses.
 - **Authentication:** `/login`, `/register`, `/verify-email`, `/forgot-password`, `/reset-password`
 - **Student (signed in):** `/dashboard`, `/profile`, `/notifications`, `/my-learning`, `/my-applications`, `/my-submissions` (My Projects), `/my-results` (Quiz History), `/my-video-courses`, `/my-review`, `/video-courses/:courseId/lessons/:lessonId`
 - **Free Learning:** `/free-learning`, `/free-learning/:trackId`, `/free-learning/:trackId/lessons/:lessonId`, `/free-learning/:trackId/quizzes/:quizId` (+ `/results`), `/free-learning/:trackId/projects` (+ `/:projectId`, `/:projectId/submit`), `/free-learning/:trackId/certificate`
@@ -108,7 +109,7 @@ src/app/routes.jsx   All routes
 src/pages/           One component per screen (public, auth, student, admin, community, ...)
 src/features/        Feature logic, API service modules and components, grouped by area
 src/components/      Shared UI, layout and feedback components
-src/layouts/         Public, auth, student, community and admin layouts
+src/layouts/         Public, auth, student, shared (public or dashboard), community and admin layouts
 src/services/api/    API client (same-origin /api, CSRF, retries)
 src/store/           Zustand auth store and providers
 src/config/          App config, navigation, dev auth bypass
