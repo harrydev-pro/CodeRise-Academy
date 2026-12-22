@@ -529,8 +529,8 @@ label.cam-radio { justify-content: flex-start; gap: 10px; }
 :root[data-theme="dark"] .community-admin .community-criteria-total .is-bad { color: var(--cm-red); }
 .community-admin .community-editor-bar { box-shadow: none; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); animation: cr-slide-in var(--cr-dur, 220ms) var(--cr-ease, ease) both; }
 @media (min-width: 1024px) {
-  /* The admin sidebar is 16rem (w-64) wide. */
-  .community-admin .community-editor-bar { left: 16rem; }
+  /* The admin sidebar is 18rem (w-72) wide. */
+  .community-admin .community-editor-bar { left: 18rem; }
 }
 
 /* Single-column editors (collaboration, hackathon, competition): the publish and save
@@ -558,7 +558,7 @@ label.cam-radio { justify-content: flex-start; gap: 10px; }
 }
 @media (min-width: 1024px) and (max-width: 1099px) {
   .community-editor-layout .cae-side-actions,
-  .community-editor-layout .car-side-actions { left: 16rem; }
+  .community-editor-layout .car-side-actions { left: 18rem; }
 }
 
 /* Charts fade in */

@@ -1,7 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { ROUTES } from "./routes.js";
 import { loginAs } from "./auth.js";
-import { checkPage, expectVisibleFocusIndicators } from "./helpers.js";
+import {
+  checkPage,
+  expectNoHorizontalOverflow,
+  expectVisibleFocusIndicators,
+} from "./helpers.js";
 
 test.describe("Student area", () => {
   test.beforeEach(async ({ page }) => {
@@ -20,6 +24,33 @@ test.describe("Student area", () => {
       await expectVisibleFocusIndicators(page);
     });
   }
+
+  test("sidebar fits the viewport and reserves desktop content space", async ({
+    page,
+    viewport,
+  }) => {
+    await page.goto("/dashboard");
+
+    if (viewport.width < 1024) {
+      await page.getByRole("button", { name: "Open navigation" }).click();
+    }
+
+    const sidebar = page.locator("#student-navigation");
+    await expect(sidebar).toBeVisible();
+    expect(
+      await sidebar.evaluate((element) => element.getBoundingClientRect().width),
+    ).toBe(320);
+
+    if (viewport.width >= 1024) {
+      expect(
+        await page
+          .locator("main.student-main")
+          .evaluate((element) => element.getBoundingClientRect().left),
+      ).toBe(320);
+    }
+
+    await expectNoHorizontalOverflow(page);
+  });
 
   test("signing out returns home with public auth actions", async ({
     page,

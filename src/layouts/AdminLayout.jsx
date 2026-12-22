@@ -56,7 +56,7 @@ export default function AdminLayout() {
         judge={judge}
       />
 
-      <div className="admin-layout-main min-h-screen lg:pl-64">
+      <div className="admin-layout-main min-h-screen lg:pl-72">
         <AdminHeader
           title={title}
           section={section}
