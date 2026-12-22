@@ -100,6 +100,14 @@ Rules the screens follow because the backend enforces them:
 
 `img-src` and `media-src` allow any `https:` host on purpose: lesson videos, note images and project links point at hosts that admins and students choose. HSTS is not marked `preload`: preloading is a long-term commitment for the whole domain and all its subdomains, so add it only once the custom domain is live and every subdomain serves HTTPS.
 
+## Landing page motion
+
+The home page (`src/pages/public/Home.jsx`) has its own animations in `src/styles/landing-animations.css`: the hero arrives line by line, the illustration and its two cards float gently, sections and cards fade up the first time they scroll into view, cards lift on hover, and the closing call-to-action band slowly shifts colour. The rest of the app keeps the quieter motion rules in `src/styles/global.css`.
+
+- Mark a block with `data-reveal` (fades up as one) or a grid with `data-reveal-stagger` (its children fade up one after another). `src/hooks/useRevealOnScroll.js` reveals them once, and also shows anything a fast scroll jumped past.
+- Content is only hidden while that hook is running, so if JavaScript is slow or fails the page still shows everything.
+- Visitors who turn on "reduce motion" in their phone or computer settings get no animation at all. Touch screens get no hover lift.
+
 ## Project structure
 
 ```text
@@ -114,6 +122,8 @@ src/services/api/    API client (same-origin /api, CSRF, retries)
 src/store/           Zustand auth store and providers
 src/config/          App config, navigation, dev auth bypass
 src/utils/           Formatting and payment helpers
+src/hooks/           Shared hooks (API resources, auth, landing page scroll reveal)
+src/styles/          Global, component, theme and per-area stylesheets
 public/              Static files, PWA manifest, service worker
 tests/               Playwright specs and helpers
 docs/                API contracts the frontend expects
