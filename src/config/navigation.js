@@ -16,6 +16,7 @@ import {
   CreditCard,
   UsersRound,
   Star,
+  Briefcase,
 } from "lucide-react";
 
 export const publicNavigation = [
@@ -66,6 +67,11 @@ export const studentNavigation = [
     label: "My Video Courses",
     path: "/my-video-courses",
     icon: PlayCircle,
+  },
+  {
+    label: "Programs",
+    path: "/programs",
+    icon: Briefcase,
   },
   {
     label: "Applications",

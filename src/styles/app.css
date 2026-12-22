@@ -796,6 +796,36 @@ textarea.ui-input {
   width: 100%;
   padding-block: 0;
 }
+/* Public pages shown inside the dashboard for signed-in students (layouts/SharedLayout.jsx):
+   programs, applying, video courses, checkout. The dashboard already provides the gutters,
+   so their full-width website sections become a compact header card and normal sections. */
+.student-main .container,
+.student-main .video-catalog-page .container {
+  width: 100%;
+}
+.student-main .page-hero,
+.student-main .video-catalog-page .video-catalog-hero {
+  padding: clamp(22px, 3vw, 32px) clamp(18px, 3vw, 32px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--cr-radius-lg);
+}
+.student-main .video-catalog-page .video-catalog-hero .page-hero-content {
+  width: 100%;
+}
+.student-main .page-hero h1,
+.student-main .video-catalog-page .video-catalog-hero h1 {
+  max-width: 26ch;
+  margin: 8px 0 10px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+.student-main .page-hero-content > p { font-size: 1rem; }
+.student-main .section-padding {
+  padding-block: 28px 0;
+}
+.student-main .program-details-hero,
+.student-main .course-details-hero {
+  margin-top: 4px;
+}
 .student-main .lesson-page,
 .student-main .project-brief-page,
 .student-main .quiz-results-page {

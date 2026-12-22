@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import PublicLayout from "../layouts/PublicLayout";
+import SharedLayout from "../layouts/SharedLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import StudentLayout from "../layouts/StudentLayout";
 import AdminLayout from "../layouts/AdminLayout";
@@ -157,11 +158,18 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route path="/payments/return" element={<PaymentReturn />} />
         <Route index element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/privacy" element={<Privacy />} />
+        <Route path="/tour" element={<SiteTour />} />
+        <Route path="/verify-certificate" element={<VerifyCertificate />} />
+        <Route path="/verify-certificate/:number" element={<VerifyCertificate />} />
+      </Route>
+
+      {/* Shared pages: inside the dashboard for signed-in students, the public site for everyone else. */}
+      <Route element={<SharedLayout />}>
+        <Route path="/payments/return" element={<PaymentReturn />} />
         <Route path="/programs" element={<Programs />} />
         <Route path="/programs/:programId" element={<ProgramDetails />} />
         <Route path="/apply/:programId" element={<ApplicationForm />} />
@@ -170,9 +178,6 @@ export default function AppRoutes() {
         <Route path="/video-courses" element={<VideoCourseCatalog />} />
         <Route path="/video-courses/:courseId/checkout" element={<VideoCourseCheckout />} />
         <Route path="/video-courses/:courseId" element={<VideoCourseDetails />} />
-        <Route path="/tour" element={<SiteTour />} />
-        <Route path="/verify-certificate" element={<VerifyCertificate />} />
-        <Route path="/verify-certificate/:number" element={<VerifyCertificate />} />
       </Route>
 
       <Route element={<AuthLayout />}>

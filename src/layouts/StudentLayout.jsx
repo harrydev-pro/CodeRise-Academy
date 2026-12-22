@@ -7,11 +7,11 @@ import StudentHeader from "../components/layout/StudentHeader";
 import { useAuth } from "../hooks/useAuth";
 import Loader from "../components/common/Loader";
 
-export default function StudentLayout() {
+// The dashboard frame (sidebar, top bar, main area) with no sign-in check of its own.
+// StudentLayout guards it; SharedLayout uses it for signed-in students on shared pages.
+export function StudentShell() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const menuButtonRef = useRef(null);
-  const { user, loading } = useAuth();
-  const location = useLocation();
 
   function closeSidebar() {
     setSidebarOpen(false);
@@ -19,10 +19,6 @@ export default function StudentLayout() {
       menuButtonRef.current?.focus();
     }
   }
-
-  if (loading) return <Loader fullScreen />;
-  if (!user) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
-  if (user.role !== "student") return <Navigate to="/admin" replace />;
 
   return (
     <div className="min-h-screen bg-surface">
@@ -44,4 +40,15 @@ export default function StudentLayout() {
       </div>
     </div>
   );
+}
+
+export default function StudentLayout() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+
+  if (loading) return <Loader fullScreen />;
+  if (!user) return <Navigate to="/login" replace state={{ from: `${location.pathname}${location.search}` }} />;
+  if (user.role !== "student") return <Navigate to="/admin" replace />;
+
+  return <StudentShell />;
 }
