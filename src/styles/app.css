@@ -1544,6 +1544,10 @@ a.topic-row:hover .topic-arrow {
 .video-catalog-page .container {
   width: min(100% - 32px, 1180px);
 }
+/* Space between the search/filter row and the course cards (or the loader / empty state). */
+.video-catalog-page .video-course-filters {
+  margin-bottom: clamp(20px, 3vw, 28px);
+}
 .video-catalog-page .video-course-grid {
   max-width: none;
   margin-inline: auto;
