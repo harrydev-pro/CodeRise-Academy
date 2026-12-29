@@ -1,6 +1,6 @@
 # CodeRise Academy (frontend)
 
-The web app for CodeRise Academy: public pages, student learning, the community area, and the admin console. It is a React single-page app built with Vite and hosted on Vercel at <https://code-rise-academy.vercel.app>.
+The web app for CodeRise Academy: public pages, student learning, the community area, and the admin console. It is a React single-page app built with Vite and hosted on Vercel at <https://www.coderiseacademy.com> (the old address <https://code-rise-academy.vercel.app> still works).
 
 The API lives in a separate repository, `coderise-academy-backend667` (Express + Prisma, hosted on Render). This repo contains no server code.
 
@@ -45,9 +45,9 @@ No API URL setting is needed for production; see the next section.
 
 The browser always calls the API on the website's own origin under `/api` (see `src/services/api/client.js`).
 
-- **Production (Vercel):** `vercel.json` rewrites `/api/*` to the Render backend and removes the `/api` prefix. Because the browser only ever talks to the Vercel domain, the HttpOnly session cookie and CSRF cookie are first-party. Safari on iPhone blocks third-party cookies, so do not point the frontend directly at the `onrender.com` URL. If the backend URL changes, update the destination in `vercel.json`.
+- **Production (Vercel):** `vercel.json` rewrites `/api/*` to the Render backend and removes the `/api` prefix. Because the browser only ever talks to the site's own domain (`www.coderiseacademy.com`, or the Vercel domain), the HttpOnly session cookie and CSRF cookie are first-party. Safari on iPhone blocks third-party cookies, so do not point the frontend directly at the `onrender.com` URL. If the backend URL changes, update the destination in `vercel.json`.
 - **Local development:** at startup, `npm run dev` probes `VITE_DEV_API_URL` + `/health/ready`. If it answers, Vite proxies `/api/*` there. It falls back to `VITE_PRODUCTION_API_URL` only when the local backend is not ready **and** `VITE_ALLOW_PROD_PROXY=true`. Otherwise it prints a warning and API calls fail until you start the backend and restart Vite. While `/api` goes to the live backend, a red "LIVE DATA" banner is pinned to the bottom of every page. Playwright and CI never use the live backend: `playwright.config.js` forces `VITE_ALLOW_PROD_PROXY=false` and CI always starts its own dev server.
-- **Backend setting to match:** the production backend's `FRONTEND_URL` (its CORS / cookie allow-list) should list only the real site origins (the Vercel domain, and later the custom domain), never `http://localhost:5173`. Local development reaches the live backend through the Vite proxy, so it does not need to be allowed there.
+- **Backend setting to match:** the production backend's `FRONTEND_URL` (its CORS / cookie allow-list) should list only the real site origins (`https://www.coderiseacademy.com` first, then `https://coderiseacademy.com` and the Vercel domain), never `http://localhost:5173`. Local development reaches the live backend through the Vite proxy, so it does not need to be allowed there.
 - **Local production preview:** `npm run build && npm run preview` proxies `/api/*` to `VITE_PRODUCTION_API_URL`. Deployed Vercel sites use the rewrite above; Vite itself does not run in the deployment.
 
 The browser keeps no access token in local storage, and every mutating request carries a CSRF token. Safe `GET` requests are retried a couple of times on 502/503/504 while Render wakes up.
@@ -159,5 +159,15 @@ The frontend is deployed on Vercel from this repo:
 - Framework preset: Vite. Build command `npm run build`, output directory `dist`.
 - `vercel.json` provides the `/api` rewrite to Render, the SPA fallback to `index.html`, caching for `/assets` and `/videos`, and the security headers.
 - No environment variables are needed for the API: the rewrite handles it. If the Render URL changes, update `vercel.json` (and `VITE_PRODUCTION_API_URL` in `.env.example`).
+
+### Custom domain
+
+The site runs at `www.coderiseacademy.com`; the plain `coderiseacademy.com` redirects to it. The domain is registered with HostAfrica, and DNS is managed there.
+
+1. In Vercel, open the project, then **Settings → Domains**, and add `coderiseacademy.com` and `www.coderiseacademy.com`. Vercel makes `www` the main address and redirects the plain domain to it (308).
+2. In HostAfrica's DNS management (Domains DNS), set the `@` A record to the IP Vercel shows and replace the `www` A record with the CNAME Vercel shows. Leave the `ftp`, `mail`, `pop`, `smtp` and NS records alone.
+3. On the backend (Render), set `FRONTEND_URL` to `https://www.coderiseacademy.com,https://coderiseacademy.com,https://code-rise-academy.vercel.app` (the first origin is used in emails and Paystack links) and `PUBLIC_API_URL` to `https://www.coderiseacademy.com/api`, then deploy.
+
+The browser still reaches the API through `/api` on the same domain, so no frontend code change is needed.
 
 For the backend side (Render, database, and the order of steps), see `DEPLOYMENT.md` in the backend repository.

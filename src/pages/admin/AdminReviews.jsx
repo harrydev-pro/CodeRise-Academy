@@ -92,7 +92,7 @@ export default function AdminReviews() {
         headline: review.text,
         subtext: review.name,
         detail: review.role,
-        footer: "Start learning free · code-rise-academy.vercel.app",
+        footer: "Start learning free · coderiseacademy.com",
       }, size);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
