@@ -6,6 +6,8 @@ import EmptyState from "../../components/common/EmptyState";
 import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { useApiResource } from "../../hooks/useApiResource";
+import { usePageMeta } from "../../hooks/usePageMeta";
+import { courseMeta } from "../../config/seo";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { getProgramPrice, hasProgramDiscount } from "../../utils/programPrice";
 import { listOf } from "../../utils/programContent";
@@ -37,6 +39,7 @@ function Section({ icon: Icon, title, items }) {
 export default function ProgramDetails() {
   const { programId } = useParams();
   const { data: program, loading, error, reload } = useApiResource(`/catalog/programs/${encodeURIComponent(programId)}`, "program", null);
+  usePageMeta(program?.title ? courseMeta({ kind: "programs", id: programId, title: program.title, description: program.description || program.overview, image: program.imageUrl, price: getProgramPrice(program) }) : null);
 
   if (loading) return <div className="page-container"><Loader label="Loading program…" /></div>;
   if (error && !/not found/i.test(error)) return <div className="page-container"><ErrorMessage message={error} onRetry={reload} /></div>;

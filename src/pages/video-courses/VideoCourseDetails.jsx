@@ -8,6 +8,8 @@ import Loader from "../../components/common/Loader";
 import ErrorMessage from "../../components/feedback/ErrorMessage";
 import { useAuth } from "../../hooks/useAuth";
 import { useApiResource } from "../../hooks/useApiResource";
+import { usePageMeta } from "../../hooks/usePageMeta";
+import { courseMeta } from "../../config/seo";
 import { api } from "../../services/api/api";
 import { formatCurrency } from "../../utils/formatCurrency";
 import { formatDuration, formatLongDuration } from "../../utils/formatDuration";
@@ -21,6 +23,7 @@ export default function VideoCourseDetails() {
   const [enrolling, setEnrolling] = useState(false);
   const [message, setMessage] = useState("");
   const course = courseResource.data;
+  usePageMeta(course?.title ? courseMeta({ kind: "video-courses", id: courseId, title: course.title, description: course.description, image: course.thumbnail, price: course.price, isFree: course.isFree }) : null);
 
   if (courseResource.loading) return <div className="page-container"><Loader label="Loading course…" /></div>;
   if (courseResource.error && !/not found/i.test(courseResource.error)) return <div className="page-container"><ErrorMessage message={courseResource.error} onRetry={courseResource.reload} /></div>;
