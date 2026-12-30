@@ -1,0 +1,16 @@
+# CodeRise Academy: www.coderiseacademy.com
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /my-
+Disallow: /notifications
+Disallow: /account
+Disallow: /apply/
+Disallow: /application-confirmation
+Disallow: /payments/
+Disallow: /premium/checkout
+Disallow: /api/
+
+Sitemap: https://www.coderiseacademy.com/sitemap.xml

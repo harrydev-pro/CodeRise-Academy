@@ -100,6 +100,15 @@ Rules the screens follow because the backend enforces them:
 
 `img-src` and `media-src` allow any `https:` host on purpose: lesson videos, note images and project links point at hosts that admins and students choose. HSTS is not marked `preload`: preloading is a long-term commitment for the whole domain and all its subdomains, so add it only once the custom domain is live and every subdomain serves HTTPS.
 
+## SEO and link previews
+
+- **Per-page titles and descriptions:** `src/config/seo.js` lists the title and description for each public page and the main address (`SITE_URL`, `https://www.coderiseacademy.com`). `src/components/layout/RouteMeta.jsx` applies them whenever the route changes. It also sets the canonical link (always on www, so Google treats the plain domain and the vercel.app address as the same site) and the robots rule. **When you add a public page, add it to `PUBLIC_PAGES` in `seo.js` and to `public/sitemap.xml`.**
+- **Pages kept out of Google:** sign-in screens, checkouts, and everything behind a login (dashboard, free learning, community, premium, admin) get `noindex` from `PRIVATE_PREFIXES` in `seo.js`, and `public/robots.txt` stops crawlers from opening the account areas. A new private area needs adding to `PRIVATE_PREFIXES`.
+- **Program and video course pages:** `ProgramDetails.jsx` and `VideoCourseDetails.jsx` call `usePageMeta` (`src/hooks/usePageMeta.js`) with the course name, description, picture and price once it has loaded, including Course structured data for Google.
+- **Link previews:** WhatsApp, Facebook, LinkedIn and X don't run JavaScript, so `index.html` carries the home page's Open Graph and Twitter tags, the share image `public/og-image.jpg` (1200×630, kept small so WhatsApp shows it) and the academy's structured data (EducationalOrganization). Shared links to any page therefore show the home page preview for now.
+- **Sitemap:** `public/sitemap.xml` lists the main public pages; single programs and video courses are found through the links on `/programs` and `/video-courses`.
+- **Later:** pre-rendering the public pages as ready-made HTML would give each page its own link preview and let search engines read the content without running JavaScript.
+
 ## Landing page motion
 
 The home page (`src/pages/public/Home.jsx`) has its own animations in `src/styles/landing-animations.css`: the hero arrives line by line, the illustration and its two cards float gently, sections and cards fade up the first time they scroll into view, cards lift on hover, and the closing call-to-action band slowly shifts colour. The rest of the app keeps the quieter motion rules in `src/styles/global.css`.
